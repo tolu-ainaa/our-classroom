@@ -1,0 +1,49 @@
+@import '@fontsource-variable/nunito';
+
+/* Phone first: these rules are for the smallest screens. Larger screens only add to them, below. */
+
+:root {
+  --cream: #fbf6ea;
+  --ink: #2b2745;
+  font-family: 'Nunito Variable', 'Arial Rounded MT Bold', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  /* Keeps clear of phone notches and rounded corners. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+h1 {
+  margin: 1rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+canvas {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    margin: 1.5rem;
+    font-size: 3rem;
+  }
+}
