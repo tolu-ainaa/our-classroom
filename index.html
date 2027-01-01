@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="/src/ui/walk.css" />
     <link rel="stylesheet" href="/src/ui/stage.css" />
     <link rel="stylesheet" href="/src/ui/quiet.css" />
+    <link rel="stylesheet" href="/src/ui/art.css" />
+    <link rel="stylesheet" href="/src/ui/pop-up.css" />
   </head>
   <body>
     <main>
@@ -84,6 +86,33 @@
           </ul>
         </div>
       </section>
+      <section id="art" class="place" data-place="art" hidden>
+        <a class="back" href="#">Back</a>
+        <div class="window"><img class="art-symbol" alt="" width="500" height="500" /></div>
+        <div class="name">
+          <img class="art-symbol" alt="" width="500" height="500" />
+          <h1 id="art-name" tabindex="-1">Art corner</h1>
+        </div>
+        <div class="activities">
+          <a id="art-drawings" class="button" href="#drawings"><img alt="" /><span>Drawings</span></a>
+        </div>
+        <details>
+          <summary>For grown-ups</summary>
+          <p>These drawings were made up for this preview. No pupil drew them.</p>
+        </details>
+      </section>
+      <div id="drawings" class="pop-up" data-place="art" role="dialog" aria-labelledby="drawing-name" hidden>
+        <a class="back close" href="#art">Close</a>
+        <div class="card">
+          <img id="drawing" alt="" width="400" height="300" />
+          <div aria-live="polite">
+            <h2 id="drawing-name" tabindex="-1"></h2>
+            <p id="drawing-count"></p>
+          </div>
+          <button id="drawing-before" class="button turn" type="button">Before</button>
+          <button id="drawing-next" class="button turn" type="button">Next</button>
+        </div>
+      </div>
       <section id="calm" class="place calm" data-place="calm" hidden>
         <a class="back" href="#">Back</a>
         <div class="window"><img class="calm-symbol" alt="" width="500" height="500" /></div>

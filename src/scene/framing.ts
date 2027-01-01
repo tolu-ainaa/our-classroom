@@ -6,8 +6,11 @@ import type { Position, RoomId } from '../rooms.ts';
 /** Where the camera stands, the point it looks at, and how much it sees from top to bottom, in degrees. */
 export type Shot = { from: Vector3; to: Vector3; angle: number };
 
-/** A view somebody can go to: the whole room, the door between the rooms, the calm corner, or one place. */
-export type Spot = 'whole' | 'door' | 'calm' | PlaceId;
+/** Parts of the classroom that are extras, not one of the five main places. */
+export type Corner = 'calm' | 'art';
+
+/** A view somebody can go to: the whole room, the door between the rooms, one of the corners, or one place. */
+export type Spot = 'whole' | 'door' | Corner | PlaceId;
 
 /** The `angle` for every view except walking around. */
 export const VIEW_ANGLE = 35;
@@ -65,11 +68,12 @@ function wholeRoom(room: RoomId, aspect: number): Shot {
 }
 
 /** What must fit on screen for each place (a box, lowest corner to highest), and which way to look. */
-const CLOSE_UPS: Record<'calm' | Exclude<PlaceId, 'sensory-room'>, { low: Position; high: Position; look: Position }> = {
+const CLOSE_UPS: Record<Corner | Exclude<PlaceId, 'sensory-room'>, { low: Position; high: Position; look: Position }> = {
   pegs: { low: [-4, 0.35, 0.9], high: [-3.7, 2.2, 3.1], look: [-1, -0.14, 0.3] },
   table: { low: [-0.9, 0.3, -0.8], high: [0.9, 0.8, 0.8], look: [0.25, -0.62, 1] },
   toilet: { low: [3.9, 0, 1.85], high: [4, 2.25, 3.15], look: [1, -0.1, 0.4] },
   'bubble-tube': { low: [0.76, 0, -1.44], high: [1.64, 2.05, -0.56], look: [0.3, -0.22, 1] },
+  art: { low: [2.2, 0, -2.75], high: [4, 1.7, -0.85], look: [0.85, -0.3, 0.45] },
   calm: { low: [-0.1, 0, 2.05], high: [1.4, 1.42, 2.7], look: [-0.4, -0.38, 1] },
 };
 

@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 12 of 31, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. Next, the art corner. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 13 of 31, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through. Next, a picture to colour in. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 

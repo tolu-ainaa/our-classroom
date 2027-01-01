@@ -1,0 +1,46 @@
+/* The art corner. Its page uses the same layout as a place. */
+
+[data-place='art'] {
+  --face: #ffd9c9;
+  --edge: #a5431f;
+  --dark: #4a1c0a;
+}
+
+.activities {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.activities .button {
+  width: 10rem;
+  height: 9rem;
+  background: #fff;
+}
+.activities .button img {
+  padding: 0;
+}
+@media (min-width: 48rem) {
+  .activities .button {
+    width: 12rem;
+    height: 11rem;
+  }
+}
+@media (min-aspect-ratio: 5 / 4) {
+  .activities {
+    grid-area: hear;
+    place-self: start;
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .activities .button {
+    flex-direction: row;
+    align-items: center;
+    width: 15rem;
+    height: 5rem;
+    font-size: 1.5rem;
+  }
+  .activities .button img {
+    align-self: stretch;
+    height: auto;
+  }
+}

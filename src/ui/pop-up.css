@@ -1,0 +1,131 @@
+/* A pop-up over a page. Close is where Back was, and "Quiet" stays where it always is. Phone first. */
+
+.pop-up {
+  position: fixed;
+  inset: 0;
+  z-index: 2; /* under "Quiet" */
+  display: grid;
+  grid-template: 'close .' auto 'card card' minmax(0, 1fr) / auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--dark) 70%, transparent);
+}
+.pop-up .close {
+  grid-area: close;
+}
+.pop-up .close::before {
+  content: '×';
+  width: auto;
+  border: 0;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.card {
+  grid-area: card;
+  place-self: center;
+  display: grid;
+  grid-template:
+    'picture picture' auto
+    'name name' auto
+    'before next' auto / 1fr 1fr;
+  gap: 0.75rem;
+  width: min(100%, 40rem);
+  padding: 1rem;
+  border-radius: 2rem;
+  background: var(--face);
+  text-align: center;
+}
+.card > img {
+  grid-area: picture;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.25rem;
+}
+.card > div {
+  grid-area: name;
+}
+.card h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.card h2:focus {
+  outline: none; /* it is only focused so screen readers start here */
+}
+.card p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.card .turn {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 4.5rem;
+  background: #fff;
+  font-size: 1.375rem;
+}
+.card .turn:active {
+  height: 4.1rem;
+}
+#drawing-before::before,
+#drawing-next::after {
+  content: '';
+  border: 0.8rem solid transparent;
+}
+#drawing-before::before {
+  border-right: 1.1rem solid var(--edge);
+  border-left: 0;
+}
+#drawing-next::after {
+  border-left: 1.1rem solid var(--edge);
+  border-right: 0;
+}
+
+/* Grows into place, but only for people who are happy with movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: pop 250ms ease-out;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+}
+
+/* A phone on its side: Close, the picture and "Quiet" side by side, with the words beside the picture. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .pop-up {
+    grid-template: 'close card .' minmax(0, 1fr) / auto minmax(0, 1fr) 4rem;
+    padding-block: 0.75rem;
+  }
+  .card {
+    grid-template:
+      'picture name' 1fr
+      'picture before' auto
+      'picture next' auto / auto minmax(8.5rem, 1fr);
+    gap: 0.5rem 0.75rem;
+    width: auto;
+    max-height: 100%;
+    padding: 0.75rem;
+  }
+  .card > img {
+    width: auto;
+    height: min(100dvh - 3rem, 42vw * 0.75);
+  }
+  .card > div {
+    align-self: center;
+  }
+  .card h2 {
+    font-size: 1.5rem;
+  }
+  .card .turn {
+    height: 4rem;
+  }
+}

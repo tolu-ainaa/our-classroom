@@ -1,6 +1,6 @@
 import { places } from '../content/content.ts';
 import type { PlaceId } from '../content/places.ts';
-import type { RoomId } from '../rooms.ts';
+import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import type { SymbolId } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
@@ -35,8 +35,10 @@ export function roomInAddress(hash: string): RoomId | undefined {
   return (Object.keys(LOOKS) as RoomId[]).find((room) => lookAddress(room) === hash);
 }
 
-/** How far above each place its symbol floats, in metres, so the symbol doesn't cover it. */
+/** The symbols in the rooms. Each floats a little above its place, in metres, so it doesn't cover it. */
 const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: 0.45, toilet: 1.35, 'bubble-tube': 1.35 };
+
+type PinSpot = { id: string; name: string; symbol: SymbolId; room: RoomId; at: Position };
 
 /** Sets up the "Look around" page, with a symbol to press at each place in the room. */
 export function setUpLook() {
@@ -46,9 +48,14 @@ export function setUpLook() {
   const canvasWindow = find('#look .window');
   const heading = find('#look-name');
 
-  const pins = places.flatMap(({ id, name, symbol, room, position: [x, y, z] }) => {
-    const height = PIN_HEIGHTS[id];
-    if (height === undefined) return []; // the sensory room has its own big button
+  const spots: readonly PinSpot[] = [
+    ...places.flatMap(({ id, name, symbol, room, position: [x, y, z] }) => {
+      const height = PIN_HEIGHTS[id]; // none for the sensory room, which has its own big button
+      return height === undefined ? [] : [{ id, name, symbol, room, at: [x, y + height, z] as const }];
+    }),
+    { id: 'art', name: 'Art corner', symbol: 'crayons', room: 'classroom', at: [2.75, 0.8, -2] },
+  ];
+  const pins = spots.map(({ id, name, symbol, room, at }) => {
     const pin = document.createElement('a');
     pin.className = 'pin';
     pin.href = `#${id}`;
@@ -60,7 +67,7 @@ export function setUpLook() {
     const label = document.createElement('span');
     label.textContent = name;
     pin.append(picture, label);
-    return [{ pin, room, at: [x, y + height, z] as const }];
+    return { pin, room, at };
   });
   find('#look-pins').append(...pins.map(({ pin }) => pin));
 

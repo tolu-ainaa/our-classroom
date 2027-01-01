@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<filter id="crayon" x="0" y="0" width="400" height="300" filterUnits="userSpaceOnUse">
+<feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="5" result="wobble"/>
+<feDisplacementMap in="SourceGraphic" in2="wobble" scale="11" result="drawn"/>
+<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/>
+<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.9" result="grain"/>
+<feComposite in="drawn" in2="grain" operator="in"/>
+</filter>
+<clipPath id="c1"><circle cx="340" cy="55" r="27"/></clipPath><clipPath id="c2"><path d="M95 140H265V262H95Z"/></clipPath><clipPath id="c3"><path d="M75 142L180 48L285 142Z"/></clipPath><clipPath id="c4"><path d="M158 262V190H202V262Z"/></clipPath><clipPath id="c5"><circle cx="322" cy="185" r="34"/></clipPath>
+</defs>
+<rect width="400" height="300" fill="#fffdf6"/>
+<g filter="url(#crayon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 284L14 286L26 260L38 286L50 266L62 286L74 265L86 286L98 259L110 286L122 262L134 286L146 266L158 286L170 264L182 286L194 267L206 286L218 266L230 286L242 258L254 286L266 266L278 286L290 257L302 286L314 264L326 286L338 261L350 286L362 265L374 286L386 260L398 286" stroke="#3a9a5c" stroke-width="9"/>
+<g clip-path="url(#c1)"><path d="M284 88L314 22L322 22L295 88L303 88L333 22L338 22L311 88L325 88L348 22L360 22L328 88L338 88L370 22L378 22L346 88L360 88L384 22L397 22L368 88L375 88L405 22" stroke="#f5b81f" stroke-width="8.5"/></g>
+<circle cx="340" cy="55" r="27" stroke="#f5b81f" stroke-width="7"/>
+<path d="M378 63L394 66" stroke="#f5b81f" stroke-width="7"/>
+<path d="M362 88L370 101" stroke="#f5b81f" stroke-width="7"/>
+<path d="M332 93L329 109" stroke="#f5b81f" stroke-width="7"/>
+<path d="M307 77L294 85" stroke="#f5b81f" stroke-width="7"/>
+<path d="M302 47L286 44" stroke="#f5b81f" stroke-width="7"/>
+<path d="M318 22L310 9" stroke="#f5b81f" stroke-width="7"/>
+<path d="M348 17L351 1" stroke="#f5b81f" stroke-width="7"/>
+<path d="M373 33L386 25" stroke="#f5b81f" stroke-width="7"/>
+<g clip-path="url(#c2)"><path d="M34 268L96 134L107 134L43 268L50 268L112 134L122 134L58 268L69 268L132 134L142 134L81 268L88 268L151 134L158 134L97 268L105 268L165 134L178 134L114 268L121 268L184 134L195 134L134 268L143 268L202 134L212 134L151 268L158 268L222 134L233 134L170 268L177 268L237 134L249 134L187 268L196 268L256 134L268 134L202 268L211 268L275 134L282 134L222 268L233 268L295 134L303 134L240 268L250 268L314 134L318 134L258 268L265 268L326 134" stroke="#e8634a" stroke-width="8.5"/></g>
+<path d="M95 140H265V262H95Z" stroke="#e8634a" stroke-width="7"/>
+<g clip-path="url(#c3)"><path d="M26 148L75 42L87 42L40 148L45 148L92 42L105 42L56 148L63 148L110 42L122 42L71 148L81 148L131 42L140 42L90 148L101 148L145 42L158 42L112 148L117 148L166 42L177 42L128 148L136 148L182 42L191 42L144 148L156 148L204 42L209 42L162 148L173 148L217 42L227 42L182 148L189 148L240 42L245 42L200 148L208 148L256 42L261 42L220 148L225 148L274 42L283 42L234 148L242 148L289 42L302 42L255 148L261 148L311 42L320 42L269 148L283 148L328 42L336 42L287 148" stroke="#2f6fc4" stroke-width="8.5"/></g>
+<path d="M75 142L180 48L285 142Z" stroke="#2f6fc4" stroke-width="7"/>
+<path d="M158 262V190H202V262Z" fill="#fffdf6"/>
+<g clip-path="url(#c4)"><path d="M123 268L157 184L168 184L130 268L141 268L174 184L188 184L150 268L159 268L192 184L206 184L169 268L173 268L213 184L221 184L183 268L193 268L232 184L242 184L200 268" stroke="#f5b81f" stroke-width="8.5"/></g>
+<path d="M158 262V190H202V262Z" stroke="#9a5a2c" stroke-width="7"/>
+<path d="M110 160h30v30h-30z" fill="#fffdf6" stroke="#3b3550" stroke-width="6"/>
+<path d="M125 160v30M110 175h30" stroke="#3b3550" stroke-width="4"/>
+<path d="M220 160h30v30h-30z" fill="#fffdf6" stroke="#3b3550" stroke-width="6"/>
+<path d="M235 160v30M220 175h30" stroke="#3b3550" stroke-width="4"/>
+<path d="M322 264V215" stroke="#9a5a2c" stroke-width="14"/>
+<g clip-path="url(#c5)"><path d="M253 225L290 145L299 145L263 225L271 225L308 145L316 145L279 225L291 225L324 145L335 145L299 225L308 225L343 145L351 145L316 225L323 225L359 145L369 145L333 225L346 225L379 145L387 145L353 225L365 225L397 145" stroke="#3a9a5c" stroke-width="8.5"/></g>
+<circle cx="322" cy="185" r="34" stroke="#3a9a5c" stroke-width="7"/>
+</g>
+</svg>

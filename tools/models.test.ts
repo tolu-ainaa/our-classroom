@@ -8,6 +8,7 @@ import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
 import type { RoomId } from '../src/rooms.ts';
 import { ROOMS } from '../src/rooms.ts';
+import type { Corner } from '../src/scene/framing.ts';
 import { readFloorPlan } from '../src/scene/floor-plan.ts';
 import { VIEW_ANGLE, shotOf } from '../src/scene/framing.ts';
 import { isAtDoor, startAt } from '../src/scene/walking.ts';
@@ -169,7 +170,8 @@ describe('the sensory room', () => {
 });
 
 describe('each close-up', () => {
-  test.each<['calm' | PlaceId, Room, string[]]>([
+  test.each<[Corner | PlaceId, Room, string[]]>([
+    ['art', classroom, ['art-easel-board', 'art-pot', 'art-table']],
     ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
     ['table', classroom, ['table-top']],
@@ -187,8 +189,9 @@ describe('each close-up', () => {
         const seen = middle.clone().project(camera); // from -1 to 1 is on screen
         expect(seen.z, `${part} is in front of the camera`).toBeLessThan(1);
         expect(Math.max(Math.abs(seen.x), Math.abs(seen.y)), `${part} at ${aspect}`).toBeLessThan(1);
+        // Paint and crayons are joined into one "corners" object for each colour.
         const first = new Raycaster(from, middle.sub(from).normalize()).intersectObject(room.scene, true)[0]!;
-        expect(first.object.name, `${part} at ${aspect}`).toMatch(new RegExp(`^${place}`));
+        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${place}`));
       }
     }
   });

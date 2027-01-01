@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<filter id="crayon" x="0" y="0" width="400" height="300" filterUnits="userSpaceOnUse">
+<feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="4" result="wobble"/>
+<feDisplacementMap in="SourceGraphic" in2="wobble" scale="11" result="drawn"/>
+<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/>
+<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.9" result="grain"/>
+<feComposite in="drawn" in2="grain" operator="in"/>
+</filter>
+<clipPath id="c1"><path d="M285 150L362 92V208Z"/></clipPath><clipPath id="c2"><ellipse cx="190" cy="150" rx="110" ry="68"/></clipPath><clipPath id="c3"><path d="M165 84Q200 40 240 90Z"/></clipPath>
+</defs>
+<rect width="400" height="300" fill="#fffdf6"/>
+<g filter="url(#crayon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 34q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0" stroke="#6db8e6" stroke-width="8"/>
+<path d="M10 272q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0q16 14 32 0q16 -14 32 0" stroke="#6db8e6" stroke-width="8"/>
+<g clip-path="url(#c1)"><path d="M229 214L287 86L293 86L236 214L242 214L304 86L314 86L254 214L262 214L323 86L332 86L271 214L282 214L338 86L349 86L290 214L297 214L357 86L365 86L310 214L319 214L376 86L383 86L328 214L333 214L395 86L402 86L346 214L351 214L409 86L419 86L363 214L374 214L430 86" stroke="#8257b8" stroke-width="8.5"/></g>
+<path d="M285 150L362 92V208Z" stroke="#8257b8" stroke-width="7"/>
+<g clip-path="url(#c2)"><path d="M10 224L81 76L92 76L20 224L32 224L98 76L108 76L40 224L50 224L119 76L124 76L54 224L67 224L133 76L141 76L76 224L86 224L152 76L162 76L91 224L101 224L168 76L177 76L111 224L118 224L190 76L194 76L130 224L140 224L203 76L217 76L146 224L157 224L223 76L232 76L164 224L172 224L245 76L251 76L180 224L193 224L259 76L267 76L204 224L213 224L280 76L289 76L220 224L228 224L298 76L305 76L239 224L246 224L315 76L321 76L254 224L265 224L331 76L343 76L273 224L280 224L347 76L360 76L289 224L299 224L367 76L380 76L309 224" stroke="#e8634a" stroke-width="8.5"/></g>
+<ellipse cx="190" cy="150" rx="110" ry="68" stroke="#e8634a" stroke-width="7"/>
+<g clip-path="url(#c3)"><path d="M140 98L164 39L175 39L153 98L158 98L183 39L190 39L168 98L177 98L200 39L209 39L188 98L196 98L222 39L227 39L207 98L214 98L236 39L246 39L222 98L233 98L258 39L261 39L239 98L249 98L270 39" stroke="#8257b8" stroke-width="8.5"/></g>
+<path d="M165 84Q200 40 240 90Z" stroke="#8257b8" stroke-width="7"/>
+<circle cx="130" cy="132" r="16" fill="#fffdf6" stroke="#3b3550" stroke-width="5"/>
+<circle cx="127" cy="133" r="7" fill="#3b3550"/>
+<path d="M86 168Q108 184 124 170" stroke="#3b3550" stroke-width="6"/>
+<path d="M190 108Q214 150 190 192" stroke="#f5b81f" stroke-width="9"/>
+<path d="M235 108Q259 150 235 192" stroke="#f5b81f" stroke-width="9"/>
+<circle cx="58" cy="110" r="9" stroke="#2f6fc4" stroke-width="5"/>
+<circle cx="42" cy="78" r="12" stroke="#2f6fc4" stroke-width="5"/>
+<circle cx="62" cy="52" r="7" stroke="#2f6fc4" stroke-width="5"/>
+</g>
+</svg>
