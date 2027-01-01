@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/src/ui/art.css" />
     <link rel="stylesheet" href="/src/ui/pop-up.css" />
     <link rel="stylesheet" href="/src/ui/colouring.css" />
+    <link rel="stylesheet" href="/src/ui/draw.css" />
   </head>
   <body>
     <main>
@@ -108,10 +109,11 @@
         <div class="activities">
           <a id="art-drawings" class="button" href="#drawings"><img alt="" /><span>Drawings</span></a>
           <a id="art-colouring" class="button" href="#colouring"><img alt="" /><span>Colouring</span></a>
+          <a class="button" href="#draw"><img class="draw-symbol" alt="" /><span>Draw</span></a>
         </div>
         <details>
           <summary>For grown-ups</summary>
-          <p>These drawings were made up for this preview. No pupil drew them.</p>
+          <p>These drawings were made up for this preview. No pupil drew them. What your child draws is kept on this device and never sent anywhere.</p>
         </details>
       </section>
       <div id="drawings" class="pop-up" data-place="art" role="dialog" aria-labelledby="drawing-name" hidden>
@@ -131,12 +133,39 @@
         <div class="card colouring">
           <!-- Crayons come before the picture for keyboards: pick a crayon, then a shape. -->
           <h2 id="colouring-name" tabindex="-1" aria-live="polite"></h2>
-          <fieldset id="crayons" aria-label="Crayons"></fieldset>
+          <fieldset id="crayons" class="picks" aria-label="Crayons"></fieldset>
           <div id="colouring-picture"></div>
           <button id="colouring-undo" class="button turn" type="button">Undo</button>
           <button id="colouring-next" class="button turn" type="button">Next</button>
         </div>
       </div>
+      <div id="draw" class="pop-up" data-place="art" role="dialog" aria-labelledby="draw-name" hidden>
+        <a class="back close" href="#art">Close</a>
+        <div class="card draw">
+          <h2 id="draw-name" tabindex="-1">Draw</h2>
+          <canvas id="paper" role="img"></canvas>
+          <p id="paper-message" class="only-heard" aria-live="polite"></p>
+          <fieldset class="tools" aria-label="Draw with">
+            <label><input type="radio" name="draw-tool" value="crayons" checked autocomplete="off" />Crayons</label>
+            <label><input type="radio" name="draw-tool" value="stamps" autocomplete="off" />Stamps</label>
+          </fieldset>
+          <fieldset id="draw-crayons" class="picks" aria-label="Crayons"></fieldset>
+          <div id="draw-stamps" class="picks" role="group" aria-label="Stamps" hidden></div>
+          <button id="draw-undo" class="button turn" type="button">Undo</button>
+          <button id="draw-clear" class="button turn" type="button">Clear</button>
+          <button id="draw-pin" class="button turn" type="button" data-opens="my-picture">Pin it</button>
+        </div>
+      </div>
+      <section id="my-picture" class="place" data-place="art" hidden>
+        <a class="back" href="#draw">Back</a>
+        <div class="window"><img class="draw-symbol" alt="" width="500" height="500" /></div>
+        <div class="name">
+          <img class="draw-symbol" alt="" width="500" height="500" />
+          <h1 id="my-picture-name" tabindex="-1">My picture</h1>
+        </div>
+        <p class="words" aria-live="polite"></p>
+        <button id="take-down" class="button" type="button"></button>
+      </section>
       <section id="calm" class="place calm" data-place="calm" hidden>
         <a class="back" href="#">Back</a>
         <div class="window"><img class="calm-symbol" alt="" width="500" height="500" /></div>

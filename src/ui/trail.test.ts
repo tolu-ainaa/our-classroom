@@ -31,6 +31,11 @@ test('closing the drawings goes back to the art corner, even from a shared link'
   expect(walk('drawings', 'art')).toEqual({ trail: ['art'], move: 'back', left: 'drawings' });
 });
 
+test('the picture on the board leads back to the paper', () => {
+  expect(walk('art', 'draw', 'my-picture', 'draw')).toEqual({ trail: ['art', 'draw'], move: 'back', left: 'my-picture' });
+  expect(walk('my-picture', 'draw')).toEqual({ trail: ['draw'], move: 'back', left: 'my-picture' });
+});
+
 test('the calm corner goes back to wherever somebody was', () => {
   for (const pages of [['board'], ['board', 'pegs'], ['board', 'look', 'walk'], ['walk'], ['toilet']]) {
     const last = pages.at(-1)!;

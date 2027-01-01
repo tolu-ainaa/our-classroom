@@ -172,6 +172,7 @@ describe('the sensory room', () => {
 describe('each close-up', () => {
   test.each<[Corner | PlaceId, Room, string[]]>([
     ['art', classroom, ['art-easel-board', 'art-pot', 'art-table']],
+    ['board', classroom, ['whiteboard']],
     ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
     ['table', classroom, ['table-top']],
@@ -191,7 +192,7 @@ describe('each close-up', () => {
         expect(Math.max(Math.abs(seen.x), Math.abs(seen.y)), `${part} at ${aspect}`).toBeLessThan(1);
         // Paint and crayons are joined into one "corners" object for each colour.
         const first = new Raycaster(from, middle.sub(from).normalize()).intersectObject(room.scene, true)[0]!;
-        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${place}`));
+        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${place === 'board' ? 'whiteboard' : place}`));
       }
     }
   });

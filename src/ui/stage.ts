@@ -12,6 +12,7 @@ const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let view: Promise<RoomView> | undefined;
 let request = 0;
+let onBoard: HTMLCanvasElement | undefined;
 const watchers: Watcher[] = [];
 
 /** The 3D code is only downloaded the first time somebody needs it. */
@@ -23,6 +24,7 @@ function getView(): Promise<RoomView> {
         for (const watch of watchers) watch(still, (position: Position) => ready.find(position));
       },
     });
+    ready.pin(onBoard);
     return ready;
   });
   view.catch(() => (view = undefined)); // so that the next visit tries again
@@ -37,6 +39,12 @@ export function watchStage(watch: Watcher) {
 /** Does something with the 3D view, if it has been opened. */
 export function withStage(use: (view: RoomView) => void) {
   void view?.then(use).catch(() => undefined); // showStage already says if the room can't open
+}
+
+/** Hangs a picture on the classroom's whiteboard, or takes it down. It is there whenever the room opens. */
+export function pinOnBoard(picture: HTMLCanvasElement | undefined) {
+  onBoard = picture;
+  withStage((ready) => ready.pin(picture));
 }
 
 /** Shows a room inside part of a page: one place in it, the whole room, or walking around. */

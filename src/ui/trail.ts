@@ -7,7 +7,7 @@ type Step = {
 };
 
 /** Pages that always lead back to one other page, even when they were opened from a shared link. */
-const PARENTS: Record<string, string> = { walk: 'look', drawings: 'art', colouring: 'art' };
+const PARENTS: Record<string, string> = { walk: 'look', drawings: 'art', colouring: 'art', draw: 'art', 'my-picture': 'draw' };
 
 /** Works out whether a new address means going on to a page, back to the last one, or staying. */
 export function step(trail: readonly string[], page: string): Step {

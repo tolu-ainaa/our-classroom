@@ -1,4 +1,6 @@
 import {
+  Box3,
+  CanvasTexture,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -9,6 +11,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
   Scene,
+  SphereGeometry,
   TextureLoader,
   Vector3,
   WebGLRenderer,
@@ -69,6 +72,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 });
   scene.add(sky, sun);
 
+  const picture = makePicture();
   const loaded = new Map<RoomId, Promise<Room>>();
   let open: Room | undefined;
   let current: RoomId | undefined;
@@ -124,7 +128,10 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   const load = (room: RoomId) => {
     let loading = loaded.get(room);
     if (!loading) {
-      loading = loadRoom(room);
+      loading = loadRoom(room).then((ready) => {
+        if (room === 'classroom') hangOnBoard(ready.model, picture.model);
+        return ready;
+      });
       loading.catch(() => loaded.delete(room));
       loaded.set(room, loading);
     }
@@ -276,12 +283,58 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       jump('whole');
     },
 
+    /** Hangs a picture on the classroom's whiteboard, or takes it down. */
+    pin(canvas: HTMLCanvasElement | undefined) {
+      picture.show(canvas);
+      draw();
+    },
+
     /** Where a point in the room is on the canvas, from 0 to 1 across and down. */
     find(position: Position): { across: number; down: number } {
       const { x, y } = new Vector3(...position).project(camera);
       return { across: (x + 1) / 2, down: (1 - y) / 2 };
     },
   };
+}
+
+/** A sheet of paper held up by two magnets. It is hidden until there is a picture to show. */
+function makePicture() {
+  const [width, height] = [1.2, 0.9];
+  const paper = new MeshBasicMaterial();
+  const model = new Group();
+  const edge = new Mesh(new PlaneGeometry(width + 0.03, height + 0.03), new MeshBasicMaterial({ color: '#c9b8a0' }));
+  edge.position.z = -0.003;
+  model.add(edge, new Mesh(new PlaneGeometry(width, height), paper));
+  for (const [x, color] of [[-0.5, '#e5484d'], [0.5, '#3b7fdb']] as const) {
+    const magnet = new Mesh(new SphereGeometry(0.035, 16, 12), new MeshStandardMaterial({ color, roughness: 0.6 }));
+    magnet.scale.z = 0.5;
+    magnet.position.set(x, height / 2 - 0.02, 0.005);
+    model.add(magnet);
+  }
+  model.visible = false;
+  return {
+    model,
+    show(canvas: HTMLCanvasElement | undefined) {
+      model.visible = canvas !== undefined;
+      if (!canvas) return;
+      paper.map?.dispose();
+      paper.map = new CanvasTexture(canvas);
+      paper.map.colorSpace = SRGBColorSpace;
+      paper.map.anisotropy = 4; // keeps the picture clear from the side
+      paper.needsUpdate = true;
+    },
+  };
+}
+
+/** Puts something in the middle of the whiteboard, facing the room. */
+function hangOnBoard(classroom: Group, picture: Group) {
+  const board = classroom.getObjectByName('whiteboard');
+  if (!board) throw new Error('The classroom model has no whiteboard.');
+  const box = new Box3().setFromObject(board);
+  box.getCenter(picture.position);
+  picture.position.z = box.min.z - 0.01;
+  picture.rotation.y = Math.PI;
+  classroom.add(picture);
 }
 
 async function loadRoom(room: RoomId): Promise<Room> {

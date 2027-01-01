@@ -50,6 +50,8 @@ defs + .shape {
 
 #crayons {
   grid-area: crayons;
+}
+.picks {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.35rem;
@@ -87,12 +89,14 @@ defs + .shape {
   opacity: 0;
   cursor: pointer;
 }
-.crayon:has(:checked) {
+.crayon:has(:checked),
+.stamp[aria-pressed='true'] {
   border-color: var(--dark);
-  background: color-mix(in srgb, var(--crayon) 25%, #fff);
+  background: color-mix(in srgb, var(--crayon, #fff) 25%, #fff);
 }
 /* A tick too, so the chosen crayon doesn't depend on colour alone. */
-.crayon:has(:checked)::after {
+.crayon:has(:checked)::after,
+.stamp[aria-pressed='true']::after {
   content: '✓';
   position: absolute;
   top: -0.45rem;

@@ -7,7 +7,7 @@ import { showStage } from './stage.ts';
 export const ART_ADDRESS = '#art';
 
 /** The pop-ups over the art corner, and their names. Each one's address is its name here: /#drawings. */
-export const ART_POP_UPS = { drawings: 'Drawings', colouring: 'Colouring' } as const;
+export const ART_POP_UPS = { drawings: 'Drawings', colouring: 'Colouring', draw: 'Draw' } as const;
 
 export type ArtPopUp = keyof typeof ART_POP_UPS;
 
@@ -15,10 +15,10 @@ export function popUpInAddress(hash: string): ArtPopUp | undefined {
   return (Object.keys(ART_POP_UPS) as ArtPopUp[]).find((id) => `#${id}` === hash);
 }
 
-/** Sets up the art corner's page and its pop-ups: drawings to look through, and pictures to colour in. */
+/** Sets up the art corner's page and its pop-ups: drawings to look through, pictures to colour in, and paper to draw on. */
 export function setUpArt() {
   const page = find('#art');
-  const popUps = { drawings: find('#drawings'), colouring: find('#colouring') };
+  const popUps = { drawings: find('#drawings'), colouring: find('#colouring'), draw: find('#draw') };
   const picture = find<HTMLImageElement>('#drawing');
   let shown = 0;
   setUpColouring();
