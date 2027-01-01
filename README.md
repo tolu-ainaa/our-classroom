@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 9 of 30, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D, with a walk through the purple door between them. Next, the picture buttons will lead to their places in the rooms. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 10 of 31, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room. Next, a way to walk around. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -29,7 +29,7 @@ Then open http://localhost:5185.
 
 ## Change the words
 
-For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 24 to 26, with no files to open.
+For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 25 to 27, with no files to open.
 
 Every change from the school's own wording is explained in [docs/content-changes.md](docs/content-changes.md).
 
@@ -53,7 +53,7 @@ Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and 
 
 ## Moving around
 
-"Look around" shows the whole classroom, and one big button leads to the other room. The camera moves by itself along one set path, so nobody can get lost. If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room.
+Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
 
 ## Use of AI
 

@@ -1,8 +1,10 @@
+import { places } from '../content/content.ts';
+import type { PlaceId } from '../content/places.ts';
 import type { RoomId } from '../rooms.ts';
-import type { createRoomView } from '../scene/room-view.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import type { SymbolId } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
+import { showStage, watchStage } from './stage.ts';
 
 type Look = { name: string; symbol: SymbolId; colour: string; describe: string; next: RoomId };
 
@@ -33,59 +35,68 @@ export function roomInAddress(hash: string): RoomId | undefined {
   return (Object.keys(LOOKS) as RoomId[]).find((room) => lookAddress(room) === hash);
 }
 
-/** Sets up the "Look around" page. The 3D code is only downloaded the first time somebody opens it. */
-export function setUpLook() {
-  const canvas = find<HTMLCanvasElement>('#look canvas');
-  const message = find('#look-message');
-  const door = find<HTMLAnchorElement>('#look-door');
-  const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let view: Promise<ReturnType<typeof createRoomView>> | undefined;
-  let wanted: RoomId | undefined;
+/** How far above each place its symbol floats, in metres, so the symbol doesn't cover it. */
+const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: 0.45, toilet: 1.35, 'bubble-tube': 1.35 };
 
-  // Swap this page for the other room's, so Back always leads to the board, never through old rooms.
+/** Sets up the "Look around" page, with a symbol to press at each place in the room. */
+export function setUpLook() {
+  const door = find<HTMLAnchorElement>('#look-door');
+  const canvasWindow = find('#look .window');
+  const heading = find('#look-name');
+
+  const pins = places.flatMap(({ id, name, symbol, room, position: [x, y, z] }) => {
+    const height = PIN_HEIGHTS[id];
+    if (height === undefined) return []; // the sensory room has its own big button
+    const pin = document.createElement('a');
+    pin.className = 'pin';
+    pin.href = `#${id}`;
+    pin.dataset.place = id;
+    pin.hidden = true;
+    const picture = document.createElement('img');
+    picture.src = symbolUrl(symbol);
+    picture.alt = '';
+    const label = document.createElement('span');
+    label.textContent = name;
+    pin.append(picture, label);
+    return [{ pin, room, at: [x, y + height, z] as const }];
+  });
+  find('#look-pins').append(...pins.map(({ pin }) => pin));
+
+  let pressed: string | undefined; // the symbol somebody is coming back from
+
+  // The symbols wait until the view stands still, so nobody has to press a moving target.
+  watchStage((still, findPoint) => {
+    for (const { pin, room, at } of pins) {
+      pin.hidden = still?.spot !== 'whole' || still.room !== room;
+      if (pin.hidden) continue;
+      const { across, down } = findPoint(at);
+      pin.style.left = `${across * 100}%`;
+      // Keyboard and switch users carry on from the symbol they pressed, unless they have moved on.
+      if (pin.dataset.place === pressed) {
+        pressed = undefined;
+        if (document.activeElement === heading) pin.focus({ preventScroll: true });
+      }
+      pin.style.top = `max(4.75rem, ${down * 100}%)`; // never up over the Back button
+    }
+  });
+
+  // Swap this page for the other room's, so Back never goes through old rooms.
   door.addEventListener('click', (event) => {
     event.preventDefault();
     location.replace(door.href);
   });
 
-  const getView = () => {
-    view ??= import('../scene/room-view.ts').then(({ createRoomView }) =>
-      createRoomView(canvas, () => lessMovement.matches),
-    );
-    view.catch(() => (view = undefined)); // so that the next visit tries again
-    return view;
-  };
-
-  const openRoom = async (room: RoomId) => {
-    message.textContent = 'Getting the room ready…'; // look.css hides this while a room is showing
-    try {
-      const ready = await getView();
-      if (wanted !== room) return;
-      await ready.go(room);
-      if (wanted === room) message.textContent = '';
-    } catch (error) {
-      console.error(error);
-      if (wanted !== room) return;
-      canvas.classList.remove('shown');
-      message.textContent = "The room can't open here. You can still use the picture buttons.";
-    }
-  };
-
   return {
-    open(room: RoomId) {
-      wanted = room;
+    /** `from` is the place somebody is coming back from, if any. */
+    open(room: RoomId, from?: string) {
+      pressed = from;
       const { name, describe, next } = LOOKS[room];
-      find('#look-name').textContent = name;
-      canvas.setAttribute('aria-label', describe);
+      heading.textContent = name;
       door.href = lookAddress(next);
       door.dataset.place = LOOKS[next].colour;
       find<HTMLImageElement>('#look-door img').src = symbolUrl(LOOKS[next].symbol);
       find('#look-door span').textContent = LOOKS[next].name;
-      void openRoom(room);
-    },
-    close() {
-      wanted = undefined;
-      void view?.then((ready) => ready.stop());
+      void showStage(canvasWindow, room, 'whole', describe);
     },
   };
 }

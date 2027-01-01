@@ -1,0 +1,184 @@
+/* The page for one place: a window into the room, then its name and words. Phone first. */
+
+.place {
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--face);
+}
+
+.place .window {
+  flex: 1;
+  display: grid;
+  width: 100%;
+  min-height: 10rem;
+  border: 0.2rem solid var(--edge);
+  border-radius: 2rem;
+  overflow: hidden;
+  background: #fff;
+}
+/* The symbol waits in the window until the room is ready, and stays if the room can't open. */
+.place .window > img {
+  position: absolute;
+  inset: 1rem;
+  width: calc(100% - 2rem);
+  height: calc(100% - 2rem);
+  object-fit: contain;
+}
+.place .stage canvas {
+  z-index: 1;
+  background: #e6e9ef;
+}
+.place .stage p {
+  display: none;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.name img {
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0.3rem;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.1rem;
+  background: #fff;
+}
+.place h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 9vw, 2.25rem);
+}
+.place h1:focus {
+  outline: none; /* it is only focused so screen readers start here */
+}
+
+.words {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.hear {
+  text-align: center;
+}
+.hear button {
+  align-items: center;
+  gap: 1rem;
+  width: 15rem; /* stays the same size when the word changes to Stop */
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  background: #fff;
+  font-size: 1.625rem;
+}
+.hear button img {
+  width: 4rem;
+  height: 4rem;
+  padding: 0.25rem;
+  object-fit: contain;
+}
+.hear button span {
+  flex: 1;
+}
+.hear p {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+}
+
+.place details {
+  width: min(100%, 34rem);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.place summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.625rem 1rem;
+  cursor: pointer;
+}
+.place details p {
+  margin: 0.5rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+@media (min-width: 48rem) {
+  .name img {
+    width: 6rem;
+    height: 6rem;
+  }
+  .place h1 {
+    font-size: 3.5rem;
+  }
+  .words {
+    font-size: 2.25rem;
+  }
+}
+
+/* Wider than tall: the window goes beside the words, so both fit without scrolling. */
+@media (min-aspect-ratio: 5 / 4) {
+  .place {
+    display: grid;
+    grid-template:
+      'window back' auto
+      'window name' 1fr
+      'window words' auto
+      'window hear' 1fr
+      'window adults' auto / minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .place .window {
+    grid-area: window;
+    height: 100%;
+  }
+  .place .back {
+    grid-area: back;
+    justify-self: start;
+  }
+  .name {
+    grid-area: name;
+    align-self: end;
+  }
+  .words {
+    grid-area: words;
+    justify-self: start;
+    text-align: left;
+  }
+  .hear {
+    grid-area: hear;
+    align-self: start;
+    justify-self: start;
+    text-align: left;
+  }
+  .place details {
+    grid-area: adults;
+  }
+  .place summary {
+    margin: 0;
+    padding-inline: 0;
+  }
+}
+
+/* A phone on its side: everything a little smaller, so "Hear it" still shows. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .place {
+    row-gap: 0.4rem;
+  }
+  .name img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .place h1 {
+    font-size: 2rem;
+  }
+  .words {
+    font-size: 1.5rem;
+  }
+  .hear button img {
+    width: 3rem;
+    height: 3rem;
+  }
+}

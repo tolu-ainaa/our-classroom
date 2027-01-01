@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Box3, Mesh, Raycaster, Triangle, Vector3 } from 'three';
+import { Box3, Mesh, PerspectiveCamera, Raycaster, Triangle, Vector3 } from 'three';
 import type { Group } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -8,6 +8,7 @@ import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
 import type { RoomId } from '../src/rooms.ts';
 import { ROOMS } from '../src/rooms.ts';
+import { VIEW_ANGLE, shotOf } from '../src/scene/framing.ts';
 
 // These tests open the finished models with the same loader the app will use.
 
@@ -162,5 +163,30 @@ describe('the sensory room', () => {
 
   test('has soft mats low enough to step onto', () => {
     for (const mat of ['mats-mist', 'mats-oat']) expect(bounds(mat).max.y).toBeLessThan(0.1);
+  });
+});
+
+describe('each close-up', () => {
+  test.each<[PlaceId, Room, string[]]>([
+    ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
+    ['table', classroom, ['table-top']],
+    ['toilet', classroom, ['toilet-door', 'toilet-sign', 'toilet-frame']],
+    ['bubble-tube', sensory, ['bubble-tube-water', 'bubble-tube-button', 'bubble-tube-seat']],
+  ])('of %s is on screen, with nothing in the way', (place, room, parts) => {
+    for (const aspect of [0.7, 1, 1.4, 2]) {
+      const { from, to } = shotOf(room === classroom ? 'classroom' : 'sensory', place, aspect);
+      const camera = new PerspectiveCamera(VIEW_ANGLE, aspect, 0.1, 100);
+      camera.position.copy(from);
+      camera.lookAt(to);
+      camera.updateMatrixWorld();
+      for (const part of parts) {
+        const middle = room.bounds(part).getCenter(new Vector3());
+        const seen = middle.clone().project(camera); // from -1 to 1 is on screen
+        expect(seen.z, `${part} is in front of the camera`).toBeLessThan(1);
+        expect(Math.max(Math.abs(seen.x), Math.abs(seen.y)), `${part} at ${aspect}`).toBeLessThan(1);
+        const first = new Raycaster(from, middle.sub(from).normalize()).intersectObject(room.scene, true)[0]!;
+        expect(first.object.name, `${part} at ${aspect}`).toMatch(new RegExp(`^${place}`));
+      }
+    }
   });
 });

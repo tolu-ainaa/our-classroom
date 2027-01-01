@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { ROOMS, isInsideRoom } from '../rooms.ts';
 import type { RoomId } from '../rooms.ts';
-import { AT_THE_DOOR, VIEW_ANGLE, between, wholeRoom } from './framing.ts';
+import { VIEW_ANGLE, between, shotOf } from './framing.ts';
 
 const SCREENS = [
   ['tall phone', 0.6],
@@ -15,10 +15,10 @@ const SCREENS = [
 describe.each(Object.keys(ROOMS) as RoomId[])('the %s', (room) => {
   test.each(SCREENS)('fits on a %s, and fills it in one direction', (_name, aspect) => {
     const { width, height, depth } = ROOMS[room];
-    const shot = wholeRoom(room, aspect);
+    const { from, to } = shotOf(room, 'whole', aspect);
     const camera = new PerspectiveCamera(VIEW_ANGLE, aspect, 0.1, 100);
-    camera.position.set(...shot.from);
-    camera.lookAt(...shot.to);
+    camera.position.copy(from);
+    camera.lookAt(to);
     camera.updateMatrixWorld();
 
     const [x, z] = [width / 2, depth / 2];
@@ -33,11 +33,13 @@ describe.each(Object.keys(ROOMS) as RoomId[])('the %s', (room) => {
 });
 
 test('the door view stands inside the classroom', () => {
-  expect(isInsideRoom('classroom', AT_THE_DOOR.from)).toBe(true);
+  const { from } = shotOf('classroom', 'door', 1);
+  expect(isInsideRoom('classroom', [from.x, from.y, from.z])).toBe(true);
 });
 
 test('moving starts at one view and ends at the other', () => {
-  const start = wholeRoom('classroom', 1);
-  expect(between(start, AT_THE_DOOR, 0)).toEqual(start);
-  between(start, AT_THE_DOOR, 1).from.forEach((value, i) => expect(value).toBeCloseTo(AT_THE_DOOR.from[i]!));
+  const [start, end] = [shotOf('classroom', 'whole', 1), shotOf('classroom', 'pegs', 1)];
+  expect(between(start, end, 0)).toEqual(start);
+  expect(between(start, end, 1).from.distanceTo(end.from)).toBeCloseTo(0);
+  expect(between(start, end, 1).to.distanceTo(end.to)).toBeCloseTo(0);
 });

@@ -10,7 +10,7 @@
   display: grid;
   grid-template:
     'back name' auto
-    'stage stage' minmax(0, 1fr)
+    'window window' minmax(0, 1fr)
     'door door' auto / auto minmax(0, 1fr);
   gap: 0.75rem;
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -18,6 +18,9 @@
   background: #e6e9ef;
 }
 
+.look .back {
+  justify-self: start;
+}
 .look h1 {
   align-self: center;
   margin: 0;
@@ -27,36 +30,51 @@
   outline: none; /* it is only focused so screen readers start here */
 }
 
-.stage {
-  position: relative;
-  grid-area: stage;
+.look .window {
+  grid-area: window;
   margin-inline: -1rem; /* the room uses the full width of a phone */
 }
-.stage canvas {
+
+/* A symbol floating over its place. It points down at it. */
+.pin {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 400ms; /* matches FADE_MS in room-view.ts */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.1rem;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translate(-50%, -100%) translateY(-0.6rem);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.stage canvas.shown {
-  opacity: 1;
-}
-.stage p {
+.pin::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 2rem;
-  font-size: 1.375rem;
-  font-weight: 600;
-  text-align: center;
-  pointer-events: none;
+  top: 100%;
+  left: calc(50% - 0.6rem);
+  border: 0.6rem solid transparent;
+  border-top-color: var(--edge);
+  border-bottom: 0;
 }
-.stage canvas.shown + p {
-  visibility: hidden;
+.pin:active {
+  background: var(--face);
+}
+.pin img {
+  width: 3rem;
+  height: 3rem;
+}
+.pin span {
+  /* On a phone there is only room for the symbol. Screen readers still get the name. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .look .button {
@@ -83,12 +101,25 @@
   }
 }
 
+/* Big enough both ways to show the names too. A phone on its side is wide, but not tall. */
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .pin {
+    padding-right: 0.75rem;
+  }
+  .pin span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
 /* Wider than tall: the button moves up beside the name, so the room gets all the height. */
 @media (min-aspect-ratio: 5 / 4) {
   .look {
     grid-template:
       'back name door' auto
-      'stage stage stage' minmax(0, 1fr) / 1fr auto 1fr;
+      'window window window' minmax(0, 1fr) / 1fr auto 1fr;
     gap: 0.5rem 1rem;
     padding-block: 0.75rem;
   }

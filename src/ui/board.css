@@ -1,4 +1,4 @@
-/* The picture board and the page for each place. Phone first: two buttons across. */
+/* The picture board, and the buttons and colours every page shares. Phone first: two buttons across. */
 
 /* Each place keeps one colour everywhere, so the colour helps pupils find it again. */
 [data-place] {
@@ -101,12 +101,6 @@
   height: calc(100% - 0.4rem);
 }
 
-.place {
-  align-items: center;
-  padding: 1rem;
-  background: var(--face);
-}
-
 .back {
   align-self: flex-start;
   align-items: center;
@@ -124,95 +118,11 @@
   border-left: 0;
 }
 
-.place > img {
-  width: min(100%, 20rem, 38dvh); /* smaller on short phones, so "Hear it" shows without scrolling */
-  height: auto;
-  margin-top: 1rem;
-  padding: 1.25rem;
-  border: 0.2rem solid var(--edge);
-  border-radius: 2.5rem;
-  background: #fff;
-}
-
-.place h1 {
-  margin: 1.25rem 0 0;
-  font-size: 2.5rem;
-}
-.place h1:focus {
-  outline: none; /* it is only focused so screen readers start here */
-}
-
-.words {
-  margin: 0.25rem 0 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.hear {
-  margin-top: 1.5rem;
-  text-align: center;
-}
-.hear button {
-  align-items: center;
-  gap: 1rem;
-  width: 15rem; /* stays the same size when the word changes to Stop */
-  padding: 0.5rem 1rem 0.5rem 0.5rem;
-  background: #fff;
-  font-size: 1.625rem;
-}
-.hear button img {
-  width: 4.5rem;
-  height: 4.5rem;
-  margin: 0;
-  padding: 0.25rem;
-  border: 0;
-  border-radius: 0;
-  object-fit: contain;
-}
-.hear button span {
-  flex: 1;
-}
-.hear p {
-  margin: 0.5rem 0 0;
-  font-size: 1.125rem;
-}
-
-.place details {
-  width: min(100%, 34rem);
-  margin-top: auto;
-  padding-top: 1.5rem;
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-.place summary {
-  width: fit-content;
-  margin: 0 auto;
-  padding: 0.625rem 1rem;
-  cursor: pointer;
-}
-.place details p {
-  margin: 0.5rem 0 0;
-  padding: 1rem 1.25rem;
-  border-radius: 1.25rem;
-  background: #fff;
-}
-
 @media (min-width: 48rem) {
   .button {
     gap: 0.75rem;
     padding: 1rem;
     font-size: 1.75rem;
-  }
-  .place > img {
-    width: min(24rem, 40dvh);
-  }
-  .place h1 {
-    font-size: 3.5rem;
-  }
-  .words {
-    font-size: 2.25rem;
   }
 }
 
@@ -229,50 +139,6 @@
     max-width: 80rem;
     margin-block: auto;
   }
-
-  /* The picture goes beside the words, so both fit without scrolling. */
-  .place {
-    display: grid;
-    grid-template:
-      'back back' auto
-      'picture name' 1fr
-      'picture words' auto
-      'picture hear' 1fr
-      'picture adults' auto / minmax(0, 1fr) minmax(0, 1.4fr);
-    column-gap: 2rem;
-  }
-  .back {
-    grid-area: back;
-    justify-self: start;
-  }
-  .place > img {
-    grid-area: picture;
-    justify-self: end;
-    width: min(100%, 26rem, 62dvh);
-  }
-  .place h1 {
-    grid-area: name;
-    align-self: end;
-    text-align: left;
-  }
-  .words {
-    grid-area: words;
-    align-self: start;
-    text-align: left;
-  }
-  .hear {
-    grid-area: hear;
-    justify-self: start;
-    margin-top: 1rem;
-    text-align: left;
-  }
-  .place details {
-    grid-area: adults;
-  }
-  .place summary {
-    margin: 0;
-    padding-inline: 0;
-  }
 }
 
 /* A phone on its side: less height, so a smaller title leaves more room for the buttons. */
@@ -285,37 +151,5 @@
   }
   .button {
     font-size: 1.125rem;
-  }
-
-  /* The Back button sits beside the name, so everything fits. */
-  .place {
-    grid-template:
-      'back name' auto
-      'picture words' auto
-      'picture hear' auto
-      'picture adults' 1fr / minmax(0, 1fr) minmax(0, 1.4fr);
-    row-gap: 0;
-  }
-  .place h1 {
-    align-self: center;
-    margin: 0;
-    font-size: 2.25rem;
-  }
-  .place > img {
-    width: min(100%, 60dvh);
-  }
-  .words {
-    font-size: 1.5rem;
-  }
-  .hear {
-    margin-top: 0.5rem;
-  }
-  .hear button img {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-  .place details {
-    margin-top: 0;
-    padding-top: 0.5rem;
   }
 }

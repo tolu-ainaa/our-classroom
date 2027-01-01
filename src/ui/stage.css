@@ -1,0 +1,35 @@
+/* The 3D view. It fills whichever `.window` it is in. */
+
+.window {
+  position: relative;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 400ms; /* matches FADE_MS in room-view.ts */
+}
+.stage canvas.shown {
+  opacity: 1;
+}
+.stage p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+.stage canvas.shown + p {
+  visibility: hidden;
+}

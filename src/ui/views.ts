@@ -3,6 +3,8 @@ import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
+import { restStage, showStage } from './stage.ts';
+import { step } from './trail.ts';
 import { wordsAfterName, wordsToSay } from './words.ts';
 
 type Place = (typeof places)[number];
@@ -12,50 +14,46 @@ const pages = { board: find('#board'), place: find('#place'), look: find('#look'
 /** Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, anything else is the board. */
 export function startViews() {
   let place: Place | undefined;
-  let button: string | undefined; // the board button that leads to the open page
-  let started = false;
-  let cameFromBoard = false;
+  let trail: readonly string[] = []; // the pages open now, from the first to this one
   const hearIt = setUpHearIt(() => (place ? wordsToSay(place.name, place.pupilWords) : ''));
   const look = setUpLook();
 
   const show = () => {
     hearIt.reset(); // whatever was being read belongs to the page somebody just left
-    const last = button;
     const room = roomInAddress(location.hash);
     place = places.find(({ id }) => `#${id}` === location.hash);
-    button = room ? 'look' : place?.id;
 
-    // Moving between the two rooms stays on the same page, and keeps the same way back.
-    const changingRoom = room !== undefined && last === 'look';
-    if (!changingRoom) cameFromBoard = started && button !== undefined && last === undefined;
-    started = true;
+    const { trail: next, move, left } = step(trail, room ? 'look' : (place?.id ?? 'board'));
+    trail = next;
 
-    pages.board.hidden = button !== undefined;
+    pages.board.hidden = room !== undefined || place !== undefined;
     pages.place.hidden = place === undefined;
     pages.look.hidden = room === undefined;
     const name = place?.name ?? (room && LOOKS[room].name);
     document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
-    if (!changingRoom) window.scrollTo(0, 0);
-
-    if (room) look.open(room);
-    else if (last === 'look') look.close();
+    if (move !== 'stay') window.scrollTo(0, 0);
 
     if (place) {
       fillPlace(place);
-      find('#place-name').focus({ preventScroll: true });
+      void showStage(find('#place .window'), place.room, place.id, `${place.name}, in the ${LOOKS[place.room].name.toLowerCase()}.`);
     } else if (room) {
-      if (!changingRoom) find('#look-name').focus({ preventScroll: true });
-    } else if (last) {
-      // Back on the board, keyboard and switch users carry on from the button they pressed.
-      find(`.board .button[data-place="${last}"]`).focus({ preventScroll: true });
+      look.open(room, move === 'back' ? left : undefined);
+    } else {
+      restStage();
     }
+
+    if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
+    const page = place ? pages.place : room ? pages.look : pages.board;
+    // After Back, keyboard and switch users carry on from the button they pressed.
+    const pressed = move === 'back' ? page.querySelector<HTMLElement>(`a[data-place="${left}"]:not([hidden])`) : null;
+    (pressed ?? page.querySelector<HTMLElement>('h1[tabindex]'))?.focus({ preventScroll: true });
   };
 
-  // Go back to the board we came from, rather than on to a new copy of it. Otherwise the
-  // phone's own back button would reopen the place somebody has just left.
+  // Go back to the page we came from, rather than on to a new copy of it. Otherwise the
+  // phone's own back button would reopen the page somebody has just left.
   for (const back of document.querySelectorAll('.back')) {
     back.addEventListener('click', (event) => {
-      if (!cameFromBoard) return; // opened straight from a shared link, so follow the link to the board
+      if (trail.length < 2) return; // opened straight from a shared link, so follow the link to the board
       event.preventDefault();
       history.back();
     });
@@ -67,7 +65,7 @@ export function startViews() {
 
 function fillPlace({ id, name, pupilWords, adultWords, symbol }: Place) {
   pages.place.dataset.place = id;
-  find<HTMLImageElement>('#place-symbol').src = symbolUrl(symbol);
+  for (const picture of document.querySelectorAll<HTMLImageElement>('.place-symbol')) picture.src = symbolUrl(symbol);
   find('#place-name').textContent = name;
   const words = wordsAfterName(name, pupilWords);
   find('#place-words').textContent = words;

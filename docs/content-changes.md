@@ -17,7 +17,7 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 ## Added
 
 - **Button names:** My peg, My table, Toilet, Sensory room and Bubble tube. The supplied words had no short names.
-- **Descriptions** of the peg photo and the sensory room video, for people who can't see them. They will be checked against the real pictures in commit 19.
+- **Descriptions** of the peg photo and the sensory room video, for people who can't see them. They will be checked against the real pictures in commit 20.
 
 ## Questions for the school
 
@@ -26,4 +26,4 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 3. **Where is the button for the bubble tube**, and can every pupil reach it?
 4. **Should "changing facilities" be described for pupils too?** Only families are told about them now.
 5. **Is the sensory room symbol right for your room?** It shows a bubble tube, a water bed and a ball pool. A pupil may expect to find all three.
-6. **Do your pupils already use another symbol set?** If so, use theirs. Teachers will be able to upload symbols from commit 25.
+6. **Do your pupils already use another symbol set?** If so, use theirs. Teachers will be able to upload symbols from commit 26.

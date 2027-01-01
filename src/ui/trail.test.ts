@@ -1,0 +1,26 @@
+import { expect, test } from 'vitest';
+import { step } from './trail.ts';
+
+const walk = (...pages: string[]) => {
+  let result = step([], pages[0]!);
+  for (const page of pages.slice(1)) result = step(result.trail, page);
+  return result;
+};
+
+test('a shared link has nowhere to go back to', () => {
+  expect(walk('toilet')).toEqual({ trail: ['toilet'], move: 'start', left: undefined });
+});
+
+test('board, room, place, and back again one page at a time', () => {
+  expect(walk('board', 'look', 'pegs').trail).toEqual(['board', 'look', 'pegs']);
+  expect(walk('board', 'look', 'pegs', 'look')).toEqual({ trail: ['board', 'look'], move: 'back', left: 'pegs' });
+  expect(walk('board', 'look', 'pegs', 'look', 'board')).toEqual({ trail: ['board'], move: 'back', left: 'look' });
+});
+
+test('changing rooms stays on the same page', () => {
+  expect(walk('board', 'look', 'look')).toEqual({ trail: ['board', 'look'], move: 'stay', left: 'look' });
+});
+
+test('the board always starts again, however somebody got there', () => {
+  expect(walk('toilet', 'board')).toEqual({ trail: ['board'], move: 'back', left: 'toilet' });
+});

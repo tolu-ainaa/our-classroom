@@ -8,7 +8,9 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/ui/board.css" />
+    <link rel="stylesheet" href="/src/ui/place.css" />
     <link rel="stylesheet" href="/src/ui/look.css" />
+    <link rel="stylesheet" href="/src/ui/stage.css" />
   </head>
   <body>
     <main>
@@ -19,8 +21,11 @@
       </section>
       <section id="place" class="place" hidden>
         <a class="back" href="#">Back</a>
-        <img id="place-symbol" alt="" width="500" height="500" />
-        <h1 id="place-name" tabindex="-1"></h1>
+        <div class="window"><img class="place-symbol" alt="" width="500" height="500" /></div>
+        <div class="name">
+          <img class="place-symbol" alt="" width="500" height="500" />
+          <h1 id="place-name" tabindex="-1"></h1>
+        </div>
         <p id="place-words" class="words"></p>
         <div class="hear">
           <button id="hear-it" type="button" hidden><img alt="" /><span>Hear it</span></button>
@@ -34,9 +39,13 @@
       <section id="look" class="look" data-place="look" hidden>
         <a class="back" href="#">Back</a>
         <h1 id="look-name" tabindex="-1" aria-live="polite"></h1>
-        <div class="stage">
-          <canvas role="img"></canvas>
-          <p id="look-message" role="status"></p>
+        <div class="window">
+          <!-- The one 3D view. It moves to whichever page is open. -->
+          <div id="stage" class="stage">
+            <canvas role="img"></canvas>
+            <p role="status"></p>
+          </div>
+          <div id="look-pins"></div>
         </div>
         <a id="look-door" class="button"><img alt="" /><span></span></a>
       </section>
