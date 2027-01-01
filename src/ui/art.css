@@ -8,11 +8,13 @@
 
 .activities {
   display: flex;
+  width: 100%;
   justify-content: center;
   gap: 0.75rem;
 }
 .activities .button {
-  width: 10rem;
+  flex: 0 1 10rem; /* they shrink together on a small phone */
+  min-width: 0;
   height: 9rem;
   background: #fff;
 }
@@ -21,23 +23,24 @@
 }
 @media (min-width: 48rem) {
   .activities .button {
-    width: 12rem;
+    flex-basis: 12rem;
     height: 11rem;
   }
 }
 @media (min-aspect-ratio: 5 / 4) {
   .activities {
     grid-area: hear;
-    place-self: start;
+    align-self: start;
+    justify-content: start;
   }
 }
 @media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .activities .button {
     flex-direction: row;
     align-items: center;
-    width: 15rem;
+    gap: 0.25rem;
     height: 5rem;
-    font-size: 1.5rem;
+    font-size: 1.125rem;
   }
   .activities .button img {
     align-self: stretch;

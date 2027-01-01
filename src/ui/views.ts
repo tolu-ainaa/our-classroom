@@ -1,6 +1,6 @@
 import { places } from '../content/content.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
-import { ART_ADDRESS, DRAWINGS_ADDRESS, setUpArt } from './art.ts';
+import { ART_ADDRESS, ART_POP_UPS, popUpInAddress, setUpArt } from './art.ts';
 import { find } from './dom.ts';
 import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
@@ -23,8 +23,8 @@ const pages = {
 
 /**
  * Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom
- * is walking in it, /#calm and /#art are corners, /#drawings is a pop-up over the art corner, and
- * anything else is the board.
+ * is walking in it, /#calm and /#art are corners, /#drawings and /#colouring are pop-ups over the art
+ * corner, and anything else is the board.
  */
 export function startViews() {
   let place: Place | undefined;
@@ -43,16 +43,16 @@ export function startViews() {
     place = places.find(({ id }) => `#${id}` === location.hash);
 
     const calm = location.hash === QUIET_ADDRESS;
-    const drawings = location.hash === DRAWINGS_ADDRESS;
-    const inArt = drawings || location.hash === ART_ADDRESS;
+    const popUp = popUpInAddress(location.hash);
+    const inArt = popUp !== undefined || location.hash === ART_ADDRESS;
     const open = calm ? 'calm' : inArt ? 'art' : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
-    const { trail: next, move, left } = step(trail, drawings ? 'drawings' : (place?.id ?? open));
+    const { trail: next, move, left } = step(trail, popUp ?? place?.id ?? open);
     trail = next;
 
     for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
     quiet.button.hidden = calm;
-    art.showDrawings(drawings, move !== 'back');
-    const corner = calm ? 'Calm corner' : drawings ? 'Drawings' : inArt ? 'Art corner' : undefined;
+    art.showPopUp(popUp, move !== 'back');
+    const corner = calm ? 'Calm corner' : popUp ? ART_POP_UPS[popUp] : inArt ? 'Art corner' : undefined;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
     document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
@@ -73,7 +73,7 @@ export function startViews() {
     }
 
     if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
-    const page = drawings ? art.popUp : pages[open];
+    const page = popUp ? art.popUps[popUp] : pages[open];
     // After Back, keyboard and switch users carry on from the button they pressed.
     const pressed = left === 'calm' ? quiet.button : page.querySelector<HTMLElement>(`a:is([data-place="${left}"], [href="#${left}"]):not([hidden])`);
     ((move === 'back' && pressed) || page.querySelector<HTMLElement>(':is(h1, h2)[tabindex]'))?.focus({ preventScroll: true });

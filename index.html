@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/src/ui/quiet.css" />
     <link rel="stylesheet" href="/src/ui/art.css" />
     <link rel="stylesheet" href="/src/ui/pop-up.css" />
+    <link rel="stylesheet" href="/src/ui/colouring.css" />
   </head>
   <body>
     <main>
@@ -95,6 +96,7 @@
         </div>
         <div class="activities">
           <a id="art-drawings" class="button" href="#drawings"><img alt="" /><span>Drawings</span></a>
+          <a id="art-colouring" class="button" href="#colouring"><img alt="" /><span>Colouring</span></a>
         </div>
         <details>
           <summary>For grown-ups</summary>
@@ -103,7 +105,7 @@
       </section>
       <div id="drawings" class="pop-up" data-place="art" role="dialog" aria-labelledby="drawing-name" hidden>
         <a class="back close" href="#art">Close</a>
-        <div class="card">
+        <div class="card drawing">
           <img id="drawing" alt="" width="400" height="300" />
           <div aria-live="polite">
             <h2 id="drawing-name" tabindex="-1"></h2>
@@ -111,6 +113,17 @@
           </div>
           <button id="drawing-before" class="button turn" type="button">Before</button>
           <button id="drawing-next" class="button turn" type="button">Next</button>
+        </div>
+      </div>
+      <div id="colouring" class="pop-up" data-place="art" role="dialog" aria-labelledby="colouring-name" hidden>
+        <a class="back close" href="#art">Close</a>
+        <div class="card colouring">
+          <!-- Crayons come before the picture for keyboards: pick a crayon, then a shape. -->
+          <h2 id="colouring-name" tabindex="-1" aria-live="polite"></h2>
+          <fieldset id="crayons" aria-label="Crayons"></fieldset>
+          <div id="colouring-picture"></div>
+          <button id="colouring-undo" class="button turn" type="button">Undo</button>
+          <button id="colouring-next" class="button turn" type="button">Next</button>
         </div>
       </div>
       <section id="calm" class="place calm" data-place="calm" hidden>

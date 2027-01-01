@@ -1,0 +1,216 @@
+/* Colouring in: the picture, then the crayons under it where thumbs can reach. Phone first. */
+
+.colouring {
+  grid-template:
+    'picture picture' auto
+    'name name' auto
+    'crayons crayons' auto
+    'undo next' auto / 1fr 1fr;
+  gap: 0.6rem;
+}
+.colouring h2 {
+  grid-area: name;
+}
+#colouring-picture {
+  grid-area: picture;
+}
+#colouring-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.25rem;
+}
+.shape {
+  stroke: #2b2745;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The background fills the whole picture, so it has no outline of its own. */
+defs + .shape {
+  stroke: none;
+}
+.shape:focus {
+  outline: none;
+}
+#colouring-picture .shape:focus-visible {
+  stroke: #000;
+  stroke-width: 16;
+}
+.lines {
+  fill: none;
+  stroke: #2b2745;
+  stroke-width: 9;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+#crayons {
+  grid-area: crayons;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crayon {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  height: 3.75rem;
+  padding-bottom: 0.15rem;
+  border: 0.2rem solid transparent;
+  border-radius: 0.9rem;
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.crayon svg {
+  height: 2.2rem;
+  stroke: #2b2745;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.crayon input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.crayon:has(:checked) {
+  border-color: var(--dark);
+  background: color-mix(in srgb, var(--crayon) 25%, #fff);
+}
+/* A tick too, so the chosen crayon doesn't depend on colour alone. */
+.crayon:has(:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: -0.45rem;
+  right: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--dark);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.crayon:has(:focus-visible) {
+  outline: 0.25rem solid var(--ink);
+  outline-offset: 0.1rem;
+}
+
+#colouring-undo {
+  grid-area: undo;
+}
+#colouring-next {
+  grid-area: next;
+}
+#colouring-undo::before {
+  content: '↶';
+  font-size: 1.75rem;
+  line-height: 1;
+}
+#colouring-next::after {
+  content: '';
+  border: 0.8rem solid transparent;
+  border-right: 0;
+  border-left: 1.1rem solid var(--edge);
+}
+.turn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The smallest phones: every bit of height counts. */
+@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4) {
+  .colouring {
+    gap: 0.4rem;
+    padding: 0.6rem;
+  }
+  .colouring h2 {
+    font-size: 1.25rem;
+  }
+  .colouring .crayon {
+    height: 3.5rem;
+    font-size: 0.75rem;
+  }
+  .crayon svg {
+    height: 2.1rem;
+  }
+  .colouring .turn {
+    height: 3.75rem;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 48rem) {
+  .crayon {
+    height: 4.5rem;
+    font-size: 1rem;
+  }
+  .crayon svg {
+    height: 2.9rem;
+  }
+}
+
+/* Wider than tall: the crayons go beside the picture. */
+@media (min-aspect-ratio: 5 / 4) {
+  .colouring {
+    grid-template:
+      'picture name name' 1fr
+      'picture crayons crayons' auto
+      'picture undo next' auto / auto 1fr 1fr;
+    width: auto;
+  }
+  .colouring h2 {
+    align-self: center;
+  }
+  #colouring-picture svg {
+    width: auto;
+    height: min(100dvh - 12rem, 52vw * 0.75);
+  }
+  #crayons {
+    width: min(24rem, 32vw);
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  #colouring-picture svg {
+    height: min(100dvh - 3rem, 38vw * 0.75);
+  }
+  .colouring {
+    gap: 0.4rem 0.6rem;
+  }
+  .colouring h2 {
+    font-size: 1.25rem;
+  }
+  #crayons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: auto;
+  }
+  .colouring .crayon {
+    height: 3.1rem;
+    font-size: 0.75rem;
+  }
+  .colouring .crayon svg {
+    height: 1.7rem;
+  }
+  .colouring .turn {
+    gap: 0.4rem;
+    height: 3.25rem;
+    padding: 0.25rem;
+    font-size: 1.125rem;
+  }
+}

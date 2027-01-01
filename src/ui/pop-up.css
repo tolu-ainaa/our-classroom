@@ -25,10 +25,6 @@
   grid-area: card;
   place-self: center;
   display: grid;
-  grid-template:
-    'picture picture' auto
-    'name name' auto
-    'before next' auto / 1fr 1fr;
   gap: 0.75rem;
   width: min(100%, 40rem);
   padding: 1rem;
@@ -36,7 +32,13 @@
   background: var(--face);
   text-align: center;
 }
-.card > img {
+.drawing {
+  grid-template:
+    'picture picture' auto
+    'name name' auto
+    'before next' auto / 1fr 1fr;
+}
+.drawing > img {
   grid-area: picture;
   display: block;
   width: 100%;
@@ -44,7 +46,7 @@
   border: 0.2rem solid var(--edge);
   border-radius: 1.25rem;
 }
-.card > div {
+.drawing > div {
   grid-area: name;
 }
 .card h2 {
@@ -106,20 +108,22 @@
     padding-block: 0.75rem;
   }
   .card {
+    width: auto;
+    max-height: 100%;
+    padding: 0.75rem;
+  }
+  .drawing {
     grid-template:
       'picture name' 1fr
       'picture before' auto
       'picture next' auto / auto minmax(8.5rem, 1fr);
     gap: 0.5rem 0.75rem;
-    width: auto;
-    max-height: 100%;
-    padding: 0.75rem;
   }
-  .card > img {
+  .drawing > img {
     width: auto;
     height: min(100dvh - 3rem, 42vw * 0.75);
   }
-  .card > div {
+  .drawing > div {
     align-self: center;
   }
   .card h2 {
