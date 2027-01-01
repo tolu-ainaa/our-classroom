@@ -61,6 +61,12 @@ li strong {
   font-weight: 800;
 }
 
+.small-link {
+  align-self: center;
+  padding: 0.875rem 1rem; /* makes the link easy to tap */
+  color: inherit;
+}
+
 @media (min-width: 48rem) {
   h1 {
     margin: 1.5rem;

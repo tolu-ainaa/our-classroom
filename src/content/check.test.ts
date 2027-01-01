@@ -34,6 +34,11 @@ test('words exactly at the limit are allowed', () => {
   expect(changed((p) => (p.table.pupilWords = 'a'.repeat(LIMITS.pupilWords)))).toEqual([]);
 });
 
+test('a symbol we do not have is reported', () => {
+  const message = 'There is no symbol called "cot". The symbols page shows the ones to choose from.';
+  expect(changed((p) => (p.pegs.symbol = 'cot'))).toEqual([{ place: 'pegs', field: 'symbol', message }]);
+});
+
 test('a missing place is reported', () => {
   expect(changed((p) => delete p.toilet)).toEqual([{ place: 'toilet', message: 'This place is missing. Pupils need all five.' }]);
 });

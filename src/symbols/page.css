@@ -1,0 +1,47 @@
+/* Phone first: two symbols across. Wider screens fit as many as they can. */
+
+.symbols-page {
+  display: block;
+  height: auto;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.symbols-page > :not(ul, h1) {
+  margin-inline: 1rem;
+}
+
+.symbols-page > a {
+  display: inline-block;
+  padding-block: 0.875rem; /* makes the link easy to tap */
+}
+
+.symbols-page p,
+.symbols-page a {
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.symbols {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.symbols li {
+  text-align: center;
+}
+
+.symbols img {
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  height: auto;
+  margin: 0 auto 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .symbols {
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  }
+}

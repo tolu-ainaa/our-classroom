@@ -1,3 +1,4 @@
+import { isSymbolId } from '../symbols/symbols.ts';
 import { PLACES, type PlaceId } from './places.ts';
 
 export type Media = {
@@ -22,7 +23,7 @@ export type ClassroomContent = { version: 1; places: Record<PlaceId, PlaceConten
 export type Problem = { place?: string; field?: string; message: string };
 
 /** The most characters allowed. Short words keep the pupils' buttons large on a phone. */
-export const LIMITS = { name: 16, pupilWords: 60, adultWords: 240, symbol: 40, description: 160 } as const;
+export const LIMITS = { name: 16, pupilWords: 60, adultWords: 240, description: 160 } as const;
 
 const PLACE_FIELDS = ['name', 'pupilWords', 'adultWords', 'symbol', 'media'];
 const MEDIA_FIELDS = ['kind', 'file', 'description'];
@@ -65,8 +66,12 @@ export function checkContent(content: unknown): Problem[] {
       if (message) problems.push({ place: id, field, message });
     };
 
-    for (const field of ['name', 'pupilWords', 'adultWords', 'symbol'] as const) {
+    for (const field of ['name', 'pupilWords', 'adultWords'] as const) {
       add(field, textProblem(place[field], LIMITS[field]));
+    }
+    add('symbol', textProblem(place.symbol, 40));
+    if (typeof place.symbol === 'string' && place.symbol.trim() !== '' && !isSymbolId(place.symbol)) {
+      add('symbol', `There is no symbol called "${place.symbol}". The symbols page shows the ones to choose from.`);
     }
     for (const field of Object.keys(place)) {
       if (!PLACE_FIELDS.includes(field)) add(field, `This isn't a field we use. Check the spelling: ${PLACE_FIELDS.join(', ')}.`);

@@ -10,6 +10,10 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 | Sensory room | Families | Pupils use the sensory room on a timetable agreed with their therapist. | Moving, pressing and touching things here can help pupils feel calm and settled. Pupils use the room on a timetable agreed with their therapist. | This keeps the meaning taken out of the pupils' words, in plain English. **The therapist should check it.** |
 | Pegs | Families | Each peg has the pupil's photo above it. | Each peg has the pupil's photo above it. The pictures in this preview are made up, to protect pupils' privacy. | The preview is shared with families, so it shouldn't show real pupils. |
 
+## Changed symbol
+
+- **Bubble tube:** the teacher asked for "bubbles". ARASAAC has a symbol of a bubble tube, which shows the real thing, so we use that. "Bubbles", a soap bubble wand, can still be chosen.
+
 ## Added
 
 - **Button names:** My peg, My table, Toilet, Sensory room and Bubble tube. The supplied words had no short names.
@@ -21,3 +25,5 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 2. **Does the real bubble tube flash, or change colour quickly?** Some pupils may find that hard, or have epilepsy.
 3. **Where is the button for the bubble tube**, and can every pupil reach it?
 4. **Should "changing facilities" be described for pupils too?** Only families are told about them now.
+5. **Is the sensory room symbol right for your room?** It shows a bubble tube, a water bed and a ball pool. A pupil may expect to find all three.
+6. **Do your pupils already use another symbol set?** If so, use theirs. Teachers will be able to upload symbols from commit 22.

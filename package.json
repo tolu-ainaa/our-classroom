@@ -12,6 +12,7 @@
     "build": "npm run -s check-content && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "symbols": "node tools/fetch-symbols.ts",
     "check-content": "node tools/check-content.ts"
   },
   "dependencies": {

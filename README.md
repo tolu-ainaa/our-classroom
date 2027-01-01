@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 2 of 27, a starter page with a placeholder floor and the words for all five places. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 3 of 27, a starter page with a placeholder floor, the words for all five places, and a page of symbols. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -22,6 +22,7 @@ Then open http://localhost:5185.
 | `npm run dev` | Starts the app and reloads as you edit |
 | `npm test` | Runs the tests |
 | `npm run check-content` | Checks the words in `content/classroom.json` |
+| `npm run symbols` | Downloads any symbol in the list that is missing |
 | `npm run build` | Checks types and builds the final site into `dist/` |
 | `npm run preview` | Serves the built site |
 
@@ -30,6 +31,12 @@ Then open http://localhost:5185.
 For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 21 to 23, with no files to open.
 
 Every change from the school's own wording is explained in [docs/content-changes.md](docs/content-changes.md).
+
+## Symbols
+
+The 40 symbols are at http://localhost:5185/symbols.html. To add one, find its number on [arasaac.org](https://arasaac.org), add it to [src/symbols/symbols.ts](src/symbols/symbols.ts) and run `npm run symbols`.
+
+They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 
 ## Use of AI
 
