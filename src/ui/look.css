@@ -12,7 +12,7 @@
     'back name' auto
     'window window' minmax(0, 1fr)
     'choices choices' auto / auto minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.75rem 0.5rem;
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: 1rem;
   background: #e6e9ef;
@@ -23,8 +23,8 @@
 }
 .look h1 {
   align-self: center;
-  margin: 0;
-  font-size: 1.75rem;
+  margin: 0 4.5rem 0 0; /* leaves the corner for "Quiet" */
+  font-size: clamp(1rem, 14vw - 1.75rem, 1.75rem);
 }
 .look h1:focus {
   outline: none; /* it is only focused so screen readers start here */
@@ -121,7 +121,11 @@
     gap: 0.5rem 1rem;
     padding-block: 0.75rem;
   }
+  .look h1 {
+    margin: 0;
+  }
   .choices {
+    margin-right: 5rem;
     grid-template-columns: auto auto;
     width: auto;
   }

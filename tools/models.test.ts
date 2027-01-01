@@ -169,7 +169,8 @@ describe('the sensory room', () => {
 });
 
 describe('each close-up', () => {
-  test.each<[PlaceId, Room, string[]]>([
+  test.each<['calm' | PlaceId, Room, string[]]>([
+    ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
     ['table', classroom, ['table-top']],
     ['toilet', classroom, ['toilet-door', 'toilet-sign', 'toilet-frame']],

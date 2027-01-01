@@ -37,11 +37,18 @@
   min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
+.board h1 {
+  display: grid;
+  place-content: center;
+  min-height: 4.25rem;
+  margin: 1rem 5.5rem 0.75rem 1rem; /* leaves the corner for "Quiet" */
+  font-size: clamp(1.625rem, 8vw, 2rem);
+}
 .board ul {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(8.25rem, 1fr);
+  grid-auto-rows: minmax(8rem, 1fr);
   gap: 1rem;
   width: 100%;
   max-width: 48rem;
@@ -119,6 +126,10 @@
 }
 
 @media (min-width: 48rem) {
+  .board h1 {
+    margin-inline: 5.5rem; /* room on both sides keeps it in the middle */
+    font-size: 3rem;
+  }
   .button {
     gap: 0.75rem;
     padding: 1rem;
@@ -144,10 +155,11 @@
 /* A phone on its side: less height, so a smaller title leaves more room for the buttons. */
 @media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .board h1 {
+    margin-bottom: 0.5rem;
     font-size: 1.75rem;
   }
   .board ul {
-    height: max(10rem, 100dvh - 7.5rem);
+    height: max(10rem, 100dvh - 9rem);
   }
   .button {
     font-size: 1.125rem;

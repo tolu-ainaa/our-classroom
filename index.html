@@ -12,9 +12,12 @@
     <link rel="stylesheet" href="/src/ui/look.css" />
     <link rel="stylesheet" href="/src/ui/walk.css" />
     <link rel="stylesheet" href="/src/ui/stage.css" />
+    <link rel="stylesheet" href="/src/ui/quiet.css" />
   </head>
   <body>
     <main>
+      <!-- First on the page, so keyboard and switch users reach it first. -->
+      <a id="quiet" class="quiet" data-place="calm" hidden><img class="calm-symbol" alt="" />Quiet</a>
       <section id="board" class="board">
         <h1>Our Classroom</h1>
         <ul id="places"></ul>
@@ -80,6 +83,15 @@
             <li class="mouse"><svg viewBox="0 0 100 64" aria-hidden="true"><rect class="room" x="2" y="2" width="96" height="60" rx="10" /><path d="M24 22 14 30l10 8M14 30h20M76 22l10 8-10 8M86 30H66" /><rect class="room" x="39" y="14" width="22" height="34" rx="11" /><path class="solid" d="M50 15a10 10 0 0 0-10 10v3h10z" /></svg> Hold and slide the room to look</li>
           </ul>
         </div>
+      </section>
+      <section id="calm" class="place calm" data-place="calm" hidden>
+        <a class="back" href="#">Back</a>
+        <div class="window"><img class="calm-symbol" alt="" width="500" height="500" /></div>
+        <div class="name">
+          <img class="calm-symbol" alt="" width="500" height="500" />
+          <h1 id="calm-name" tabindex="-1">Calm corner</h1>
+        </div>
+        <p class="words">You can rest here.</p>
       </section>
       <noscript>Please turn on JavaScript to see the classroom.</noscript>
     </main>

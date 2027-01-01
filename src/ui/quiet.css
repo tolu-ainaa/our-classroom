@@ -1,0 +1,65 @@
+/* The "Quiet" button, and the calm corner it opens. Phone first. */
+
+[data-place='calm'] {
+  --face: #d3dfdf;
+  --edge: #4d6b70;
+  --dark: #22363a;
+}
+
+/* Always in the same corner, on every page, so nobody has to look for it. */
+.quiet {
+  position: fixed;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 4rem;
+  height: 4.25rem;
+  border: 0.2rem solid var(--edge);
+  border-bottom-width: 0.5rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.quiet:active {
+  background: var(--face);
+}
+.quiet img {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* The same layout as a place's page, in softer colours with nothing to do. */
+.calm .window {
+  background: #e9eeec;
+}
+.calm .window > img {
+  opacity: 0.6;
+}
+.calm .stage canvas {
+  background: #e9eeec;
+  filter: saturate(0.55) brightness(0.94);
+}
+.calm .words {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-aspect-ratio: 5 / 4) {
+  .calm .words {
+    align-self: start;
+  }
+}
+
+/* A phone on its side has very little height. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .quiet {
+    top: calc(0.75rem + env(safe-area-inset-top));
+  }
+}

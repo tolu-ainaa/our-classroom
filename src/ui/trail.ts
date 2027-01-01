@@ -13,6 +13,6 @@ export function step(trail: readonly string[], page: string): Step {
   if (left === page) return { trail, move: 'stay', left };
   if (page === 'board') return { trail: [page], move: 'back', left }; // the board is always the first page
   if (trail.at(-2) === page) return { trail: trail.slice(0, -1), move: 'back', left };
-  if (left === 'walk') return { trail: [page], move: 'back', left }; // walking was opened from a shared link
+  if (left === 'walk' && page === 'look') return { trail: [page], move: 'back', left }; // walking was opened from a shared link
   return { trail: [...trail, page], move: 'on', left };
 }

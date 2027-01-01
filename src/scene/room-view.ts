@@ -82,6 +82,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
 
   // Somebody walking around: where they are, how they want to move, and how they are moving now.
   let walker = startAt('classroom', 'front');
+  let walkerRoom: RoomId | undefined; // the room they were last in
   let wanted = STILL;
   let pace = STILL;
   let walking = false; // true while each step is being drawn
@@ -195,17 +196,21 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     async go(room: RoomId, to: View): Promise<void> {
       const request = ++latest;
       const isLatest = () => request === latest;
-      const still = wantsLessMovement();
       const loading = load(room);
       const arriving = asleep; // from the picture board, with no room on screen yet
+      const fromCalm = spot === 'calm' && !arriving;
+      const still = wantsLessMovement() || to === 'calm' || fromCalm; // the calm corner only ever fades in and out
       asleep = false;
 
       // After walking, somebody could be facing any way, so the view fades. Swinging round could make people dizzy.
       const wasWalking = spot === 'walk' && !arriving;
       const stillWalking = wasWalking && to === 'walk' && current === room;
-      const changing = current !== room || arriving || (wasWalking && !stillWalking);
+      const changing = current !== room || arriving || (wasWalking && !stillWalking) || to === 'calm' || fromCalm;
       const placeWalker = () => {
-        if (to === 'walk' && !stillWalking) walker = startAt(room, wasWalking ? 'door' : 'front');
+        if (to !== 'walk' || stillWalking) return;
+        // After a rest, carry on from the same spot.
+        if (!(fromCalm && walkerRoom === room)) walker = startAt(room, wasWalking ? 'door' : 'front');
+        walkerRoom = room;
       };
 
       if (changing) {

@@ -26,6 +26,14 @@ test('walking goes back to the whole room, even from a shared link', () => {
   expect(walk('walk', 'look')).toEqual({ trail: ['look'], move: 'back', left: 'walk' });
 });
 
+test('the calm corner goes back to wherever somebody was', () => {
+  for (const pages of [['board'], ['board', 'pegs'], ['board', 'look', 'walk'], ['walk'], ['toilet']]) {
+    const last = pages.at(-1)!;
+    expect(walk(...pages, 'calm')).toEqual({ trail: [...pages, 'calm'], move: 'on', left: last });
+    expect(walk(...pages, 'calm', last)).toEqual({ trail: pages, move: 'back', left: 'calm' });
+  }
+});
+
 test('the board always starts again, however somebody got there', () => {
   expect(walk('toilet', 'board')).toEqual({ trail: ['board'], move: 'back', left: 'toilet' });
 });
