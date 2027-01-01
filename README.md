@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 6 of 30, a picture board, a page for each of the five places with its words read aloud, and a 3D model of the classroom. The model is not in the app yet. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 7 of 30, a picture board, a page for each of the five places with its words read aloud, and a 3D model of the classroom. The model is not in the app yet. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -45,9 +45,9 @@ They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 
 ## The classroom model
 
-![The classroom from the front: two doors, a whiteboard, a bookshelf, five pegs and three tables](docs/pictures/classroom.jpg)
+![The classroom from the front: two doors, a picture timetable, a calm corner, a whiteboard, pegs and tables, with an art corner and a sports corner](docs/pictures/classroom.jpg)
 
-Made by a script, [models/build_classroom.py](models/build_classroom.py), so a change to the room is a change to a few numbers. Walls and floor are plain, and each place has the same colour as its button. The finished model is in `public/models`, so you only need Blender to change it. Add `-- --preview` to `npm run models` to save test pictures in `renders/`.
+Made by a script, [models/build_classroom.py](models/build_classroom.py), so a change to the room is a change to a few numbers. Walls and floor are plain, and each place has the same colour as its button. The finished model is in `public/models`, so you only need Blender to change it. The timetable cards are blank in the model: the symbols in the picture are an example, and the app will add real ones. Add `-- --preview` to `npm run models` to save test pictures in `renders/`.
 
 ## Use of AI
 

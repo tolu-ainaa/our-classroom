@@ -10,11 +10,15 @@ pupils need to find, in the same colours as their buttons in src/ui/board.css.
 
 import argparse
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from kit import add, box, export_glb, material, render_picture, soft_box, start_empty_scene, turn, turned  # noqa: E402
+from kit import (  # noqa: E402
+    add, ball, box, export_glb, half_dome, marker, material, preview_sign, render_picture, ring, soft_box,
+    start_empty_scene, turn, turned,
+)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--width", type=float, required=True)
@@ -108,10 +112,10 @@ def coat(z):
     sleeve = [(-0.4, 0.03), (-0.39, 0.043), (-0.27, 0.046), (-0.26, 0.04), (-0.25, 0.046), (-0.06, 0.048), (-0.01, 0.03)]
     hood = [(-0.07, 0.05), (-0.03, 0.085), (0.03, 0.085), (0.07, 0.05)]
     arms = [
-        turn(turned((x, 1.38, z + side * 0.115), sleeve, sides=10), side * -11, (x, 1.38, z + side * 0.115), "x")
+        turn(turned((x, 1.38, z + side * 0.115), sleeve, sides=8), side * -11, (x, 1.38, z + side * 0.115), "x")
         for side in (-1, 1)
     ]
-    return turned((x, 1.43, z), body, sides=16, squash=(0.6, 1)), turned((x, 1.42, z), hood, sides=14, squash=(0.7, 1)), *arms
+    return turned((x, 1.43, z), body, sides=12, squash=(0.6, 1)), turned((x, 1.42, z), hood, sides=10, squash=(0.7, 1)), *arms
 
 
 def bag(z):
@@ -141,11 +145,11 @@ SEAT, TABLE = 0.38, 0.64  # heights that suit ages 6 to 12
 
 def chair(x, z, facing):
     """Returns (plastic parts, leg parts). `facing` is in degrees; 0 faces the back wall."""
-    back = soft_box((x - 0.18, SEAT + 0.1, z - 0.21), (x + 0.18, SEAT + 0.38, z - 0.16), 0.05)
-    seat = soft_box((x - 0.19, SEAT - 0.03, z - 0.18), (x + 0.19, SEAT + 0.02, z + 0.19), 0.04)
+    back = soft_box((x - 0.18, SEAT + 0.1, z - 0.21), (x + 0.18, SEAT + 0.38, z - 0.16), 0.05, 1)
+    seat = soft_box((x - 0.19, SEAT - 0.03, z - 0.18), (x + 0.19, SEAT + 0.02, z + 0.19), 0.04, 1)
     feet = [(x + dx, z + dz) for dx in (-0.15, 0.15) for dz in (-0.17, 0.15)]
-    legs = [turned((fx, 0, fz), [(0, 0.016), (SEAT, 0.016)], sides=8) for fx, fz in feet]
-    legs += [turned((x + dx, SEAT, z - 0.185), [(-0.02, 0.014), (0.2, 0.014)], sides=8) for dx in (-0.12, 0.12)]
+    legs = [turned((fx, 0, fz), [(0, 0.016), (SEAT, 0.016)], sides=6) for fx, fz in feet]
+    legs += [turned((x + dx, SEAT, z - 0.185), [(-0.02, 0.014), (0.2, 0.014)], sides=6) for dx in (-0.12, 0.12)]
     return [turn(p, facing, (x, 0, z)) for p in (seat, back)], [turn(p, facing, (x, 0, z)) for p in legs]
 
 
@@ -257,11 +261,241 @@ for bottom in (0.09, 0.55):
 for (colour, parts), mat in zip(books.items(), (coral, sunny, blue_dark, green_dark)):
     add(f"books-{colour}", mat, *parts)
 
+# --- Picture timetable: the back wall, above the calm corner -------------------------------
+
+# Five cards, read from left to right. They are blank here. The app puts a symbol on each one,
+# at the markers, so a teacher can change the day without changing this model.
+CARD, CARD_Y = 0.3, 1.93
+CARDS = [1.34 - 0.345 * i for i in range(5)]  # first card on the left of the picture, so highest x
+add("timetable-board", wood, soft_box((CARDS[-1] - 0.21, CARD_Y - 0.21, Z - 0.03), (CARDS[0] + 0.21, CARD_Y + 0.21, Z + 0.01), 0.04))
+add(
+    "timetable-cards",
+    white,
+    *(soft_box((x - CARD / 2, CARD_Y - CARD / 2, Z - 0.05), (x + CARD / 2, CARD_Y + CARD / 2, Z - 0.02), 0.03) for x in CARDS),
+)
+for number, x in enumerate(CARDS, 1):
+    marker(f"timetable-slot-{number}", (x, CARD_Y, Z - 0.055))
+marker("toilet-sign-slot", (X - 0.065, 1.5, T))
+
+# --- Calm corner: the back wall, between the sensory room door and the whiteboard ----------
+
+# Quiet colours, one soft shape to sit inside, and open at the front so an adult can always see in.
+calm, calm_soft = material("calm", "#b4d1d6"), material("calm-soft", "#dfe8e6")
+oat, plum = material("oat", "#d8c8b4"), material("plum", "#a99bb8")
+CALM = (0.65, 0, 2.62)
+add("calm-pod", calm, half_dome(CALM, 0.8, 1.42, 0.08))
+add("calm-rug", calm_soft, turned((CALM[0], 0, 2.35), [(0, 0.84), (0.015, 0.84), (0.022, 0.82)], sides=40))
+beanbag = [(0.02, 0.24), (0.06, 0.32), (0.16, 0.36), (0.27, 0.33), (0.36, 0.25), (0.4, 0.15), (0.385, 0.06), (0.38, 0.01)]
+add("calm-beanbag", plum, turned((CALM[0] - 0.2, 0, 2.72), beanbag, sides=22))
+add(
+    "calm-cushions",
+    oat,
+    turn(soft_box((CALM[0] + 0.17, 0.03, 2.6), (CALM[0] + 0.53, 0.39, 2.73), 0.06, 3), -14, (CALM[0] + 0.35, 0.03, 2.65), "x"),
+    soft_box((CALM[0] + 0.08, 0.02, 2.2), (CALM[0] + 0.46, 0.13, 2.52), 0.05, 3),
+)
+# Ear defenders, ready to pick up, on the cushion.
+EARS = (CALM[0] + 0.27, 0.19, 2.36)
+add(
+    "calm-ear-defenders",
+    blue_dark,
+    ring(EARS, 0.085, 0.012, "z", (0, 180), sides=14),
+    *(turned((EARS[0] + side * 0.085, EARS[1], EARS[2]), [(-0.025, 0.045), (0, 0.055), (0.025, 0.045)], "x", 14) for side in (-1, 1)),
+)
+
+# --- Art corner: the front left ------------------------------------------------------------
+
+paint = defaultdict(list)  # colour name -> parts, so each colour is joined into one object
+ART = (2.75, -2.0)
+add("art-rug", material("art-rug", "#f5ddd2"), turned((ART[0], 0, ART[1]), [(0, 1.05), (0.015, 1.05), (0.022, 1.03)], sides=44))
+ART_TOP = 0.58
+add("art-table", white, soft_box((ART[0] - 0.5, ART_TOP - 0.05, ART[1] - 0.32), (ART[0] + 0.5, ART_TOP, ART[1] + 0.32), 0.1, 4))
+add(
+    "art-stools",
+    coral,
+    *(turned((ART[0] + dx, 0, ART[1] - 0.56), [(0.02, 0.15), (0.05, 0.16), (0.31, 0.13), (0.35, 0.15), (0.37, 0.13)], sides=20) for dx in (-0.25, 0.25)),
+)
+add(
+    "art-legs",
+    grey,
+    *(turned((ART[0] + dx, 0, ART[1] + dz), [(0, 0.026), (ART_TOP - 0.04, 0.03)], sides=10) for dx in (-0.4, 0.4) for dz in (-0.23, 0.23)),
+)
+
+
+def crayon(at, lean=0, lying=False):
+    x, y, z = at
+    shape = turned(at, [(0, 0.02), (0.15, 0.02), (0.155, 0.014), (0.19, 0.005)], sides=10)
+    return turn(shape, 90 if lying else lean, (x, y, z), "z")
+
+
+CRAYONS = ["coral", "sunny", "blue", "green", "purple"]
+POT = (ART[0] + 0.28, ART_TOP, ART[1] + 0.1)
+add("art-pot", wood, turned(POT, [(0, 0.075), (0.02, 0.085), (0.11, 0.085), (0.12, 0.08)], sides=18))
+for i, colour in enumerate(CRAYONS):
+    offset = 0.045 * (i - 2) / 2
+    paint[colour].append(crayon((POT[0] + offset, POT[1] + 0.05, POT[2] + 0.02 * (i % 2)), lean=-7 * (i - 2)))
+paint["coral"].append(crayon((ART[0] - 0.02, ART_TOP + 0.02, ART[1] - 0.2), lying=True))
+paint["green"].append(crayon((ART[0] - 0.1, ART_TOP + 0.02, ART[1] + 0.2), lying=True))
+
+# Made-up drawings. Each shape sits on a sheet of paper, `across` and `up` from its middle.
+papers = [box((ART[0] - 0.36, ART_TOP, ART[1] - 0.2), (ART[0] - 0.06, ART_TOP + 0.004, ART[1] + 0.02))]
+
+
+def draw_picture(subject, on_paper, line):
+    """`on_paper(a, b, c, d)` makes a flat block; `line(a, b, radius, sweep)` makes a curve,
+    a round "dot" or a triangular "roof"."""
+    if subject == "house":
+        paint["coral"].append(on_paper(-0.1, -0.14, 0.1, 0.03))
+        paint["blue"].append(line(0, 0.075, 0.1, "roof"))
+        paint["sunny"] += [on_paper(-0.03, -0.14, 0.03, -0.04), line(0.15, 0.15, 0.032, "dot")]
+    elif subject == "rainbow":
+        for colour, radius in (("coral", 0.15), ("sunny", 0.12), ("green", 0.09), ("blue", 0.06)):
+            paint[colour].append(line(0, -0.07, radius, (0, 180)))
+    elif subject == "flower":
+        paint["green"].append(on_paper(-0.01, -0.16, 0.01, 0.02))
+        paint["purple"] += [line(0.05 * a, 0.05 + 0.05 * b, 0.032, "dot") for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        paint["sunny"].append(line(0, 0.05, 0.032, "dot"))
+    elif subject == "balloons":
+        for colour, a, b in (("coral", -0.09, 0.05), ("sunny", 0, 0.11), ("green", 0.09, 0.05)):
+            paint[colour].append(line(a, b, 0.045, "dot"))
+            paint["blue"].append(on_paper(a - 0.004, -0.15, a + 0.004, b - 0.04))
+
+
+def wall_drawing(subject, z, y):
+    """Pinned to the left wall, where the picture's right is towards the back (high z)."""
+    papers.append(box((X - 0.012, y - 0.2, z - 0.22), (X, y + 0.2, z + 0.22)))
+
+    def on_paper(a, b, c, d):
+        return box((X - 0.018, y + b, z + a), (X - 0.01, y + d, z + c))
+
+    def line(a, b, radius, sweep):
+        if sweep in ("dot", "roof"):
+            shape, squash = (3, (0.6, 1.4)) if sweep == "roof" else (14, (1, 1))
+            return turned((X - 0.018, y + b, z + a), [(0, radius), (0.008, radius)], "x", shape, squash)
+        return ring((X - 0.012, y + b, z + a), radius, 0.011, "x", sweep, 16, 4)
+
+    draw_picture(subject, on_paper, line)
+
+
+for subject, z in (("balloons", -2.6), ("house", -1.95), ("flower", -1.3)):
+    wall_drawing(subject, z, 1.5)
+
+# An easel facing the front, so one drawing can be seen from the first view of the room.
+EASEL = (3.35, -1.0)
+HINGE = (EASEL[0], 0, EASEL[1])
+
+
+def easel(part):
+    return turn(turn(part, 10, (EASEL[0], 0.75, EASEL[1]), "x"), -14, HINGE)
+
+
+add(
+    "art-easel",
+    wood,
+    *(easel(soft_box((EASEL[0] + dx - 0.025, 0.02, EASEL[1]), (EASEL[0] + dx + 0.025, 1.4, EASEL[1] + 0.04), 0.015)) for dx in (-0.33, 0.33)),
+    easel(soft_box((EASEL[0] - 0.38, 0.62, EASEL[1] - 0.07), (EASEL[0] + 0.38, 0.66, EASEL[1] + 0.03), 0.015)),
+    turn(turn(soft_box((EASEL[0] - 0.025, 0.05, EASEL[1] + 0.1), (EASEL[0] + 0.025, 1.2, EASEL[1] + 0.14), 0.015), -16, (EASEL[0], 1.2, EASEL[1] + 0.12), "x"), -14, HINGE),
+)
+add("art-easel-board", white, easel(soft_box((EASEL[0] - 0.37, 0.66, EASEL[1] - 0.03), (EASEL[0] + 0.37, 1.32, EASEL[1]), 0.02)))
+
+
+def easel_paper(a, b, c, d):  # the picture's right is towards low x
+    return easel(box((EASEL[0] - c * 1.5, 1.0 + b * 1.5, EASEL[1] - 0.037), (EASEL[0] - a * 1.5, 1.0 + d * 1.5, EASEL[1] - 0.029)))
+
+
+def easel_line(a, b, radius, sweep):
+    at = (EASEL[0] - a * 1.5, 1.0 + b * 1.5, EASEL[1] - 0.038)
+    if sweep == "dot":
+        return easel(turned(at, [(0, radius * 1.5), (0.008, radius * 1.5)], "z", 16))
+    return easel(ring(at, radius * 1.5, 0.018, "z", sweep, 18, 4))
+
+
+draw_picture("rainbow", easel_paper, easel_line)
+add("art-paper", white, *papers)
+
+# --- Sports corner: the front right ----------------------------------------------------------
+
+# Kept well forward, so the hoop never hides the pegs from the first view.
+SPORT = (-2.85, -2.3)
+add("sports-mat", material("sports-mat", "#f7e0a3"), soft_box((SPORT[0] - 1.0, 0, SPORT[1] - 0.95), (SPORT[0] + 1.0, 0.022, SPORT[1] + 0.95), 0.01, 1))
+HOOP = (SPORT[0] - 0.25, 1.5, SPORT[1] + 0.2)  # middle of the ring, low enough for a 6 year old
+BOARD_Z = HOOP[2] + 0.24
+orange = material("basketball", "#e07a2e")
+add(
+    "sports-hoop-board",
+    white,
+    soft_box((HOOP[0] - 0.38, HOOP[1] - 0.08, BOARD_Z), (HOOP[0] + 0.38, HOOP[1] + 0.46, BOARD_Z + 0.04), 0.05, 3),
+    # the net: slanting strings that get narrower
+    *(
+        turn(
+            turn(turned((HOOP[0] + 0.18, HOOP[1], HOOP[2]), [(-0.28, 0.006), (0, 0.006)], sides=5), -16, (HOOP[0] + 0.18, HOOP[1], HOOP[2]), "z"),
+            36 * i,
+            HOOP,
+        )
+        for i in range(10)
+    ),
+    ring((HOOP[0], HOOP[1] - 0.14, HOOP[2]), 0.142, 0.005, sides=20, round_sides=3),
+    ring((HOOP[0], HOOP[1] - 0.27, HOOP[2]), 0.105, 0.005, sides=20, round_sides=3),
+)
+add(
+    "sports-hoop-ring",
+    orange,
+    ring(HOOP, 0.19, 0.014),
+    soft_box((HOOP[0] - 0.05, HOOP[1] - 0.04, HOOP[2] + 0.18), (HOOP[0] + 0.05, HOOP[1] + 0.02, BOARD_Z + 0.01), 0.01, 1),
+    # the square on the board
+    soft_box((HOOP[0] - 0.14, HOOP[1] + 0.1, BOARD_Z - 0.006), (HOOP[0] + 0.14, HOOP[1] + 0.12, BOARD_Z + 0.01), 0.003, 1),
+    soft_box((HOOP[0] - 0.14, HOOP[1] + 0.29, BOARD_Z - 0.006), (HOOP[0] + 0.14, HOOP[1] + 0.31, BOARD_Z + 0.01), 0.003, 1),
+    soft_box((HOOP[0] - 0.14, HOOP[1] + 0.105, BOARD_Z - 0.005), (HOOP[0] - 0.12, HOOP[1] + 0.305, BOARD_Z + 0.01), 0.003, 1),
+    soft_box((HOOP[0] + 0.12, HOOP[1] + 0.105, BOARD_Z - 0.005), (HOOP[0] + 0.14, HOOP[1] + 0.305, BOARD_Z + 0.01), 0.003, 1),
+)
+add(
+    "sports-hoop-stand",
+    grey,
+    turned((HOOP[0], 0, BOARD_Z + 0.09), [(0.05, 0.035), (HOOP[1] + 0.3, 0.035)], sides=12),
+    soft_box((HOOP[0] - 0.3, 0.02, BOARD_Z - 0.12), (HOOP[0] + 0.3, 0.1, BOARD_Z + 0.3), 0.04),
+)
+
+# One ball on its own, because the app will move it. The rest stay in the crate.
+BALL = (SPORT[0] + 0.15, 0.022 + 0.12, SPORT[1] - 0.35)
+
+
+def ball_lines(at, radius):
+    return (ring(at, radius, 0.004, axis, sides=24, round_sides=3) for axis in "xyz")
+
+
+add("sports-ball", orange, ball(BALL, 0.12, 22))
+add("sports-ball-lines", material("ball-lines", "#5b3317"), *ball_lines(BALL, 0.12))
+marker("hoop-middle", HOOP)
+
+CRATE = (SPORT[0] + 0.72, SPORT[1] + 0.62)
+add(
+    "sports-crate",
+    wood,
+    *(soft_box((CRATE[0] - 0.24, y, CRATE[1] + dz - 0.012), (CRATE[0] + 0.24, y + 0.08, CRATE[1] + dz + 0.012), 0.008, 1) for y in (0.04, 0.16) for dz in (-0.18, 0.18)),
+    *(soft_box((CRATE[0] + dx - 0.012, y, CRATE[1] - 0.17), (CRATE[0] + dx + 0.012, y + 0.08, CRATE[1] + 0.17), 0.008, 1) for y in (0.04, 0.16) for dx in (-0.23, 0.23)),
+    box((CRATE[0] - 0.22, 0.03, CRATE[1] - 0.17), (CRATE[0] + 0.22, 0.05, CRATE[1] + 0.17)),
+)
+paint["blue"].append(ball((CRATE[0] - 0.1, 0.2, CRATE[1]), 0.11, 14))
+paint["coral"].append(ball((CRATE[0] + 0.11, 0.18, CRATE[1] + 0.03), 0.095, 14))
+CONES = [(SPORT[0] - 0.7, SPORT[1] - 0.6), (SPORT[0] - 0.25, SPORT[1] - 0.72), (SPORT[0] + 0.7, SPORT[1] - 0.65)]
+for (x, z), colour in zip(CONES, ("coral", "blue", "green")):
+    paint[colour].append(turned((x, 0.022, z), [(0, 0.11), (0.02, 0.11), (0.025, 0.075), (0.22, 0.022), (0.23, 0.01)], sides=18))
+
+for colour, mat in (("coral", coral), ("sunny", sunny), ("blue", blue_dark), ("green", green_dark), ("purple", purple_dark)):
+    add(f"corners-{colour}", mat, *paint[colour])
+
 export_glb(args.out)
 
 if args.preview:
     folder = Path(args.preview)
-    render_picture(str(folder / "classroom.jpg"), (0, 5.4, -10.2), (0, 0.75, 0.2), (1280, 900), view=42)
-    render_picture(str(folder / "classroom-phone.jpg"), (0, 7.5, -15.5), (0, 1.0, 0.4), (750, 1000), view=42)
-    render_picture(str(folder / "classroom-pegs.jpg"), (-1.0, 1.5, 1.2), (-4, 1.15, 2.05), view=68)
-    render_picture(str(folder / "classroom-doors.jpg"), (0.6, 1.6, -0.6), (3.2, 1.15, 3.2), view=72)
+    symbols = Path(__file__).parent.parent / "public" / "symbols"
+    for x, symbol in zip(CARDS, ("coat", "draw", "lunch", "play", "home")):  # an example day
+        preview_sign(str(symbols / f"{symbol}.png"), (x, CARD_Y, Z - 0.053), CARD * 0.84)
+
+    views = {
+        "classroom": ((0, 5.4, -10.2), (0, 0.75, 0.2), (1280, 900), 46),
+        "classroom-art": ((1.0, 1.9, -4.4), (3.2, 0.75, -1.2), (960, 720), 62),
+        "classroom-sports": ((-1.3, 1.9, -5.3), (-3.0, 0.8, -1.7), (960, 720), 58),
+        "classroom-calm": ((0.65, 1.7, -0.9), (0.65, 1.1, 3.0), (960, 720), 50),
+    }
+    for name, (camera_at, look_at, size, view) in views.items():
+        render_picture(str(folder / f"{name}.jpg"), camera_at, look_at, size, view)

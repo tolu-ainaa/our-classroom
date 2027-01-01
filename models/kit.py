@@ -57,8 +57,13 @@ def box(low, high):
     return soft_box(low, high, 0)
 
 
-def soft_box(low, high, radius=0.03, steps=2):
-    """A box with rounded edges. Most things in the room use this, so nothing looks sharp."""
+def soft_box(low, high, radius=0.03, steps=None):
+    """A box with rounded edges. Most things in the room use this, so nothing looks sharp.
+
+    Small curves get one step and bigger ones two, because smooth shading hides the difference
+    and a room full of small curves adds up.
+    """
+    steps = steps or (1 if radius <= 0.03 else 2)
     size = [b - a for a, b in zip(low, high)]
     assert min(size) > 0, f"a box is inside out or flat: {low} to {high}"
     shape = bmesh.new()
@@ -97,6 +102,96 @@ def turned(at, outline, axis="y", sides=16, squash=(1, 1)):
     shape.faces.new(rings[0])
     shape.faces.new(rings[-1])
     return _take(shape)
+
+
+def ball(at, radius, sides=18):
+    steps = sides // 2
+    bends = [math.pi * i / steps for i in range(steps + 1)]
+    return turned(at, [(-math.cos(b) * radius, max(math.sin(b) * radius, 0.002)) for b in bends], sides=sides)
+
+
+def ring(at, radius, thick, axis="y", sweep=(0, 360), sides=28, round_sides=8):
+    """A hoop, or part of one. `axis` is the direction you would look through it.
+
+    `sweep` is in degrees. With axis "x" or "z", 0 is sideways and 90 is straight up.
+    """
+    start, end = (math.radians(d) for d in sweep)
+    whole = sweep[1] - sweep[0] == 360
+    shape = bmesh.new()
+    loops = []
+    for i in range(sides if whole else sides + 1):
+        angle = start + (end - start) * i / sides
+        loop = []
+        for j in range(round_sides):
+            around = math.tau * j / round_sides
+            reach, along = radius + math.cos(around) * thick, math.sin(around) * thick
+            a, b = math.cos(angle) * reach, math.sin(angle) * reach
+            offset = {"x": (along, b, a), "y": (a, along, b), "z": (a, b, along)}[axis]
+            loop.append(shape.verts.new(to_blender(*(p + o for p, o in zip(at, offset)))))
+        loops.append(loop)
+    for one, two in zip(loops, loops[1:] + loops[:1] if whole else loops[1:]):
+        for j in range(round_sides):
+            k = (j + 1) % round_sides
+            shape.faces.new((one[j], one[k], two[k], two[j]))
+    if not whole:
+        shape.faces.new(loops[0])
+        shape.faces.new(loops[-1])
+    return _take(shape)
+
+
+def half_dome(at, radius, height, thick, sweep=(-10, 190), sides=22, steps=8):
+    """A hollow shell like a bandstand, open towards the front of the room (low z)."""
+    start, end = (math.radians(d) for d in sweep)
+    shape = bmesh.new()
+
+    def skin(wide, tall):
+        rows = []
+        for row in range(steps + 1):
+            up = math.pi / 2 * row / steps
+            around = [start + (end - start) * i / sides for i in range(sides + 1)]
+            points = [(math.cos(a) * math.cos(up) * wide, math.sin(up) * tall, math.sin(a) * math.cos(up) * wide) for a in around]
+            rows.append([shape.verts.new(to_blender(*(p + o for p, o in zip(at, point)))) for point in points])
+        for low, high in zip(rows, rows[1:]):
+            for i in range(sides):
+                shape.faces.new((low[i], low[i + 1], high[i + 1], high[i]))
+        return rows
+
+    outside, inside = skin(radius, height), skin(radius - thick, height - thick)
+    for i in range(sides):  # along the floor
+        shape.faces.new((outside[0][i], outside[0][i + 1], inside[0][i + 1], inside[0][i]))
+    for side in (0, -1):  # up the two open edges
+        for row in range(steps):
+            shape.faces.new((outside[row][side], outside[row + 1][side], inside[row + 1][side], inside[row][side]))
+    bmesh.ops.remove_doubles(shape, verts=shape.verts[:], dist=0.0005)  # the rows meet at the top
+    return _take(shape)
+
+
+def marker(name, at):
+    """An invisible, named point, so the app knows where to put something later."""
+    point = bpy.data.objects.new(name, None)
+    point.location = to_blender(*at)
+    bpy.context.scene.collection.objects.link(point)
+
+
+def preview_sign(picture, at, size):
+    """Shows a picture on the back wall in test pictures only. Call it after `export_glb`."""
+    x, y, z = at
+    half = size / 2
+    corners = [(x + half, y - half, z), (x - half, y - half, z), (x - half, y + half, z), (x + half, y + half, z)]
+    mesh = bpy.data.meshes.new("preview-sign")
+    mesh.from_pydata([to_blender(*corner) for corner in corners], [], [(0, 1, 2, 3)])
+    for loop, uv in zip(mesh.uv_layers.new().data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        loop.uv = uv
+    paint = bpy.data.materials.new("preview-sign")
+    paint.use_nodes = True
+    nodes, links = paint.node_tree.nodes, paint.node_tree.links
+    shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+    image = nodes.new("ShaderNodeTexImage")
+    image.image = bpy.data.images.load(picture)
+    links.new(image.outputs["Color"], shader.inputs["Base Color"])
+    links.new(image.outputs["Alpha"], shader.inputs["Alpha"])
+    mesh.materials.append(paint)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("preview-sign", mesh))
 
 
 def turn(part, degrees, around, axis="y"):
