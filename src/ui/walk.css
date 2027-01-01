@@ -172,18 +172,19 @@
   grid-column: 1;
 }
 
-/* With a mouse there is almost always a keyboard too, so show the keys. */
-@media (hover: hover) and (pointer: fine) {
-  .how .mouse {
-    display: grid;
-  }
+/* A large screen with a mouse is a computer, so show the keys and the mouse instead of the
+   joystick. A large tablet has no mouse, so it keeps the joystick. */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+  .joystick,
   .how .finger {
     display: none;
   }
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .how .mouse,
   .how .keys {
     display: grid;
+  }
+  .how {
+    gap: 2rem;
   }
 }
 
@@ -244,8 +245,5 @@
   }
   .how svg {
     width: 5rem;
-  }
-  .how .keys {
-    display: none;
   }
 }

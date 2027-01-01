@@ -53,7 +53,7 @@ Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and 
 
 ## Moving around
 
-Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. **Walk** is for pupils who want to explore. On a phone or tablet, a joystick walks and turns, and sliding the room looks around. On a computer, W, A, S and D walk, the arrow keys walk and turn, and holding and sliding the mouse looks around. Nobody can walk through walls or furniture: the app works out where there is room from the shapes in the model. Back always leaves in one press.
+Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. **Walk** is for pupils who want to explore. On a phone or tablet, a joystick walks and turns, and sliding a thumb on the room looks around. On a computer there is no joystick: W, A, S and D walk, the arrow keys walk and turn, and holding and sliding the mouse looks around. Nobody can walk through walls or furniture: the app works out where there is room from the shapes in the model. Back always leaves in one press.
 
 If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
 

@@ -57,7 +57,7 @@ A pupil sees big picture buttons for five places, and can go to each one in a 3D
 | 30 | Technical note, Part C, bonus answers 5 and 6, and "challenge the brief" | The written work |
 | 31 | README, and an explanation of the finished code | Someone new can run and understand it |
 
-**Rules for walking around:** it starts only when chosen. You can look around but never upside down, walk at a gentle speed, and never pass through walls or furniture. One press always goes back to the whole room.
+**Rules for walking around:** the joystick is only for phones and tablets, and a large computer screen shows the keys and mouse instead. it starts only when chosen. You can look around but never upside down, walk at a gentle speed, and never pass through walls or furniture. One press always goes back to the whole room.
 
 **Rules for the mini games:** no timer, no score and no way to lose. Nothing flashes or makes a sound unless it's pressed. Each one works by touch, keyboard and single switch, and the "Quiet" button always leads out. They are extras, so the five main places stay the biggest thing on the screen.
 
