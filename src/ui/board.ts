@@ -3,16 +3,13 @@ import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { lookAddress } from './look.ts';
 
-/** The places, then "Look around" last, so the five places never move. */
-const BUTTONS = [
-  ...places.map(({ id, name, symbol }) => ({ colour: id, name, symbol, address: `#${id}` })),
-  { colour: 'look', name: 'Look around', symbol: 'look', address: lookAddress('classroom') },
-] as const;
-
-/** Fills the board with big picture buttons. They are links, so the phone's back button works. */
+/** Fills the first page's buttons. They are links, so the phone's back button works. */
 export function fillBoard() {
+  find<HTMLAnchorElement>('#look-around').href = lookAddress('classroom');
+  find<HTMLImageElement>('#look-around img').src = symbolUrl('look');
+
   find('#places').append(
-    ...BUTTONS.map(({ colour, name, symbol, address }) => {
+    ...places.map(({ id, name, symbol }) => {
       const picture = document.createElement('img');
       picture.src = symbolUrl(symbol);
       picture.alt = ''; // the name is written underneath
@@ -22,8 +19,8 @@ export function fillBoard() {
 
       const button = document.createElement('a');
       button.className = 'button';
-      button.href = address;
-      button.dataset.place = colour;
+      button.href = `#${id}`;
+      button.dataset.place = id;
       button.append(picture, label);
 
       const item = document.createElement('li');

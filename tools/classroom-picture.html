@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="UTF-8" />
+  <title>Take the classroom picture</title>
+  <!--
+    Takes the pictures of the classroom for the first page. Do this again if the classroom model changes:
+    run `npm run dev`, open http://localhost:5185/tools/classroom-picture.html, and save both into public/pictures.
+  -->
+  <body></body>
+  <script type="module">
+    import { createRoomView } from '/src/scene/room-view.ts';
+
+    /** Draws the real 3D classroom at this size, and adds it to the page as a picture to save. */
+    async function take(name, width, height) {
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = `position: fixed; left: -9999px; width: ${width}px; height: ${height}px`;
+      document.body.append(canvas);
+      const url = await new Promise((done) => {
+        const view = createRoomView(canvas, {
+          wantsLessMovement: () => true,
+          onStill: (still) => still?.spot === 'welcome' && done(canvas.toDataURL('image/jpeg', 0.82)),
+        });
+        view.go('classroom', 'welcome');
+      });
+      const link = Object.assign(document.createElement('a'), { href: url, download: name });
+      link.append(Object.assign(new Image(), { src: url, alt: name, style: 'max-width: 100%' }));
+      document.body.append(link);
+    }
+    await take('classroom.jpg', 1200, 900);
+    await take('classroom-wide.jpg', 1800, 900);
+  </script>
+</html>

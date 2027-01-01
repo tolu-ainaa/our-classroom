@@ -9,8 +9,9 @@ export type Shot = { from: Vector3; to: Vector3; angle: number };
 /** Parts of the classroom that are extras, not one of the five main places. */
 export type Corner = 'calm' | 'art';
 
-/** A view somebody can go to: the whole room, the door between the rooms, one of the corners, or one place. */
-export type Spot = 'whole' | 'door' | Corner | PlaceId;
+/** A view somebody can go to: the whole room, the door between the rooms, one of the corners,
+ * one place, or the picture on the first page. */
+export type Spot = 'welcome' | 'whole' | 'door' | Corner | PlaceId;
 
 /** The `angle` for every view except walking around. */
 export const VIEW_ANGLE = 35;
@@ -82,6 +83,12 @@ export function shotOf(room: RoomId, spot: Spot, aspect: number): Shot {
   if (spot === 'whole' || spot === 'sensory-room') return wholeRoom(room, aspect);
   if (spot === 'door') {
     return { from: new Vector3(2.35, 1.6, 0.1), to: new Vector3(2.35, 1.15, 3.5), angle: VIEW_ANGLE };
+  }
+  // At the front of the room, so it fills the picture to every edge. A narrower picture needs a step back.
+  if (spot === 'welcome') {
+    return aspect > 1.7
+      ? { from: new Vector3(0, 2.25, -4.6), to: new Vector3(0, 0.75, 1), angle: 40 }
+      : { from: new Vector3(0, 2.4, -6), to: new Vector3(0, 0.35, 1), angle: 48 };
   }
   const { low, high, look } = CLOSE_UPS[spot];
   const corners = [low[0], high[0]].flatMap((x) =>

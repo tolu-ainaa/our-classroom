@@ -1,4 +1,4 @@
-/* The picture board, and the buttons and colours every page shares. Phone first: two buttons across. */
+/* The first page, and the buttons and colours every page shares. Phone first: the classroom, then the places. */
 
 /* Each place keeps one colour everywhere, so the colour helps pupils find it again. */
 [data-place] {
@@ -44,17 +44,75 @@
   margin: 1rem 5.5rem 0.75rem 1rem; /* leaves the corner for "Quiet" */
   font-size: clamp(1.625rem, 8vw, 2rem);
 }
+
+/* The classroom, big, with "Look around" in its bottom right corner. */
+.welcome {
+  position: relative;
+  width: calc(100% - 2rem);
+  max-width: 80rem;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  border: 0.2rem solid var(--ink);
+  border-radius: 1.75rem;
+}
+.welcome > picture > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+#look-around {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  flex-direction: row;
+  align-items: center;
+  height: 4rem;
+  padding: 0.25rem 1rem 0.25rem 0.5rem;
+  border-radius: 1.25rem;
+}
+#look-around:active {
+  height: 3.6rem;
+}
+#look-around img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+
+/* The smallest phones: a shorter picture, so all five places fit without scrolling. */
+@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4) {
+  .welcome > picture > img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Three places, then two. */
 .board ul {
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(8rem, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(6.5rem, 1fr);
+  gap: 0.6rem;
   width: 100%;
-  max-width: 48rem;
+  max-width: 82rem;
+  max-height: 24rem;
   margin: 0 auto;
   padding: 0 1rem;
   list-style: none;
+}
+.board li {
+  grid-column: span 2;
+}
+.board li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.board li .button {
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 1.25rem;
+  font-size: 1.0625rem;
 }
 
 /* A chunky button: the thick edge underneath makes it look ready to press. */
@@ -135,33 +193,103 @@
     padding: 1rem;
     font-size: 1.75rem;
   }
+  #look-around {
+    right: 1rem;
+    bottom: 1rem;
+    height: 5rem;
+    padding-inline: 0.75rem 1.5rem;
+  }
+  #look-around:active {
+    height: 4.6rem;
+  }
+  #look-around img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  /* All five places in one row. */
+  .board ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    max-height: 15rem;
+  }
+  .board li,
+  .board li:nth-child(n + 4) {
+    grid-column: auto;
+  }
+  .board li .button {
+    padding: 0.6rem;
+    font-size: 1.25rem;
+  }
 }
 
-/* Wider than tall, such as a laptop, a tablet on its side or a phone on its side: one row. */
+/* Wider than tall, such as a laptop: the classroom takes all the height the title and places leave. */
 @media (min-aspect-ratio: 5 / 4) {
   .board h1 {
     margin-block: 0.75rem;
   }
+  .welcome {
+    flex: 1;
+    min-height: 0;
+  }
+  .welcome > picture > img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
   .board ul {
     flex: none;
     grid-auto-rows: 1fr;
-    height: clamp(10rem, 100dvh - 9rem, 26rem); /* what's left after the title and the link */
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    max-width: 80rem;
-    margin-block: auto;
+    height: clamp(8.5rem, 22dvh, 13rem);
   }
 }
 
-/* A phone on its side: less height, so a smaller title leaves more room for the buttons. */
+/* A phone on its side: the classroom on the left, and the places on the right. */
 @media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .board:not([hidden]) {
+    display: grid;
+    grid-template: 'title title' auto 'room places' minmax(0, 1fr) 'about about' auto / 1fr 1.1fr;
+  }
   .board h1 {
-    margin-bottom: 0.5rem;
+    grid-area: title;
+    margin-bottom: 0.25rem;
     font-size: 1.75rem;
   }
-  .board ul {
-    height: max(10rem, 100dvh - 9rem);
+  .welcome {
+    grid-area: room;
+    width: auto;
+    margin: 0 0 0 1rem;
   }
-  .button {
+  #look-around {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    height: 3.5rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.5rem;
     font-size: 1.125rem;
+  }
+  #look-around img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .board ul {
+    grid-area: places;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+    height: auto;
+    max-height: none;
+  }
+  .board li {
+    grid-column: span 2;
+  }
+  .board li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .board li .button {
+    padding: 0.3rem;
+    font-size: 1rem;
+  }
+  .board .small-link {
+    grid-area: about;
+    justify-self: center;
   }
 }

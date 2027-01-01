@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 14 of 31, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, and pictures to colour in. Next, a mini game: draw something and pin it on the board. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 15 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, and pictures to colour in. Next, a mini game: draw something and pin it on the board. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -29,7 +29,7 @@ Then open http://localhost:5185.
 
 ## Change the words
 
-For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 25 to 27, with no files to open.
+For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 26 to 28, with no files to open.
 
 Every change from the school's own wording is explained in [docs/content-changes.md](docs/content-changes.md).
 

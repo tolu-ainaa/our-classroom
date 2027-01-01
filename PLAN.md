@@ -1,16 +1,17 @@
-# Our Classroom: 31-commit plan
+# Our Classroom: 32-commit plan
 
-Status: **approved on 31 December 2026.** Three mini games were asked for after commit 4, and walking around after commit 9, which took it from 27 commits to 31. Each commit is checked, pushed to GitHub, and then waits for "Start commit N".
+Status: **approved on 31 December 2026.** Three mini games were asked for after commit 4, walking around after commit 9, and a new first page after commit 14, which took it from 27 commits to 32. Each commit is checked, pushed to GitHub, and then waits for "Start commit N".
 
 ## What we are building
 
-A pupil sees big picture buttons for five places, and can go to each one in a 3D classroom or sensory room. A teacher changes the words, symbols and photos on a simple page. When two choices conflict, the more predictable one wins.
+A pupil sees the classroom first, with picture buttons for five places under it, and can go to each one in a 3D classroom or sensory room. A teacher changes the words, symbols and photos on a simple page. When two choices conflict, the more predictable one wins.
 
 ## Main choices
 
 | Choice | Decision | Why |
 | --- | --- | --- |
 | Screens | Mobile first, always, then tablet and desktop | Asked for. Families use phones at home |
+| First page | A big still picture of the classroom, with the places under it | Asked for. It's a preview of a room, so the room comes first. A still picture shows at once, and works without 3D |
 | Age | 6 to 12 | Our choice. The brief gives the whole school's range, 4 to 19 |
 | Room | Cream walls, with bright colour mainly on the places that matter | Colour shows pupils where to go, without a busy room |
 | Buttons | Chunky, rounded and colourful, with large symbols and few words | Playful, and many pupils don't read |
@@ -39,27 +40,28 @@ A pupil sees big picture buttons for five places, and can go to each one in a 3D
 | 12 | Calm corner, and a "Quiet" button on every pupil screen | Colours soften, and sound and movement stop |
 | 13 | Art corner: look at the drawings | A pop-up of made-up drawings |
 | 14 | Art corner: colour a picture | Pick a crayon, then a shape |
-| 15 | **Mini game:** draw something, or build a picture from stamps, and pin it on the classroom board | Your picture on the wall, kept on that device |
-| 16 | Sports corner: pictures of play, and a ball to bounce | A pop-up that moves only when pressed |
-| 17 | **Mini game:** throw the basketball into the hoop | Press to throw. A miss rolls back for another go |
-| 18 | **Mini game:** match the symbol, on the whiteboard | "Find the coat", which also helps pupils learn the five places |
-| 19 | Working bubble tube, with slow colours and no flashing | Press to start, change colour and stop |
-| 20 | Stand-in peg photo and captioned sensory room video | Both open from their places. The video never plays by itself |
-| 21 | Full keyboard use | Everything works without a mouse, with a clear outline |
-| 22 | Single-switch use: choices light up in turn and one key picks | Everything works with only the space bar |
-| 23 | Helper settings: scanning speed, switch key, symbols only, less movement | Changes apply at once and are remembered |
-| 24 | Small server that saves changes and keeps older versions | A saved change survives a restart. A broken one is refused |
-| 25 | Teacher page: change words | Edit a sentence and see it on the pupil's page |
-| 26 | Teacher page: change symbols and photos | Uploads are shrunk and their location data removed |
-| 27 | Teacher page: Preview, Publish and Undo | Put back an older version in one step |
-| 28 | Lighter and faster on older iPads, with a no-3D fallback | Before and after numbers |
-| 29 | Full tests and accessibility fixes | All tests pass |
-| 30 | Technical note, Part C, bonus answers 5 and 6, and "challenge the brief" | The written work |
-| 31 | README, and an explanation of the finished code | Someone new can run and understand it |
+| 15 | **New first page:** the classroom fills the screen, with "Look around" on it and the five places underneath | You see the classroom as soon as it opens |
+| 16 | **Mini game:** draw something, or build a picture from stamps, and pin it on the classroom board | Your picture on the wall, kept on that device |
+| 17 | Sports corner: pictures of play, and a ball to bounce | A pop-up that moves only when pressed |
+| 18 | **Mini game:** throw the basketball into the hoop | Press to throw. A miss rolls back for another go |
+| 19 | **Mini game:** match the symbol, on the whiteboard | "Find the coat", which also helps pupils learn the five places |
+| 20 | Working bubble tube, with slow colours and no flashing | Press to start, change colour and stop |
+| 21 | Stand-in peg photo and captioned sensory room video | Both open from their places. The video never plays by itself |
+| 22 | Full keyboard use | Everything works without a mouse, with a clear outline |
+| 23 | Single-switch use: choices light up in turn and one key picks | Everything works with only the space bar |
+| 24 | Helper settings: scanning speed, switch key, symbols only, less movement | Changes apply at once and are remembered |
+| 25 | Small server that saves changes and keeps older versions | A saved change survives a restart. A broken one is refused |
+| 26 | Teacher page: change words | Edit a sentence and see it on the pupil's page |
+| 27 | Teacher page: change symbols and photos | Uploads are shrunk and their location data removed |
+| 28 | Teacher page: Preview, Publish and Undo | Put back an older version in one step |
+| 29 | Lighter and faster on older iPads, with a no-3D fallback | Before and after numbers |
+| 30 | Full tests and accessibility fixes | All tests pass |
+| 31 | Technical note, Part C, bonus answers 5 and 6, and "challenge the brief" | The written work |
+| 32 | README, and an explanation of the finished code | Someone new can run and understand it |
 
 **Rules for walking around:** the joystick is only for phones and tablets, and a large computer screen shows the keys and mouse instead. Walking starts only when chosen. You can look around but never upside down, walk at a gentle speed, and never pass through walls or furniture. One press always goes back to the whole room.
 
-**Rules for the mini games:** no timer, no score and no way to lose. Nothing flashes or makes a sound unless it's pressed. Each one works by touch, keyboard and single switch, and the "Quiet" button always leads out. They are extras, so the five main places stay the biggest thing on the screen.
+**Rules for the mini games:** no timer, no score and no way to lose. Nothing flashes or makes a sound unless it's pressed. Each one works by touch, keyboard and single switch, and the "Quiet" button always leads out. They are extras, so they stay inside the classroom and off the first page.
 
 Only one pop-up opens at a time, and only when pressed. Pop-ups work by touch, keyboard and single switch. Teachers can hide the calm corner if the real room doesn't have one.
 
@@ -82,4 +84,4 @@ Only one pop-up opens at a time, and only when pressed. Pop-ups work by touch, k
 ## To check by hand
 
 - Part A: try a symbol communication tool.
-- A real phone or iPad, after commits 22 and 28.
+- A real phone or iPad, after commits 23 and 29.

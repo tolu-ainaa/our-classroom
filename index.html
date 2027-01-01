@@ -23,6 +23,17 @@
       <a id="quiet" class="quiet" data-place="calm" hidden><img class="calm-symbol" alt="" />Quiet</a>
       <section id="board" class="board">
         <h1>Our Classroom</h1>
+        <div class="welcome">
+          <!-- A still picture, so it shows at once and works without 3D. tools/classroom-picture.html takes it. -->
+          <picture>
+            <source srcset="/pictures/classroom-wide.jpg" media="(min-aspect-ratio: 5 / 4) and (min-height: 30.01rem)" />
+            <img
+              src="/pictures/classroom.jpg"
+              alt="The classroom: a big table in the middle, pegs with coats, a whiteboard, a green toilet door, and a purple door to the sensory room."
+            />
+          </picture>
+          <a id="look-around" class="button" data-place="look"><img alt="" /><span>Look around</span></a>
+        </div>
         <ul id="places"></ul>
         <a class="small-link" href="/symbols.html">About the symbols</a>
       </section>
