@@ -172,6 +172,7 @@ describe('the sensory room', () => {
 describe('each close-up', () => {
   test.each<[Corner | PlaceId, Room, string[]]>([
     ['art', classroom, ['art-easel-board', 'art-pot', 'art-table']],
+    ['sports', classroom, ['sports-hoop-ring', 'sports-ball', 'sports-crate']],
     ['board', classroom, ['whiteboard']],
     ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],

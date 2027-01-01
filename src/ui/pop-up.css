@@ -43,8 +43,11 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain; /* symbols are square */
   border: 0.2rem solid var(--edge);
   border-radius: 1.25rem;
+  background: #fff;
 }
 .drawing > div {
   grid-area: name;
@@ -74,16 +77,16 @@
 .card .turn:active {
   height: 4.1rem;
 }
-#drawing-before::before,
-#drawing-next::after {
+.before::before,
+.next::after {
   content: '';
   border: 0.8rem solid transparent;
 }
-#drawing-before::before {
+.before::before {
   border-right: 1.1rem solid var(--edge);
   border-left: 0;
 }
-#drawing-next::after {
+.next::after {
   border-left: 1.1rem solid var(--edge);
   border-right: 0;
 }

@@ -1,0 +1,109 @@
+/* The sports corner and its bouncing ball. Its page uses the same layout as a place. */
+
+[data-place='sports'] {
+  --face: #fdeb9e;
+  --edge: #7d6200;
+  --dark: #33291a;
+}
+
+.bounce {
+  grid-template: 'title' auto 'picture' auto 'picks' auto 'push' auto / minmax(0, 1fr);
+}
+.bounce h2 {
+  grid-area: title;
+}
+#bounce-picture {
+  grid-area: picture;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#bounce-picture svg {
+  display: block;
+  width: 100%;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.25rem;
+  background: #e3f2fb;
+}
+.floor {
+  fill: #e6c48e;
+}
+.shadow {
+  fill: #2b2745;
+  opacity: 0.25;
+}
+.ball {
+  stroke: #2b2745;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trail {
+  opacity: 0;
+}
+.pushed .trail {
+  opacity: 0.4;
+}
+#balls {
+  grid-area: picks;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#balls .crayon svg {
+  height: 2.4rem;
+  stroke-width: 5;
+}
+#balls .crayon {
+  height: 4.25rem;
+}
+#bounce-it {
+  grid-area: push;
+  background: var(--edge);
+  border-color: var(--dark);
+  color: #fff;
+}
+
+/* The smallest phones: no title, because every bit of height counts. */
+@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
+  .bounce {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+  .bounce h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Wider than tall: the balls go beside the picture. */
+@media (min-aspect-ratio: 5 / 4) {
+  .bounce {
+    grid-template: 'picture title' 1fr 'picture picks' auto 'picture push' auto / auto minmax(0, 1fr);
+    width: auto;
+  }
+  .bounce h2 {
+    align-self: center;
+  }
+  #bounce-picture svg {
+    width: auto;
+    height: min(100dvh - 12rem, 52vw * 0.75);
+  }
+  #balls {
+    width: min(22rem, 32vw);
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .bounce {
+    grid-template-columns: auto minmax(14.5rem, 1fr); /* room for "Basketball" */
+  }
+  #bounce-picture svg {
+    height: min(100dvh - 3rem, 36vw * 0.75);
+  }
+  #balls {
+    width: auto;
+  }
+  #balls .crayon {
+    font-size: 0.75rem;
+  }
+}

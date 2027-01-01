@@ -126,12 +126,6 @@ defs + .shape {
   font-size: 1.75rem;
   line-height: 1;
 }
-#colouring-next::after {
-  content: '';
-  border: 0.8rem solid transparent;
-  border-right: 0;
-  border-left: 1.1rem solid var(--edge);
-}
 .turn:disabled {
   opacity: 0.45;
   cursor: default;

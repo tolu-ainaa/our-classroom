@@ -1,4 +1,4 @@
-/* The art corner. Its page uses the same layout as a place. */
+/* The art corner, and the activity buttons every corner shares. Its page uses the same layout as a place. */
 
 [data-place='art'] {
   --face: #ffd9c9;

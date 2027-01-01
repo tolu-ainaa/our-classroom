@@ -26,8 +26,9 @@ test('walking goes back to the whole room, even from a shared link', () => {
   expect(walk('walk', 'look')).toEqual({ trail: ['look'], move: 'back', left: 'walk' });
 });
 
-test('closing the drawings goes back to the art corner, even from a shared link', () => {
+test('closing a pop-up goes back to its corner, even from a shared link', () => {
   expect(walk('board', 'look', 'art', 'drawings', 'art')).toEqual({ trail: ['board', 'look', 'art'], move: 'back', left: 'drawings' });
+  expect(walk('bounce', 'sports')).toEqual({ trail: ['sports'], move: 'back', left: 'bounce' });
   expect(walk('drawings', 'art')).toEqual({ trail: ['art'], move: 'back', left: 'drawings' });
 });
 

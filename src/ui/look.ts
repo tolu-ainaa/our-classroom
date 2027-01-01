@@ -3,6 +3,7 @@ import type { PlaceId } from '../content/places.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import type { SymbolId } from '../symbols/symbols.ts';
+import { CORNERS } from './corners.ts';
 import { find } from './dom.ts';
 import { showStage, watchStage } from './stage.ts';
 
@@ -53,7 +54,8 @@ export function setUpLook() {
       const height = PIN_HEIGHTS[id]; // none for the sensory room, which has its own big button
       return height === undefined ? [] : [{ id, name, symbol, room, at: [x, y + height, z] as const }];
     }),
-    { id: 'art', name: 'Art corner', symbol: 'crayons', room: 'classroom', at: [2.75, 0.8, -2] },
+    { id: 'art', ...CORNERS.art, room: 'classroom', at: [2.75, 0.8, -2] },
+    { id: 'sports', ...CORNERS.sports, room: 'classroom', at: [-2.45, 0.3, -2.3] },
   ];
   const pins = spots.map(({ id, name, symbol, room, at }) => {
     const pin = document.createElement('a');
