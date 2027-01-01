@@ -84,7 +84,12 @@ export function checkContent(content: unknown): Problem[] {
       continue;
     }
     if (media.kind !== 'photo' && media.kind !== 'video') add('media.kind', 'This must be "photo" or "video".');
-    if (media.file !== null) add('media.file', textProblem(media.file, 200));
+    if (media.file !== null) {
+      const problem = textProblem(media.file, 200);
+      add('media.file', problem);
+      // Only our own files, so a page for pupils can never show something from another website.
+      if (!problem && !/^\/media\/[\w-]+\.\w+$/.test(media.file as string)) add('media.file', 'This must be a file in the media folder, such as /media/pegs.jpg.');
+    }
     add('media.description', textProblem(media.description, LIMITS.description));
     for (const field of Object.keys(media)) {
       if (!MEDIA_FIELDS.includes(field)) add(`media.${field}`, `This isn't a field we use. Check the spelling: ${MEDIA_FIELDS.join(', ')}.`);

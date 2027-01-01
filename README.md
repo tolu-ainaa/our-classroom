@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 24 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. Next, a small server that saves a teacher's changes. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 25 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Next, a page where teachers make those changes. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -26,13 +26,28 @@ Then open http://localhost:5185.
 | `npm run models` | Rebuilds the 3D models. Needs [Blender](https://www.blender.org) 5.1 |
 | `npm run video -- <frames>` | Rebuilds the sensory room video from the frames that [tools/place-media.html](tools/place-media.html) takes. Needs Blender |
 | `npm run build` | Checks types and builds the final site into `dist/` |
-| `npm run preview` | Serves the built site |
+| `npm start` | Runs the finished site and saves changes. Run `npm run build` first |
+| `npm start -- --host` | The same, and lets phones and tablets on the same Wi-Fi open it |
 
 ## Change the words
 
-For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 26 to 28, with no files to open.
+Teachers will get a simple page for this in commits 26 to 28, with no files to open. The server behind it is ready.
+
+Until something is saved, pupils see the first words, in [content/classroom.json](content/classroom.json). Mistakes in that file show on screen with what to fix. **Once something has been saved, the saved words are shown instead,** so editing that file changes nothing on screen.
 
 Every change from the school's own wording is explained in [docs/content-changes.md](docs/content-changes.md).
+
+## How saving works
+
+Both `npm run dev` and `npm start` save changes, and both use the same saved words.
+
+- **Every save is a new file** in the `saved` folder: `0001.json`, `0002.json` and so on. Older ones are never changed, so there is always something to go back to. To keep a backup, copy that folder. It isn't in Git, because the words belong to the school.
+- **A change with a mistake is refused,** and the answer says what to fix and where. Pupils keep seeing the words they had.
+- **A power cut can't leave half a change.** If a file is damaged some other way, the server uses the one before it.
+- **Two people can't wipe out each other's work.** If the words have changed since somebody opened them, their save is refused.
+- **Only the computer running the server can save,** or see older versions. Phones and tablets can only look. A real school would need logins instead.
+
+A saved change shows the next time a page is opened or refreshed. The code is in [server/](server), with no extra packages.
 
 ## Reading aloud
 

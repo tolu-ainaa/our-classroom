@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import { contentPlugin } from './tools/content-plugin.ts';
+import { savingPlugin } from './tools/saving-plugin.ts';
 
 export default defineConfig({
-  plugins: [contentPlugin()],
+  plugins: [contentPlugin(), savingPlugin()],
   build: {
     rolldownOptions: { input: ['index.html', 'symbols.html'] },
     chunkSizeWarningLimit: 700, // three.js, which is only downloaded when somebody opens a 3D room

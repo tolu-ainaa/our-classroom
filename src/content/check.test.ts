@@ -56,6 +56,12 @@ test('a photo needs a description, and a kind we know', () => {
   expect(problems.map(({ field }) => field)).toEqual(['media.kind', 'media.description']);
 });
 
+test.each(['https://example.com/a.jpg', '//example.com/a.jpg', 'javascript:alert(1)', '/media/../secret.txt'])('%s is refused as a photo', (file) => {
+  expect(changed((p) => (p.pegs.media.file = file))).toEqual([
+    { place: 'pegs', field: 'media.file', message: 'This must be a file in the media folder, such as /media/pegs.jpg.' },
+  ]);
+});
+
 test('every mistake is listed at once, with where it is', () => {
   const content = JSON.parse(text);
   content.places.pegs.name = '';

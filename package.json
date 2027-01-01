@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run -s check-content && tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "start": "node server/start.ts",
     "test": "vitest run",
     "models": "node tools/build-models.ts",
     "symbols": "node tools/fetch-symbols.ts",

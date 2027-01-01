@@ -1,9 +1,11 @@
-import words from '../../content/classroom.json';
+import firstWords from '../../content/classroom.json';
 import type { ClassroomContent } from './check.ts';
 import { PLACES } from './places.ts';
 
-// The plugin in tools/ has already checked this file, so its shape can be trusted here.
-const content = words as ClassroomContent;
+// A teacher's saved words arrive inside the page, from the server. Without them, we use the ones the app was built with.
+// Both have already been checked, by the server and by the plugin in tools/, so their shape can be trusted here.
+const saved = globalThis.document?.querySelector('#saved-words')?.textContent;
+const content = (saved ? JSON.parse(saved) : firstWords) as ClassroomContent;
 
 /** Each place's fixed facts and its words together, in the order pupils see them. */
 export const places = PLACES.map((place) => ({ ...place, ...content.places[place.id] }));
