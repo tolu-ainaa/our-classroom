@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="UTF-8" />
+  <title>Take the peg photo and the sensory room video</title>
+  <!--
+    Takes the stand-in photo and video from our own 3D rooms, so no real pupil is in them. To make them again,
+    run `npm run dev` and open http://localhost:5185/tools/place-media.html. Save the photo into public/media,
+    save the frames anywhere, then run `npm run video -- path/to/sensory-room.frames`.
+  -->
+  <body></body>
+  <script type="module">
+    const SECOND = 25; // frames
+    const [WIDTH, HEIGHT] = [960, 720];
+
+    // Time only moves on when a frame is taken, so the video is smooth however slow this computer is.
+    let now = 0;
+    let waiting = [];
+    performance.now = () => now;
+    window.requestAnimationFrame = (draw) => waiting.push(draw);
+    const moveOn = () => {
+      now += 1000 / SECOND;
+      const draws = waiting;
+      waiting = [];
+      for (const draw of draws) draw(now);
+    };
+    const { createRoomView } = await import('/src/scene/room-view.ts');
+
+    /** A view of a room, and the last picture it drew. */
+    function open(width, height) {
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = `position: fixed; left: -9999px; width: ${width}px; height: ${height}px`;
+      const picture = Object.assign(document.createElement('canvas'), { width, height });
+      const pen = picture.getContext('2d');
+      document.body.append(canvas);
+      const room = {
+        picture,
+        still: true, // go straight to each view
+        view: createRoomView(canvas, {
+          wantsLessMovement: () => room.still,
+          onStill: () => pen.drawImage(canvas, 0, 0, width, height),
+        }),
+      };
+      return room;
+    }
+
+    const save = (name, blob, show) => {
+      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+      link.append(show ?? `Save ${name}`);
+      document.body.append(link);
+    };
+    const jpeg = (canvas, quality) => new Promise((done) => canvas.toBlob(done, 'image/jpeg', quality));
+
+    const classroom = open(1200, 900);
+    await classroom.view.go('classroom', 'pegs');
+    save('pegs.jpg', await jpeg(classroom.picture, 0.82), classroom.picture);
+
+    /** Where the head has turned to by each second: degrees to the right, and up. */
+    const LOOKS = [
+      [0, 0, 0],
+      [4, 0, 0],
+      [7, 26, 6], // the lights
+      [10.5, 26, 6],
+      [13.5, -14, -12], // the mats and the cushions
+      [17, -14, -12],
+    ];
+    const headAt = (seconds) => {
+      const next = Math.max(LOOKS.findIndex(([time]) => time > seconds), 1);
+      const [[from, ...a], [to, ...b]] = [LOOKS[next - 1], LOOKS[next]];
+      const part = Math.min((seconds - from) / (to - from), 1);
+      const gently = part * part * (3 - 2 * part);
+      return a.map((angle, i) => angle + (b[i] - angle) * gently);
+    };
+
+    const sensory = open(WIDTH, HEIGHT);
+    const frame = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
+    const pen = frame.getContext('2d');
+    const frames = [];
+    const take = async () => frames.push(await jpeg(frame, 0.95));
+
+    await sensory.view.go('sensory', 'walk');
+    moveOn();
+    let head = [0, 0];
+    const turned = LOOKS.at(-1)[0];
+    for (let i = 0; i < turned * SECOND; i++) {
+      const next = headAt(i / SECOND);
+      sensory.view.look(next[0] - head[0], next[1] - head[1]);
+      head = next;
+      moveOn();
+      pen.drawImage(sensory.picture, 0, 0);
+      await take();
+    }
+
+    // Fade slowly to the bubble tube, then start it and change its colour once.
+    const before = await createImageBitmap(frame);
+    await sensory.view.go('sensory', 'bubble-tube');
+    sensory.still = false;
+    for (let i = 0; i < 15 * SECOND; i++) {
+      if (i === 5 * SECOND) sensory.view.runTube({ on: true, colour: 0 });
+      if (i === 9 * SECOND) sensory.view.runTube({ on: true, colour: 1 });
+      moveOn();
+      pen.globalAlpha = 1;
+      pen.drawImage(sensory.picture, 0, 0);
+      pen.globalAlpha = Math.max(1 - i / (1.5 * SECOND), 0);
+      pen.drawImage(before, 0, 0);
+      await take();
+    }
+    save('sensory-room.frames', new Blob(frames));
+    document.title = 'Ready to save';
+  </script>
+</html>

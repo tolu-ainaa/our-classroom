@@ -6,7 +6,7 @@
       "pupilWords": "Coat and bag here.",
       "adultWords": "Each peg has the pupil's photo above it. The pictures in this preview are made up, to protect pupils' privacy.",
       "symbol": "coat",
-      "media": { "kind": "photo", "file": null, "description": "A row of pegs with a coat and bag on each one." }
+      "media": { "kind": "photo", "file": "/media/pegs.jpg", "description": "A row of five pegs with coats on them. Each has a made-up picture above it, and there are bags on the bench below." }
     },
     "table": {
       "name": "My table",
@@ -27,7 +27,7 @@
       "pupilWords": "Sensory room. Lights and soft mats.",
       "adultWords": "Moving, pressing and touching things here can help pupils feel calm and settled. Pupils use the room on a timetable agreed with their therapist.",
       "symbol": "sensory-room",
-      "media": { "kind": "video", "file": null, "description": "A slow look around the sensory room, from the door to the bubble tube." }
+      "media": { "kind": "video", "file": "/media/sensory-room.mp4", "description": "A slow look around the sensory room: the lights, the soft mats, then the bubble tube. There is no sound." }
     },
     "bubble-tube": {
       "name": "Bubble tube",

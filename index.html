@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="/src/ui/sports.css" />
     <link rel="stylesheet" href="/src/ui/match.css" />
     <link rel="stylesheet" href="/src/ui/bubble-tube.css" />
+    <link rel="stylesheet" href="/src/ui/place-media.css" />
   </head>
   <body>
     <main>
@@ -56,7 +57,10 @@
           <p id="tube-message" class="only-heard" aria-live="polite"></p>
         </div>
         <div class="hear">
-          <button id="hear-it" type="button" hidden><img alt="" /><span>Hear it</span></button>
+          <div class="row">
+            <button id="hear-it" type="button" hidden><img alt="" /><span>Hear it</span></button>
+            <a id="open-media" class="button" hidden><span class="picture"><img alt="" /></span><span class="label"></span></a>
+          </div>
           <p id="hear-it-message" aria-live="polite"></p>
         </div>
         <details id="place-adults">
@@ -64,6 +68,15 @@
           <p id="place-adult-words"></p>
         </details>
       </section>
+      <div id="place-media" class="pop-up" role="dialog" aria-labelledby="media-name" hidden>
+        <a class="back close">Close</a>
+        <div class="card media">
+          <h2 id="media-name" tabindex="-1"></h2>
+          <div id="media-frame"></div>
+          <p id="media-caption" aria-live="polite"></p>
+          <button id="media-play" class="button turn" type="button">Play</button>
+        </div>
+      </div>
       <section id="look" class="look" data-place="look" hidden>
         <a class="back" href="#">Back</a>
         <h1 id="look-name" tabindex="-1" aria-live="polite"></h1>

@@ -1,0 +1,154 @@
+/* A place's photo or video: the button beside "Hear it", and the pop-up it opens. Phone first. */
+
+.hear {
+  width: 100%; /* so "Hear it" stays the same size when its word changes to Stop */
+}
+.hear .row {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.hear #hear-it {
+  flex: 0 1 15rem;
+  width: auto;
+  gap: 0.5rem;
+}
+/* Narrow places, so both buttons fit side by side. */
+@media (max-width: 22rem), (max-height: 30rem) {
+  .hear .row {
+    gap: 0.5rem;
+  }
+  .hear #hear-it {
+    padding-right: 0.5rem;
+  }
+  .hear #hear-it img {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+#open-media {
+  flex: none;
+  gap: 0.15rem;
+  width: 5.75rem;
+  height: auto;
+  min-height: 5rem;
+  padding: 0.3rem;
+  background: #fff;
+  font-size: 1.125rem;
+}
+#open-media .picture {
+  position: relative;
+  display: grid;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+#open-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0.9rem;
+  object-fit: cover;
+}
+/* A play triangle, so a video doesn't look like a photo. */
+#open-media.video .picture::after {
+  content: '';
+  z-index: 1;
+  place-self: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff;
+}
+#open-media.video .picture::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  border: 0.5rem solid transparent;
+  border-right: 0;
+  border-left: 0.8rem solid var(--edge);
+  transform: translate(-40%, -50%);
+}
+
+.media {
+  grid-template: 'name' auto 'frame' auto 'caption' auto 'play' auto / minmax(0, 1fr);
+}
+#media-name {
+  grid-area: name;
+}
+#media-frame {
+  grid-area: frame;
+}
+#media-frame > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.25rem;
+  background: #fff;
+  object-fit: cover;
+}
+.card #media-caption {
+  grid-area: caption;
+  display: grid;
+  place-content: center;
+  min-height: 2lh; /* room for two lines, so nothing moves when the words change */
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+#media-play {
+  grid-area: play;
+  justify-self: center;
+  width: 12rem; /* stays the same size when the word changes to Pause */
+}
+#media-play::before {
+  content: '';
+  border: 0.8rem solid transparent;
+  border-right: 0;
+  border-left: 1.2rem solid var(--edge);
+}
+#media-play.playing::before {
+  width: 1.2rem;
+  height: 1.5rem;
+  border: solid var(--edge);
+  border-width: 0 0.4rem;
+}
+
+/* A short window: the picture gives up some height, so Play still shows. */
+@media (min-aspect-ratio: 5 / 4) {
+  .hear .row {
+    justify-content: flex-start;
+  }
+  #media-frame > * {
+    width: auto;
+    max-width: 100%;
+    height: min(30rem, 100dvh - 24rem);
+    margin: 0 auto;
+  }
+}
+
+/* A phone on its side: the words and Play go beside the picture. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .media {
+    grid-template: 'frame name' auto 'frame caption' 1fr 'frame play' auto / auto minmax(8.5rem, 1fr);
+    gap: 0.5rem 0.75rem;
+  }
+  #media-frame > * {
+    height: min(100dvh - 3rem, 42vw * 0.75);
+  }
+  .card #media-caption {
+    font-size: 1.25rem;
+  }
+  #media-play {
+    width: 100%;
+  }
+  #open-media {
+    min-height: 0;
+  }
+}

@@ -17,7 +17,8 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 ## Added
 
 - **Button names:** My peg, My table, Toilet, Sensory room and Bubble tube. The supplied words had no short names.
-- **Descriptions** of the peg photo and the sensory room video, for people who can't see them. They will be checked against the real pictures in commit 21.
+- **Descriptions** of the peg photo and the sensory room video, for people who can't see them. They match the made-up pictures in this preview. **Real pictures will need new descriptions.**
+- **Captions** for the sensory room video, in `public/media/sensory-room.vtt`. The supplied video had none. Ours is made up and has no sound, so the captions say what it shows.
 
 ## Questions for the school
 

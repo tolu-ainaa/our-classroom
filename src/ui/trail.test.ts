@@ -33,6 +33,12 @@ test('closing a pop-up goes back to its corner, even from a shared link', () => 
   expect(walk('drawings', 'art')).toEqual({ trail: ['art'], move: 'back', left: 'drawings' });
 });
 
+test("closing a place's photo or video goes back to the place", () => {
+  expect(walk('board', 'pegs', 'pegs-photo', 'pegs')).toEqual({ trail: ['board', 'pegs'], move: 'back', left: 'pegs-photo' });
+  expect(walk('sensory-room-video', 'sensory-room')).toEqual({ trail: ['sensory-room'], move: 'back', left: 'sensory-room-video' });
+  expect(walk('sensory-room-video', 'calm', 'sensory-room-video').move).toBe('back');
+});
+
 test('the matching game can lead to a place and back', () => {
   expect(walk('look', 'match', 'pegs', 'match')).toEqual({ trail: ['look', 'match'], move: 'back', left: 'pegs' });
   expect(walk('match', 'look')).toEqual({ trail: ['look'], move: 'back', left: 'match' });

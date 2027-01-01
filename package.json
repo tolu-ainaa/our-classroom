@@ -14,6 +14,7 @@
     "test": "vitest run",
     "models": "node tools/build-models.ts",
     "symbols": "node tools/fetch-symbols.ts",
+    "video": "node tools/encode-video.ts",
     "check-content": "node tools/check-content.ts"
   },
   "dependencies": {

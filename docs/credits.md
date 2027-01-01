@@ -5,6 +5,7 @@
 | The 41 symbols in `public/symbols` | Pictograms author: Sergio Palao. Origin: [ARASAAC](http://www.arasaac.org). Owner: Government of Aragon (Spain) | [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | [Nunito](https://github.com/googlefonts/nunito) font, through [Fontsource](https://fontsource.org/fonts/nunito) | The Nunito Project Authors | SIL Open Font License 1.1 |
 | The pictures of the classroom in `public/pictures` | Taken from our own 3D classroom | Ours |
+| The peg photo and the sensory room video in `public/media` | Taken from our own 3D rooms. No real pupil, name or room is in them | Ours |
 | The crayon drawings in `public/drawings` | Made for this project, with code. No child drew them | Ours |
 | The room models in `public/models` | Made for this project, with Blender | Ours |
 | [three.js](https://threejs.org/) | three.js authors | MIT |

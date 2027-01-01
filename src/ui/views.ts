@@ -8,6 +8,7 @@ import { MY_PICTURE_ADDRESS, setUpDraw } from './draw.ts';
 import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
 import { MATCH_ADDRESS, setUpMatch } from './match.ts';
+import { mediaInAddress, setUpPlaceMedia } from './place-media.ts';
 import { QUIET_ADDRESS, setUpQuiet } from './quiet.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
@@ -32,7 +33,7 @@ const pages = {
 /**
  * Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom
  * is walking in it, /#calm, /#art and /#sports are corners, others such as /#drawings are pop-ups over a
- * corner, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, /#match is
+ * corner, /#pegs-photo is a pop-up over a place, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, /#match is
  * the matching game, and anything else is the first page.
  */
 export function startViews() {
@@ -47,6 +48,7 @@ export function startViews() {
   const basketball = setUpBasketball();
   const match = setUpMatch();
   const tube = setUpBubbleTube();
+  const placeMedia = setUpPlaceMedia();
 
   const show = () => {
     walk.close();
@@ -54,7 +56,8 @@ export function startViews() {
     hearIt.reset(); // whatever was being read belongs to the page somebody just left
     const room = roomInAddress(location.hash);
     const walkRoom = walkInAddress(location.hash);
-    place = places.find(({ id }) => `#${id}` === location.hash);
+    const media = mediaInAddress(location.hash);
+    place = media?.place ?? places.find(({ id }) => `#${id}` === location.hash);
 
     const calm = location.hash === QUIET_ADDRESS;
     const inCorner = cornerInAddress(location.hash);
@@ -63,19 +66,21 @@ export function startViews() {
     const atHoop = location.hash === BASKETBALL_ADDRESS;
     const matching = location.hash === MATCH_ADDRESS;
     const open = matching ? 'match' : onBoard ? 'my-picture' : atHoop ? 'basketball' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
-    const { trail: next, move, left } = step(trail, popUp ?? place?.id ?? open);
+    const { trail: next, move, left } = step(trail, popUp ?? media?.id ?? place?.id ?? open);
     trail = next;
 
     for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
     quiet.button.hidden = calm;
     corners.showPopUp(popUp, move !== 'back');
+    placeMedia.showPopUp(media?.place);
     const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
-    document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
+    document.title = name ? `${name}${media ? ` ${media.label.toLowerCase()}` : ''} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
 
     if (place) {
       fillPlace(place);
+      placeMedia.fillButton(place);
       void showStage(find('#place .window'), place.room, place.id, `${place.name}, in the ${LOOKS[place.room].name.toLowerCase()}.`);
     } else if (room) {
       look.open(room, move === 'back' ? left : undefined);
@@ -96,7 +101,7 @@ export function startViews() {
     }
 
     if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
-    const page = popUp ? corners.popUps[popUp] : pages[open];
+    const page = media ? placeMedia.popUp : popUp ? corners.popUps[popUp] : pages[open];
     // After Back, keyboard and switch users carry on from the button they pressed.
     const pressed = left === 'calm' ? quiet.button : page.querySelector<HTMLElement>(`:is(a[data-place="${left}"], a[href="#${left}"], [data-opens="${left}"]):not([hidden], :disabled)`);
     const target = (move === 'back' && pressed) || page.querySelector<HTMLElement>(':is(h1, h2)[tabindex]');
