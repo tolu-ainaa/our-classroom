@@ -12,6 +12,7 @@
     "build": "npm run -s check-content && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "models": "node tools/build-models.ts",
     "symbols": "node tools/fetch-symbols.ts",
     "check-content": "node tools/check-content.ts"
   },
@@ -20,8 +21,12 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "meshoptimizer": "^1.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

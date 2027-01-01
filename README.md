@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 5 of 30, a picture board, a page for each of the five places with its words read aloud, and a page of symbols. The 3D rooms come later. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 6 of 30, a picture board, a page for each of the five places with its words read aloud, and a 3D model of the classroom. The model is not in the app yet. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -23,6 +23,7 @@ Then open http://localhost:5185.
 | `npm test` | Runs the tests |
 | `npm run check-content` | Checks the words in `content/classroom.json` |
 | `npm run symbols` | Downloads any symbol in the list that is missing |
+| `npm run models` | Rebuilds the 3D models. Needs [Blender](https://www.blender.org) 5.1 |
 | `npm run build` | Checks types and builds the final site into `dist/` |
 | `npm run preview` | Serves the built site |
 
@@ -41,6 +42,12 @@ Every change from the school's own wording is explained in [docs/content-changes
 The 40 symbols are at http://localhost:5185/symbols.html. To add one, find its number on [arasaac.org](https://arasaac.org), add it to [src/symbols/symbols.ts](src/symbols/symbols.ts) and run `npm run symbols`.
 
 They are for non-profit use only. See [docs/credits.md](docs/credits.md).
+
+## The classroom model
+
+![The classroom from the front: two doors, a whiteboard, a bookshelf, five pegs and three tables](docs/pictures/classroom.jpg)
+
+Made by a script, [models/build_classroom.py](models/build_classroom.py), so a change to the room is a change to a few numbers. Walls and floor are plain, and each place has the same colour as its button. The finished model is in `public/models`, so you only need Blender to change it. Add `-- --preview` to `npm run models` to save test pictures in `renders/`.
 
 ## Use of AI
 
