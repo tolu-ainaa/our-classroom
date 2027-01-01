@@ -1,8 +1,6 @@
 /* Phone first: two symbols across. Wider screens fit as many as they can. */
 
 .symbols-page {
-  display: block;
-  height: auto;
   max-width: 72rem;
   margin: 0 auto;
 }
@@ -24,12 +22,25 @@
 }
 
 .symbols {
+  display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
 }
 
 .symbols li {
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 1.125rem;
   text-align: center;
+}
+
+.symbols strong {
+  display: block;
+  font-weight: 800;
 }
 
 .symbols img {

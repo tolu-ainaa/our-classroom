@@ -3,7 +3,7 @@ import { isSymbolId, SYMBOLS, symbolUrl, type SymbolId } from './symbols.ts';
 
 const usedBy = (id: SymbolId) => places.filter(({ symbol }) => symbol === id).map(({ name }) => name);
 
-const inUse = places.map(({ symbol }) => symbol).filter(isSymbolId);
+const inUse = places.map(({ symbol }) => symbol);
 const all = Object.keys(SYMBOLS).filter(isSymbolId);
 
 document.querySelector('#symbols')!.append(

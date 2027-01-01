@@ -7,13 +7,26 @@
     <title>Our Classroom</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/ui/board.css" />
   </head>
   <body>
     <main>
-      <h1>Our Classroom</h1>
-      <canvas id="room" role="img" aria-label="An empty classroom floor with three coloured rugs"></canvas>
-      <ul id="places"></ul>
-      <a class="small-link" href="/symbols.html">About the symbols</a>
+      <section id="board" class="board">
+        <h1>Our Classroom</h1>
+        <ul id="places"></ul>
+        <a class="small-link" href="/symbols.html">About the symbols</a>
+      </section>
+      <section id="place" class="place" hidden>
+        <a class="back" href="#">Back</a>
+        <img id="place-symbol" alt="" width="500" height="500" />
+        <h1 id="place-name" tabindex="-1"></h1>
+        <p id="place-words" class="words"></p>
+        <details id="place-adults">
+          <summary>For grown-ups</summary>
+          <p id="place-adult-words"></p>
+        </details>
+      </section>
+      <noscript>Please turn on JavaScript to see the classroom.</noscript>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

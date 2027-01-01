@@ -1,6 +1,6 @@
 @import '@fontsource-variable/nunito';
 
-/* Phone first: these rules are for the smallest screens. Larger screens only add to them, below. */
+/* Shared by every page. Phone first: larger screens only add to these rules. */
 
 :root {
   --cream: #fbf6ea;
@@ -14,14 +14,12 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
+[hidden] {
+  display: none !important;
 }
 
-main {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
+body {
+  margin: 0;
   /* Keeps clear of phone notches and rounded corners. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -34,31 +32,9 @@ h1 {
   text-align: center;
 }
 
-canvas {
-  display: block;
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-}
-
-ul {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 1rem;
-  list-style: none;
-}
-
-li {
-  padding: 0.75rem 1rem;
-  border-radius: 1.25rem;
-  background: #fff;
-  font-size: 1.125rem;
-}
-
-li strong {
-  display: block;
-  font-weight: 800;
+:focus-visible {
+  outline: 0.3rem solid var(--ink);
+  outline-offset: 0.2rem;
 }
 
 .small-link {
@@ -71,9 +47,5 @@ li strong {
   h1 {
     margin: 1.5rem;
     font-size: 3rem;
-  }
-
-  ul {
-    grid-template-columns: repeat(5, 1fr);
   }
 }

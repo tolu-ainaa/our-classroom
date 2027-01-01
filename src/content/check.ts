@@ -1,4 +1,4 @@
-import { isSymbolId } from '../symbols/symbols.ts';
+import { isSymbolId, type SymbolId } from '../symbols/symbols.ts';
 import { PLACES, type PlaceId } from './places.ts';
 
 export type Media = {
@@ -13,7 +13,7 @@ export type PlaceContent = {
   name: string;
   pupilWords: string;
   adultWords: string;
-  symbol: string;
+  symbol: SymbolId;
   media: Media | null;
 };
 

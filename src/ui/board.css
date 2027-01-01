@@ -1,0 +1,281 @@
+/* The picture board and the page for each place. Phone first: two buttons across. */
+
+/* Each place keeps one colour everywhere, so the colour helps pupils find it again. */
+[data-place] {
+  color: var(--dark);
+}
+[data-place='pegs'] {
+  --face: #b5d4f4;
+  --edge: #185fa5;
+  --dark: #042c53;
+}
+[data-place='table'] {
+  --face: #fac775;
+  --edge: #854f0b;
+  --dark: #412402;
+}
+[data-place='toilet'] {
+  --face: #9fe1cb;
+  --edge: #0f6e56;
+  --dark: #04342c;
+}
+[data-place='sensory-room'] {
+  --face: #cecbf6;
+  --edge: #534ab7;
+  --dark: #26215c;
+}
+[data-place='bubble-tube'] {
+  --face: #f4c0d1;
+  --edge: #993556;
+  --dark: #4b1528;
+}
+
+.board,
+.place {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.board ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(8.25rem, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  list-style: none;
+}
+
+/* A chunky button: the thick edge underneath makes it look ready to press. */
+.button,
+.back {
+  display: flex;
+  border: 0.2rem solid var(--edge);
+  border-bottom-width: 0.6rem;
+  border-radius: 1.75rem;
+  background: var(--face);
+  color: var(--dark);
+  font-weight: 800;
+  text-decoration: none;
+  touch-action: manipulation; /* a quick double tap shouldn't zoom the page */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button {
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.6rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.button img {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  contain: size; /* the picture fits the row, and never stretches the board off the screen */
+  padding: 0.4rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+/* Pressed: the edge squashes and the button moves down by the same amount. */
+.button:active,
+.back:active {
+  margin-top: 0.4rem;
+  border-bottom-width: 0.2rem;
+}
+.button:active {
+  height: calc(100% - 0.4rem);
+}
+
+/* The fifth button fills the last row, with its picture beside the words. */
+.board li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.board li:last-child:nth-child(odd) .button {
+  flex-direction: row;
+  align-items: center;
+}
+.board li:last-child:nth-child(odd) img {
+  flex: none;
+  width: calc(50% - 0.5rem);
+  height: 100%;
+}
+.board li:last-child:nth-child(odd) span {
+  flex: 1;
+}
+
+.place {
+  align-items: center;
+  padding: 1rem;
+  background: var(--face);
+}
+
+.back {
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 4rem;
+  padding: 0 1.5rem 0 1rem;
+  background: #fff;
+  font-size: 1.375rem;
+}
+.back::before {
+  content: '';
+  width: 0;
+  border: 0.7rem solid transparent;
+  border-right: 1rem solid var(--edge);
+  border-left: 0;
+}
+
+.place img {
+  width: min(100%, 20rem);
+  height: auto;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 0.2rem solid var(--edge);
+  border-radius: 2.5rem;
+  background: #fff;
+}
+
+.place h1 {
+  margin: 1.25rem 0 0;
+  font-size: 2.5rem;
+}
+.place h1:focus {
+  outline: none; /* it is only focused so screen readers start here */
+}
+
+.words {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.place details {
+  width: min(100%, 34rem);
+  margin-top: auto;
+  padding-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.place summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.625rem 1rem;
+  cursor: pointer;
+}
+.place details p {
+  margin: 0.5rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+@media (min-width: 48rem) {
+  .button {
+    gap: 0.75rem;
+    padding: 1rem;
+    font-size: 1.75rem;
+  }
+  .place img {
+    width: 24rem;
+  }
+  .place h1 {
+    font-size: 3.5rem;
+  }
+  .words {
+    font-size: 2.25rem;
+  }
+}
+
+/* Wider than tall, such as a laptop, a tablet on its side or a phone on its side: one row of five. */
+@media (min-aspect-ratio: 5 / 4) {
+  .board h1 {
+    margin-block: 0.75rem;
+  }
+  .board ul {
+    flex: none;
+    grid-auto-rows: 1fr;
+    height: clamp(10rem, 100dvh - 9rem, 26rem); /* what's left after the title and the link */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 80rem;
+    margin-block: auto;
+  }
+  .board li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .board li:last-child:nth-child(odd) .button {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .board li:last-child:nth-child(odd) img {
+    flex: 1;
+    width: 100%;
+    height: 0;
+  }
+  .board li:last-child:nth-child(odd) span {
+    flex: none;
+  }
+
+  /* The picture goes beside the words, so both fit without scrolling. */
+  .place {
+    display: grid;
+    grid-template:
+      'back back' auto
+      'picture name' 1fr
+      'picture words' 1fr
+      'picture adults' auto / minmax(0, 1fr) minmax(0, 1.4fr);
+    column-gap: 2rem;
+  }
+  .back {
+    grid-area: back;
+    justify-self: start;
+  }
+  .place img {
+    grid-area: picture;
+    justify-self: end;
+    width: min(100%, 26rem, 62dvh);
+  }
+  .place h1 {
+    grid-area: name;
+    align-self: end;
+    text-align: left;
+  }
+  .words {
+    grid-area: words;
+    align-self: start;
+    text-align: left;
+  }
+  .place details {
+    grid-area: adults;
+  }
+  .place summary {
+    margin: 0;
+    padding-inline: 0;
+  }
+}
+
+/* A phone on its side: less height, so a smaller title leaves more room for the buttons. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .board h1 {
+    font-size: 1.75rem;
+  }
+  .board ul {
+    height: max(10rem, 100dvh - 7.5rem);
+  }
+  .button {
+    font-size: 1.125rem;
+  }
+}

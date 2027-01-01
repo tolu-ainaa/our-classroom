@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 3 of 27, a starter page with a placeholder floor, the words for all five places, and a page of symbols. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 4 of 27, a picture board with a page for each of the five places, and a page of symbols. The 3D rooms come later. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
