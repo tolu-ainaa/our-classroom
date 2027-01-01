@@ -7,7 +7,7 @@ import type { Position, RoomId } from '../rooms.ts';
 export type Shot = { from: Vector3; to: Vector3; angle: number };
 
 /** Parts of the classroom that are extras, not one of the five main places. */
-export type Corner = 'calm' | 'art' | 'board' | 'sports';
+export type Corner = 'calm' | 'art' | 'board' | 'sports' | 'basketball';
 
 /** A view somebody can go to: the whole room, the door between the rooms, one of the corners,
  * one place, or the picture on the first page. */
@@ -76,6 +76,7 @@ const CLOSE_UPS: Record<Corner | Exclude<PlaceId, 'sensory-room'>, { low: Positi
   'bubble-tube': { low: [0.76, 0, -1.44], high: [1.64, 2.05, -0.56], look: [0.3, -0.22, 1] },
   art: { low: [2.2, 0, -2.75], high: [4, 1.7, -0.85], look: [0.85, -0.3, 0.45] },
   sports: { low: [-3.7, 0, -3.1], high: [-1.95, 1.95, -1.6], look: [-0.45, -0.26, 0.85] },
+  basketball: { low: [-3.45, 0, -3.3], high: [-2.2, 2.4, -1.85], look: [-0.8, -0.2, 0.6] },
   board: { low: [-1.95, 0.95, 3.4], high: [-0.35, 2.05, 3.47], look: [0, -0.06, 1] },
   calm: { low: [-0.1, 0, 2.05], high: [1.4, 1.42, 2.7], look: [-0.4, -0.38, 1] },
 };

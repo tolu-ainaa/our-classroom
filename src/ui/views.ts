@@ -1,5 +1,6 @@
 import { places } from '../content/content.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
+import { BASKETBALL_ADDRESS, setUpBasketball } from './basketball.ts';
 import { cornerInAddress, setUpCorners } from './corners.ts';
 import { find } from './dom.ts';
 import { MY_PICTURE_ADDRESS, setUpDraw } from './draw.ts';
@@ -22,12 +23,14 @@ const pages = {
   art: find('#art'),
   sports: find('#sports'),
   'my-picture': find('#my-picture'),
+  basketball: find('#basketball'),
 };
 
 /**
  * Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom
  * is walking in it, /#calm, /#art and /#sports are corners, others such as /#drawings are pop-ups over a
- * corner, /#my-picture is the classroom's whiteboard, and anything else is the first page.
+ * corner, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, and anything else is the
+ * first page.
  */
 export function startViews() {
   let place: Place | undefined;
@@ -38,6 +41,7 @@ export function startViews() {
   const quiet = setUpQuiet();
   const corners = setUpCorners();
   const draw = setUpDraw();
+  const basketball = setUpBasketball();
 
   const show = () => {
     walk.close();
@@ -50,14 +54,15 @@ export function startViews() {
     const inCorner = cornerInAddress(location.hash);
     const popUp = inCorner?.popUp;
     const onBoard = location.hash === MY_PICTURE_ADDRESS;
-    const open = onBoard ? 'my-picture' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
+    const atHoop = location.hash === BASKETBALL_ADDRESS;
+    const open = onBoard ? 'my-picture' : atHoop ? 'basketball' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
     const { trail: next, move, left } = step(trail, popUp ?? place?.id ?? open);
     trail = next;
 
     for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
     quiet.button.hidden = calm;
     corners.showPopUp(popUp, move !== 'back');
-    const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : inCorner?.name;
+    const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : inCorner?.name;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
     document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
@@ -75,6 +80,8 @@ export function startViews() {
       corners.open(inCorner.corner);
     } else if (onBoard) {
       draw.openBoard();
+    } else if (atHoop) {
+      basketball.open();
     } else {
       restStage();
     }

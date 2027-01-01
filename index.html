@@ -177,10 +177,11 @@
         <div class="activities">
           <a class="button" href="#playing"><img alt="" /><span>Playing</span></a>
           <a class="button" href="#bounce"><img alt="" /><span>Bounce</span></a>
+          <a class="button" href="#basketball"><img alt="" /><span>Basketball</span></a>
         </div>
         <details>
           <summary>For grown-ups</summary>
-          <p>The ball moves only when it's pressed, and stops by itself in a few seconds. If your device is set to reduce motion, it shows the bounce without moving.</p>
+          <p>The balls move only when somebody presses, and stop by themselves in a few seconds. There is no timer and no score. In Basketball, the ball moves further back after it goes in, and needs a bigger throw. If your device is set to reduce motion, still pictures show what the ball does.</p>
         </details>
       </section>
       <div id="playing" class="pop-up" data-place="sports" role="dialog" aria-labelledby="play-name" hidden>
@@ -205,6 +206,15 @@
           <button id="bounce-it" class="button turn" type="button">Bounce it</button>
         </div>
       </div>
+      <section id="basketball" class="place" data-place="sports" hidden>
+        <a class="back" href="#sports">Back</a>
+        <div class="window"><img class="basketball-symbol" src="/symbols/basketball.png" alt="" width="500" height="500" /></div>
+        <div class="name">
+          <h1 id="basketball-name" tabindex="-1">Basketball</h1>
+        </div>
+        <p id="basketball-message" class="words" aria-live="polite"></p>
+        <div id="throws" class="activities" role="group" aria-label="Throws"></div>
+      </section>
       <section id="calm" class="place calm" data-place="calm" hidden>
         <a class="back" href="#">Back</a>
         <div class="window"><img class="calm-symbol" alt="" width="500" height="500" /></div>

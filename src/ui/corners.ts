@@ -57,11 +57,12 @@ export function setUpCorners() {
       picture.src = symbolUrl(CORNERS[id].symbol);
     }
   }
-  const pictures: Partial<Record<PopUpId, string>> = {
+  const pictures: Partial<Record<PopUpId | 'basketball', string>> = {
     drawings: drawingUrl('rainbow'),
     colouring: symbolUrl('colour'),
     playing: symbolUrl('play'),
     bounce: symbolUrl('bounce'),
+    basketball: symbolUrl('basketball'), // a page of its own, not a pop-up
   };
   for (const [id, url] of Object.entries(pictures)) find<HTMLImageElement>(`.activities [href="#${id}"] img`).src = url;
 

@@ -18,10 +18,13 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SPOTS, placeAt, secondsOf, throwFrom } from '../play/throw.ts';
+import type { Result, Throw } from '../play/throw.ts';
 import { ROOMS } from '../rooms.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import type { SymbolId } from '../symbols/symbols.ts';
+import { makeBall } from './ball.ts';
 import { readFloorPlan } from './floor-plan.ts';
 import type { IsFree } from './floor-plan.ts';
 import { VIEW_ANGLE, between, shotOf } from './framing.ts';
@@ -38,6 +41,7 @@ export type Still = { room: RoomId; spot: View; atDoor: boolean };
 type Room = { model: Group; isFree: IsFree };
 
 const TRAVEL_MS = 2200;
+const SHOW_WAY_MS = 2500; // how long a throw shows as a still picture, for people who want less movement
 const FADE_MS = 400; // matches .stage canvas in stage.css
 
 /** An example day for the picture timetable, read from left to right. */
@@ -58,7 +62,7 @@ export type RoomViewOptions = {
 export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill }: RoomViewOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.autoUpdate = false; // nothing moves yet, so each room's shadows are drawn once
+  renderer.shadowMap.autoUpdate = false; // the furniture never moves, so each room's shadows are drawn once
 
   const camera = new PerspectiveCamera(VIEW_ANGLE, 1, 0.1, 60);
   const scene = new Scene();
@@ -90,6 +94,12 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   let wanted = STILL;
   let pace = STILL;
   let walking = false; // true while each step is being drawn
+
+  // The basketball: where it waits, and the throw it is in the middle of.
+  let ball: ReturnType<typeof makeBall> | undefined;
+  let ballSpot = 0;
+  let thrown = 0; // goes up with every throw, and when one is cut short
+  let flying = false;
 
   const viewOf = (room: RoomId, view: View): Shot =>
     view === 'walk' ? walkerShot(walker, camera.aspect) : shotOf(room, view, camera.aspect);
@@ -129,7 +139,10 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     let loading = loaded.get(room);
     if (!loading) {
       loading = loadRoom(room).then((ready) => {
-        if (room === 'classroom') hangOnBoard(ready.model, picture.model);
+        if (room === 'classroom') {
+          hangOnBoard(ready.model, picture.model);
+          ball = makeBall(ready.model);
+        }
         return ready;
       });
       loading.catch(() => loaded.delete(room));
@@ -166,6 +179,15 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       };
       requestAnimationFrame(step);
     });
+
+  /** Puts the ball down at one of its places, cutting short any throw. */
+  const putBall = (at: number) => {
+    thrown++;
+    flying = false;
+    ballSpot = at;
+    ball?.showWay(undefined);
+    ball?.show(SPOTS[at]!);
+  };
 
   const canWalk = () => spot === 'walk' && !start && !asleep;
 
@@ -208,6 +230,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const fromCalm = spot === 'calm' && !arriving;
       const still = wantsLessMovement() || to === 'calm' || fromCalm; // the calm corner only ever fades in and out
       asleep = false;
+      if (to !== 'basketball') putBall(0); // the game starts again at each visit
 
       // After walking, somebody could be facing any way, so the view fades. Swinging round could make people dizzy.
       const wasWalking = spot === 'walk' && !arriving;
@@ -267,6 +290,49 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       keepWalking();
     },
 
+    /** Which of its places the basketball is waiting at. */
+    ballSpot: () => ballSpot,
+
+    /**
+     * Throws the basketball, unless it is still on its way. `arrived` is called at the hoop,
+     * and `stopped` once the ball is still again, with the place it stopped at.
+     */
+    throwBall(size: Throw, on: { arrived: (result: Result) => void; stopped: (result: Result, spot: number) => void }) {
+      if (flying || spot !== 'basketball' || start || asleep || !ball) return;
+      const moving = ball;
+      const journey = throwFrom(ballSpot, size);
+      const mine = ++thrown;
+      flying = true;
+      const finish = () => {
+        putBall(journey.next);
+        draw();
+        on.stopped(journey.result, ballSpot);
+      };
+
+      if (wantsLessMovement()) {
+        moving.showWay(journey);
+        draw();
+        on.arrived(journey.result);
+        void wait(SHOW_WAY_MS).then(() => mine === thrown && finish());
+        return;
+      }
+      let [time, last, arrived]: [number, number | undefined, boolean] = [0, undefined, false];
+      const step = (now: number) => {
+        if (mine !== thrown) return; // somebody left
+        time += Math.min((now - (last ?? now)) / 1000, 0.1); // after a pause, carry on rather than jump ahead
+        last = now;
+        if (time >= secondsOf(journey)) return finish();
+        moving.show(placeAt(journey, time));
+        draw();
+        if (!arrived && time >= journey.legs[0]!.seconds) {
+          arrived = true;
+          on.arrived(journey.result);
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+
     /** Turns the head, by degrees to the right and up. */
     look(right: number, up: number) {
       if (!canWalk()) return;
@@ -278,6 +344,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     sleep() {
       latest++;
       asleep = true;
+      putBall(0);
       wanted = STILL;
       canvas.classList.remove('shown');
       jump('whole');

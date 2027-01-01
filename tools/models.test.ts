@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { describe, expect, test } from 'vitest';
 import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
+import { BALL_SIZE, HOOP, SPOTS } from '../src/play/throw.ts';
 import type { RoomId } from '../src/rooms.ts';
 import { ROOMS } from '../src/rooms.ts';
 import type { Corner } from '../src/scene/framing.ts';
@@ -125,7 +126,11 @@ describe('the classroom', () => {
     const ball = bounds('sports-ball').getSize(new Vector3());
     const ring = bounds('sports-hoop-ring').getSize(new Vector3());
     expect(ball.x).toBeLessThan(ring.x - 0.08);
-    expect(classroom.find('hoop-middle').getWorldPosition(new Vector3()).y).toBeLessThan(1.6);
+    const hoop = classroom.find('hoop-middle').getWorldPosition(new Vector3());
+    expect(hoop.y).toBeLessThan(1.6);
+    expect(hoop.distanceTo(new Vector3(...HOOP))).toBeLessThan(0.01); // the game aims here
+    expect(bounds('sports-ball').getCenter(new Vector3()).distanceTo(new Vector3(...SPOTS[0]!))).toBeLessThan(0.01);
+    expect(ball.x / 2).toBeCloseTo(BALL_SIZE, 2);
   });
 
   test('has a calm corner that is open at the front, so an adult can always see in', () => {
@@ -173,6 +178,7 @@ describe('each close-up', () => {
   test.each<[Corner | PlaceId, Room, string[]]>([
     ['art', classroom, ['art-easel-board', 'art-pot', 'art-table']],
     ['sports', classroom, ['sports-hoop-ring', 'sports-ball', 'sports-crate']],
+    ['basketball', classroom, ['sports-hoop-ring', 'sports-ball']],
     ['board', classroom, ['whiteboard']],
     ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
@@ -193,7 +199,7 @@ describe('each close-up', () => {
         expect(Math.max(Math.abs(seen.x), Math.abs(seen.y)), `${part} at ${aspect}`).toBeLessThan(1);
         // Paint and crayons are joined into one "corners" object for each colour.
         const first = new Raycaster(from, middle.sub(from).normalize()).intersectObject(room.scene, true)[0]!;
-        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${place === 'board' ? 'whiteboard' : place}`));
+        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${{ board: 'whiteboard', basketball: 'sports' }[place as string] ?? place}`));
       }
     }
   });
