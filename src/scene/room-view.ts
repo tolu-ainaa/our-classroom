@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { Wanted } from '../play/bubbles.ts';
 import { SPOTS, placeAt, secondsOf, throwFrom } from '../play/throw.ts';
 import type { Result, Throw } from '../play/throw.ts';
 import { ROOMS } from '../rooms.ts';
@@ -29,6 +30,7 @@ import { readFloorPlan } from './floor-plan.ts';
 import type { IsFree } from './floor-plan.ts';
 import { VIEW_ANGLE, between, shotOf } from './framing.ts';
 import type { Shot, Spot } from './framing.ts';
+import { makeTube } from './tube.ts';
 import { STILL, isAtDoor, look, startAt, walk, walkerShot } from './walking.ts';
 import type { Steps } from './walking.ts';
 
@@ -101,6 +103,9 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   let thrown = 0; // goes up with every throw, and when one is cut short
   let flying = false;
 
+  let tube: ReturnType<typeof makeTube> | undefined;
+  let bubbling = false; // true while the bubble tube is being drawn
+
   const viewOf = (room: RoomId, view: View): Shot =>
     view === 'walk' ? walkerShot(walker, camera.aspect) : shotOf(room, view, camera.aspect);
 
@@ -143,6 +148,8 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
         if (room === 'classroom') {
           hangOnBoard(ready.model, picture.model);
           ball = makeBall(ready.model);
+        } else {
+          tube = makeTube(ready.model);
         }
         return ready;
       });
@@ -190,6 +197,25 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     ball?.show(SPOTS[at]!);
   };
 
+  /** Draws the bubble tube until it has nothing more to do, or until nobody can see it. */
+  const keepBubbling = () => {
+    if (bubbling || !tube) return;
+    bubbling = true;
+    const { step, reset } = tube;
+    let last: number | undefined;
+    const next = (now: number) => {
+      if (current !== 'sensory' || asleep) {
+        bubbling = false;
+        return reset();
+      }
+      bubbling = step(Math.min((now - (last ?? now)) / 1000, 0.1), wantsLessMovement());
+      last = now;
+      draw();
+      if (bubbling) requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
+  };
+
   const canWalk = () => spot === 'walk' && !start && !asleep;
 
   /** Draws each step while somebody walks, and stops drawing when they stop. */
@@ -231,6 +257,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const fromCalm = spot === 'calm' && !arriving;
       const still = wantsLessMovement() || to === 'calm' || fromCalm; // the calm corner only ever fades in and out
       asleep = false;
+      if (to !== 'bubble-tube') tube?.ask({ on: false, colour: 0 }); // it slows down and stops by itself
       if (to !== 'basketball') putBall(0); // the game starts again at each visit
 
       // After walking, somebody could be facing any way, so the view fades. Swinging round could make people dizzy.
@@ -289,6 +316,13 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     steer(steps: Steps) {
       wanted = steps;
       keepWalking();
+    },
+
+    /** Starts the bubble tube, changes its colour or stops it. It only works while somebody is at it. */
+    runTube(wanted: Wanted) {
+      if (spot !== 'bubble-tube' || asleep) return;
+      tube?.ask(wanted);
+      keepBubbling();
     },
 
     /** Which of its places the basketball is waiting at. */

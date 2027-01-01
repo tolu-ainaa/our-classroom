@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { describe, expect, test } from 'vitest';
 import { BOARD_CORNERS } from '../src/content/whiteboard.ts';
+import { WATER, YELLOW_BUTTON } from '../src/play/bubbles.ts';
 import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
 import { BALL_SIZE, HOOP, SPOTS } from '../src/play/throw.ts';
@@ -180,6 +181,15 @@ describe('the sensory room', () => {
   test('has soft mats low enough to step onto', () => {
     for (const mat of ['mats-mist', 'mats-oat']) expect(bounds(mat).max.y).toBeLessThan(0.1);
   });
+});
+
+test('the bubble tube is where the app puts its bubbles and its yellow button', () => {
+  const water = sensory.bounds('bubble-tube-water');
+  const [x, y, z] = WATER.foot;
+  const expected = new Box3(new Vector3(x - WATER.radius, y, z - WATER.radius), new Vector3(x + WATER.radius, y + WATER.height, z + WATER.radius));
+  expect(water.min.distanceTo(expected.min)).toBeLessThan(0.02);
+  expect(water.max.distanceTo(expected.max)).toBeLessThan(0.02);
+  expect(sensory.bounds('bubble-tube-button').getCenter(new Vector3()).distanceTo(new Vector3(...YELLOW_BUTTON))).toBeLessThan(0.02);
 });
 
 describe('each close-up', () => {

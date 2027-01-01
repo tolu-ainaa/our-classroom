@@ -1,6 +1,7 @@
 import { places } from '../content/content.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { BASKETBALL_ADDRESS, setUpBasketball } from './basketball.ts';
+import { setUpBubbleTube } from './bubble-tube.ts';
 import { cornerInAddress, setUpCorners } from './corners.ts';
 import { find } from './dom.ts';
 import { MY_PICTURE_ADDRESS, setUpDraw } from './draw.ts';
@@ -45,9 +46,11 @@ export function startViews() {
   const draw = setUpDraw();
   const basketball = setUpBasketball();
   const match = setUpMatch();
+  const tube = setUpBubbleTube();
 
   const show = () => {
     walk.close();
+    tube.reset();
     hearIt.reset(); // whatever was being read belongs to the page somebody just left
     const room = roomInAddress(location.hash);
     const walkRoom = walkInAddress(location.hash);

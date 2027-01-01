@@ -1,0 +1,65 @@
+/* The bubble tube's buttons, in the empty corners each side of the tube. bubble-tube.ts puts them over the picture. */
+
+#place {
+  position: relative;
+}
+#tube {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none; /* only the buttons can be pressed */
+}
+#tube button,
+#tube-yellow {
+  pointer-events: auto;
+}
+#tube .button {
+  position: absolute;
+  bottom: 0.75rem;
+  gap: 0.1rem;
+  width: 5.25rem;
+  height: 5.75rem;
+  padding: 0.25rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 1.125rem;
+}
+#tube .button:active {
+  height: 5.35rem;
+}
+#tube .button img {
+  padding: 0.1rem;
+}
+#tube-press {
+  left: 0.75rem;
+}
+#tube-stop {
+  right: 0.75rem;
+}
+#tube-yellow {
+  position: absolute;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  #tube .button {
+    bottom: 1.25rem;
+    width: 7.5rem;
+    height: 8rem;
+    font-size: 1.5rem;
+  }
+  #tube .button:active {
+    height: 7.6rem;
+  }
+  #tube-press {
+    left: 1.25rem;
+  }
+  #tube-stop {
+    right: 1.25rem;
+  }
+}

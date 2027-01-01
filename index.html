@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="/src/ui/draw.css" />
     <link rel="stylesheet" href="/src/ui/sports.css" />
     <link rel="stylesheet" href="/src/ui/match.css" />
+    <link rel="stylesheet" href="/src/ui/bubble-tube.css" />
   </head>
   <body>
     <main>
@@ -48,6 +49,12 @@
           <h1 id="place-name" tabindex="-1"></h1>
         </div>
         <p id="place-words" class="words"></p>
+        <div id="tube" hidden>
+          <button id="tube-press" class="button" type="button"><img alt="" /><span></span></button>
+          <button id="tube-stop" class="button" type="button" hidden><img alt="" /><span>Stop</span></button>
+          <div id="tube-yellow"></div>
+          <p id="tube-message" class="only-heard" aria-live="polite"></p>
+        </div>
         <div class="hear">
           <button id="hear-it" type="button" hidden><img alt="" /><span>Hear it</span></button>
           <p id="hear-it-message" aria-live="polite"></p>
