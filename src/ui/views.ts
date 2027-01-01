@@ -11,6 +11,7 @@ import { MATCH_ADDRESS, setUpMatch } from './match.ts';
 import { mediaInAddress, setUpPlaceMedia } from './place-media.ts';
 import { setUpOneSwitch } from './one-switch.ts';
 import { QUIET_ADDRESS, setUpQuiet } from './quiet.ts';
+import { SETTINGS_ADDRESS, setUpSettings } from './settings.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
 import { setUpWalk, walkInAddress } from './walk.ts';
@@ -34,12 +35,13 @@ const pages = {
 /**
  * Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom
  * is walking in it, /#calm, /#art and /#sports are corners, others such as /#drawings are pop-ups over a
- * corner, /#pegs-photo is a pop-up over a place, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, /#match is
+ * corner, /#settings is a pop-up over the first page, /#pegs-photo is a pop-up over a place, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, /#match is
  * the matching game, and anything else is the first page.
  */
 export function startViews() {
   let place: Place | undefined;
   let trail: readonly string[] = []; // the pages open now, from the first to this one
+  const settings = setUpSettings(); // first, so it can catch the key of a new switch
   const hearIt = setUpHearIt(() => (place ? wordsToSay(place.name, place.pupilWords) : ''));
   const look = setUpLook();
   const walk = setUpWalk();
@@ -62,20 +64,22 @@ export function startViews() {
     place = media?.place ?? places.find(({ id }) => `#${id}` === location.hash);
 
     const calm = location.hash === QUIET_ADDRESS;
+    const setting = location.hash === SETTINGS_ADDRESS;
     const inCorner = cornerInAddress(location.hash);
     const popUp = inCorner?.popUp;
     const onBoard = location.hash === MY_PICTURE_ADDRESS;
     const atHoop = location.hash === BASKETBALL_ADDRESS;
     const matching = location.hash === MATCH_ADDRESS;
     const open = matching ? 'match' : onBoard ? 'my-picture' : atHoop ? 'basketball' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
-    const { trail: next, move, left } = step(trail, popUp ?? media?.id ?? place?.id ?? open);
+    const { trail: next, move, left } = step(trail, setting ? 'settings' : (popUp ?? media?.id ?? place?.id ?? open));
     trail = next;
 
     for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
     quiet.button.hidden = calm;
     corners.showPopUp(popUp, move !== 'back');
     placeMedia.showPopUp(media?.place);
-    const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
+    settings.showPopUp(setting);
+    const corner = setting ? 'Settings' : calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
     document.title = name ? `${name}${media ? ` ${media.label.toLowerCase()}` : ''} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
@@ -104,7 +108,7 @@ export function startViews() {
 
     oneSwitch.begin();
     if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
-    const page = media ? placeMedia.popUp : popUp ? corners.popUps[popUp] : pages[open];
+    const page = setting ? settings.popUp : media ? placeMedia.popUp : popUp ? corners.popUps[popUp] : pages[open];
     // After Back, keyboard and switch users carry on from the button they pressed.
     const pressed = left === 'calm' ? quiet.button : page.querySelector<HTMLElement>(`:is(a[data-place="${left}"], a[href="#${left}"], [data-opens="${left}"]):not([hidden], :disabled)`);
     const target = (move === 'back' && pressed) || page.querySelector<HTMLElement>(':is(h1, h2)[tabindex]');
@@ -136,7 +140,7 @@ export function startViews() {
 
   // Space presses a real button, but not a link. Ours look the same, so they should work the same.
   window.addEventListener('keydown', (event) => {
-    const link = (event.target as Element).closest<HTMLElement>('a:is(.button, .back, .pin, .quiet)');
+    const link = (event.target as Element).closest<HTMLElement>('a:is(.button, .back, .pin, .quiet, #open-settings)');
     if (event.key !== ' ' || !link) return;
     event.preventDefault(); // the space bar would scroll
     if (!event.repeat) link.click();
@@ -144,7 +148,6 @@ export function startViews() {
 
   window.addEventListener('hashchange', show);
   show();
-  oneSwitch.start();
 }
 
 function fillPlace({ id, name, pupilWords, adultWords, symbol }: Place) {

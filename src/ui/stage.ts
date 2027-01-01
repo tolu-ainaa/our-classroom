@@ -1,6 +1,7 @@
 import type { Position, RoomId } from '../rooms.ts';
 import type { Still, View, createRoomView } from '../scene/room-view.ts';
 import { find } from './dom.ts';
+import { wantsLessMovement } from './settings.ts';
 
 type RoomView = ReturnType<typeof createRoomView>;
 type Watcher = (still: Still | undefined, find: RoomView['find']) => void;
@@ -8,7 +9,6 @@ type Watcher = (still: Still | undefined, find: RoomView['find']) => void;
 const stage = find('#stage');
 const canvas = find<HTMLCanvasElement>('#stage canvas');
 const message = find('#stage p');
-const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let view: Promise<RoomView> | undefined;
 let request = 0;
@@ -20,7 +20,7 @@ const watchers: Watcher[] = [];
 function getView(): Promise<RoomView> {
   view ??= import('../scene/room-view.ts').then(({ createRoomView }) => {
     const ready: RoomView = createRoomView(canvas, {
-      wantsLessMovement: () => lessMovement.matches,
+      wantsLessMovement,
       onStill: (still) => {
         for (const watch of watchers) watch(still, (position: Position) => ready.find(position));
       },

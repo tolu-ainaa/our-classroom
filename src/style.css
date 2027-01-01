@@ -42,6 +42,10 @@ h1 {
   box-shadow: var(--ring) !important; /* some buttons have a shadow of their own */
   outline: 0.3rem solid transparent; /* high contrast mode hides shadows, and gives this a colour */
 }
+/* Page names only get focus so screen readers start there. Nobody can press them. */
+[tabindex='-1']:focus-visible {
+  box-shadow: none !important;
+}
 
 .small-link {
   align-self: center;

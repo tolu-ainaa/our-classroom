@@ -1,13 +1,12 @@
 import { BALLS } from '../content/balls.ts';
 import { RESTING, TOP, isResting, move, push } from '../play/bounce.ts';
 import { find } from './dom.ts';
+import { wantsLessMovement } from './settings.ts';
 import { svgPart } from './svg.ts';
 
 const FLOOR = 208; // the middle of a ball on the floor, in the picture's own units
 const METRE = 130;
 const heightToY = (height: number) => FLOOR - height * METRE;
-
-const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Draws a ball with its middle at 0, 0. */
 function drawBall({ colour, parts }: (typeof BALLS)[number]): SVGElement {
@@ -69,7 +68,7 @@ export function setUpBounce(popUp: HTMLElement) {
 
   const bounce = () => {
     message.textContent = 'The ball is bouncing.';
-    if (!lessMovement.matches) {
+    if (!wantsLessMovement()) {
       ball = push(ball);
       run();
       return;

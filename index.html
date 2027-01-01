@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="/src/ui/bubble-tube.css" />
     <link rel="stylesheet" href="/src/ui/place-media.css" />
     <link rel="stylesheet" href="/src/ui/one-switch.css" />
+    <link rel="stylesheet" href="/src/ui/settings.css" />
   </head>
   <body>
     <main>
@@ -41,11 +42,44 @@
           <a id="look-around" class="button" data-place="look"><img alt="" /><span>Look around</span></a>
         </div>
         <ul id="places"></ul>
-        <div class="small-links">
-          <a class="small-link" href="/symbols.html">About the symbols</a>
-          <button id="one-switch" class="small-link for-helpers" type="button">Use one switch</button>
-        </div>
+        <a class="small-link" href="/symbols.html">About the symbols</a>
+        <a id="open-settings" class="for-helpers" href="#settings" data-place="look"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 24h80M10 50h80M10 76h80" /><circle cx="66" cy="24" r="11" /><circle cx="32" cy="50" r="11" /><circle cx="60" cy="76" r="11" /></svg>Settings</a>
       </section>
+      <div id="settings" class="pop-up" data-place="look" role="dialog" aria-labelledby="settings-name" hidden>
+        <a class="back close" href="#">Close</a>
+        <div class="card settings for-helpers">
+          <h2 id="settings-name" tabindex="-1">Settings</h2>
+          <fieldset class="tools">
+            <legend>One switch</legend>
+            <label><input type="radio" name="oneSwitch" value="false" autocomplete="off" />Off</label>
+            <label><input type="radio" name="oneSwitch" value="true" autocomplete="off" />On</label>
+          </fieldset>
+          <fieldset class="tools">
+            <legend>Seconds on each choice</legend>
+            <label><input type="radio" name="seconds" value="1" autocomplete="off" />1</label>
+            <label><input type="radio" name="seconds" value="2" autocomplete="off" />2</label>
+            <label><input type="radio" name="seconds" value="3" autocomplete="off" />3</label>
+            <label><input type="radio" name="seconds" value="5" autocomplete="off" />5</label>
+            <label><input type="radio" name="seconds" value="8" autocomplete="off" />8</label>
+          </fieldset>
+          <fieldset class="tools">
+            <legend>Switch key</legend>
+            <button id="switch-key" type="button"></button>
+          </fieldset>
+          <fieldset class="tools">
+            <legend>Buttons show</legend>
+            <label><input type="radio" name="symbolsOnly" value="false" autocomplete="off" />Words too</label>
+            <label><input type="radio" name="symbolsOnly" value="true" autocomplete="off" />Symbols only</label>
+          </fieldset>
+          <fieldset class="tools">
+            <legend>Movement</legend>
+            <label><input type="radio" name="lessMovement" value="false" autocomplete="off" />Normal</label>
+            <label><input type="radio" name="lessMovement" value="true" autocomplete="off" />Less</label>
+          </fieldset>
+          <p id="device-note" hidden>This device asks for less.</p>
+          <p id="settings-message" class="only-heard" aria-live="polite"></p>
+        </div>
+      </div>
       <section id="place" class="place" hidden>
         <a class="back" href="#">Back</a>
         <div class="window"><img class="place-symbol" alt="" width="500" height="500" /></div>

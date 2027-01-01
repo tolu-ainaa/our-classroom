@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 23 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Next, settings for helpers, such as how fast the choices change. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 24 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. Next, a small server that saves a teacher's changes. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -56,7 +56,7 @@ Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and 
 
 Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. **Walk** is for pupils who want to explore. On a phone or tablet, a joystick walks and turns, and sliding a thumb on the room looks around. On a computer there is no joystick: W, A, S and D walk, the arrow keys walk and turn, and holding and sliding the mouse looks around. Nobody can walk through walls or furniture: the app works out where there is room from the shapes in the model. Back always leaves in one press.
 
-If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
+If the device is set to reduce motion, or a helper chooses less movement, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
 
 ## Using a keyboard
 
@@ -75,9 +75,9 @@ To draw, go to the paper with Tab. The arrow keys move the crayon, and Space put
 
 ## Using one switch
 
-For pupils who use a single switch. A helper presses **Use one switch** at the bottom of the first page, and the device remembers it. Switches made for tablets and computers act as a keyboard. Set yours to send a space, or use the space bar to try it.
+For pupils who use a single switch. A helper turns it on in **Settings**, on the first page. Switches made for tablets and computers act as a keyboard. Ours is the space bar to begin with, and a helper can change it to the key their switch sends.
 
-- **One choice lights up at a time.** Each stays lit for 2 seconds, and the first for 3. A press picks the one that is lit.
+- **One choice lights up at a time.** Each stays lit for 2 seconds to begin with, and the first on each page for half as long again. A helper can choose from 1 to 8 seconds. A press picks the one that is lit.
 - **It carries on from the last press,** so pressing Next or Walk again is easy.
 - **Crayons, stamps and pictures light up as one choice first.** A press goes inside, and it comes out by itself after one round. This keeps the wait short.
 - **It rests after three rounds with no press,** and in the calm corner it only starts when somebody presses. The press that wakes it picks nothing.
@@ -85,6 +85,20 @@ For pupils who use a single switch. A helper presses **Use one switch** at the b
 - **A shaky double press counts once.**
 
 To draw, pick the paper, then an arrow. Each press draws a short line that way. To walk, there are three buttons: Walk, Left and Right. Touch, mouse and keyboard still work, so a helper can join in. The links for grown-ups don't light up.
+
+## Settings for helpers
+
+**Settings** is in the top corner of the first page. Each change works at once, and is remembered on that device only.
+
+| Setting | What it does |
+| --- | --- |
+| One switch | Turns single-switch use on or off |
+| Seconds on each choice | 1, 2, 3, 5 or 8 |
+| Switch key | Press **change**, then press the switch. Any key works, apart from Tab, Escape and keys such as Shift |
+| Buttons show | **Symbols only** hides a word when a picture beside it says the same. Screen readers still read it. Words with no picture stay, such as answers in the games |
+| Movement | **Less** makes the view fade instead of move, and shows the balls with still pictures. It is always on if the device already asks for it |
+
+Settings never lights up for one switch, so a pupil can't change it by mistake.
 
 ## The "Quiet" button
 

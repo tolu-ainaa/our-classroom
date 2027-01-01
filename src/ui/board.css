@@ -41,8 +41,8 @@
   display: grid;
   place-content: center;
   min-height: 4.25rem;
-  margin: 1rem 5.5rem 0.75rem 1rem; /* leaves the corner for "Quiet" */
-  font-size: clamp(1.625rem, 8vw, 2rem);
+  margin: 1rem 5.75rem 0.75rem; /* leaves the corners for "Settings" and "Quiet" */
+  font-size: clamp(1.25rem, 7vw, 2rem);
 }
 
 /* The classroom, big, with "Look around" in its bottom right corner. */
@@ -185,7 +185,6 @@
 
 @media (min-width: 48rem) {
   .board h1 {
-    margin-inline: 5.5rem; /* room on both sides keeps it in the middle */
     font-size: 3rem;
   }
   .button {
@@ -288,7 +287,7 @@
     padding: 0.3rem;
     font-size: 1rem;
   }
-  .board .small-links {
+  .board .small-link {
     grid-area: about;
     justify-self: center;
   }

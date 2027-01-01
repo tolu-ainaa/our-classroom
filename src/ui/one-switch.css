@@ -1,8 +1,10 @@
 /* Using everything with one switch: the choice that is lit, and buttons that only a switch needs. Phone first. */
 
 /* The same ring as for a keyboard, on whichever choice is lit. */
+.lit:not(.quiet) {
+  z-index: 1; /* "Quiet" is already above everything, even pop-ups */
+}
 .lit {
-  z-index: 1;
   box-shadow: var(--ring) !important;
   outline: 0.3rem solid transparent;
   scroll-margin: 1rem; /* leaves room for the ring */
@@ -15,26 +17,6 @@
 .scanning label:has(:focus-visible):not(.lit) {
   --ring: 0 0 #0000;
   outline: none;
-}
-
-.small-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#one-switch {
-  border: 0;
-  background: none;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-@media (max-width: 23rem) {
-  .small-links .small-link {
-    padding-inline: 0.5rem;
-    font-size: 0.9375rem;
-  }
 }
 
 /* So the ring follows the picture's round corners. */

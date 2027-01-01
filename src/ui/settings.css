@@ -1,0 +1,164 @@
+/* The "Settings" button and pop-up for helpers, and what "Symbols only" changes. Phone first. */
+
+/* Opposite "Quiet", but only on the first page. */
+.board {
+  position: relative;
+}
+#open-settings {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border: 0.2rem solid var(--edge);
+  border-bottom-width: 0.5rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#open-settings:active {
+  background: var(--face);
+}
+#open-settings svg {
+  width: 2.1rem;
+  height: 2.1rem;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+#open-settings circle {
+  fill: #fff;
+}
+
+.card.settings {
+  gap: 0.5rem;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #f1f0f7;
+}
+.settings h2 {
+  font-size: 1.75rem;
+}
+.settings .tools {
+  grid-area: auto;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  background: none;
+}
+.settings legend {
+  padding: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.settings .tools label,
+#switch-key {
+  border: 0.15rem solid var(--edge);
+  background: #fff;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+}
+.settings .tools label:has(:checked) {
+  background: var(--dark);
+  color: #fff;
+}
+.settings .tools:has(:disabled) label {
+  cursor: default;
+}
+.settings .tools label:has(:disabled:not(:checked)) {
+  opacity: 0.45;
+}
+#switch-key {
+  min-height: 2.75rem;
+  border-radius: 1rem;
+  color: var(--dark);
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.card #device-note {
+  font-size: 1rem;
+}
+
+/* The smallest phones. */
+@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
+  .card.settings {
+    gap: 0.25rem;
+    padding: 0.6rem 1rem;
+  }
+  .settings h2 {
+    font-size: 1.375rem;
+  }
+  .settings .tools {
+    padding-block: 0.15rem;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  #open-settings {
+    top: 0.75rem;
+  }
+  .card.settings {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 0.5rem 1.25rem;
+    width: 100%;
+  }
+  .settings h2 {
+    align-self: center;
+  }
+}
+
+/*
+ * "Symbols only". A word is hidden when a picture beside it says the same. Screen readers still get it.
+ * Words with no picture stay, such as the answers in the games and a video's captions.
+ */
+.symbols-only :is(.button > :is(img, svg, .picture) ~ span, .hear button > img ~ span, .pin span, .name > img ~ h1, #place-words, .calm .words) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.symbols-only :is(.quiet, .crayon, .back, .before, .next, #match-next, #colouring-undo, #draw-undo) {
+  font-size: 0; /* their pictures have a size of their own */
+}
+.symbols-only .back {
+  padding-inline: 1.5rem;
+}
+.symbols-only .quiet img {
+  width: 3.1rem;
+  height: 3.1rem;
+}
+.symbols-only .pin {
+  padding: 0.25rem;
+}
+.symbols-only :is(#look-around, #walk-door, #match-go, .look .button, .hear button) {
+  justify-content: center;
+  padding-inline: 0.75rem;
+}
+.symbols-only .hear button {
+  gap: 0;
+}
+.symbols-only .hear button img {
+  flex: none;
+}
+.symbols-only #steps svg {
+  width: 100%;
+}
+@media (min-height: 40.01rem) {
+  .symbols-only .name img {
+    width: 6rem;
+    height: 6rem;
+  }
+}

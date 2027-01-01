@@ -7,7 +7,7 @@ type Step = {
 };
 
 /** Pages that always lead back to one other page, even when they were opened from a shared link. */
-const PARENTS: Record<string, string> = { walk: 'look', drawings: 'art', colouring: 'art', draw: 'art', 'my-picture': 'draw', playing: 'sports', bounce: 'sports', basketball: 'sports', match: 'look' };
+const PARENTS: Record<string, string> = { walk: 'look', drawings: 'art', colouring: 'art', draw: 'art', 'my-picture': 'draw', playing: 'sports', bounce: 'sports', basketball: 'sports', match: 'look', settings: 'board' };
 
 /** The page a pop-up or a game belongs to. A place's photo or video belongs to the place: pegs-photo to pegs. */
 const parentOf = (page: string) => PARENTS[page] ?? /^(.+)-(photo|video)$/.exec(page)?.[1];

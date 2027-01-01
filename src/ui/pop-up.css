@@ -91,16 +91,14 @@
   border-right: 0;
 }
 
-/* Grows into place, but only for people who are happy with movement. */
-@media (prefers-reduced-motion: no-preference) {
-  .card {
-    animation: pop 250ms ease-out;
-  }
-  @keyframes pop {
-    from {
-      opacity: 0;
-      scale: 0.9;
-    }
+/* Grows into place, but only for people who are happy with movement. settings.ts adds the class. */
+:root:not(.less-movement) .card {
+  animation: pop 250ms ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
   }
 }
 
