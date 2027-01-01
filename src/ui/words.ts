@@ -1,3 +1,8 @@
+/** What "Hear it" says: the name, then anything else there is to say. */
+export function wordsToSay(name: string, words: string): string {
+  return `${name}. ${wordsAfterName(name, words)}`.trim();
+}
+
 /**
  * The words to show under a place's name, without saying the name twice.
  * "Bubble tube" + "Bubble tube. Press the button." leaves "Press the button."

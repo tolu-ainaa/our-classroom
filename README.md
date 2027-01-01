@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 4 of 27, a picture board with a page for each of the five places, and a page of symbols. The 3D rooms come later. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 5 of 30, a picture board, a page for each of the five places with its words read aloud, and a page of symbols. The 3D rooms come later. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -28,9 +28,13 @@ Then open http://localhost:5185.
 
 ## Change the words
 
-For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 21 to 23, with no files to open.
+For now, edit [content/classroom.json](content/classroom.json). Mistakes show on screen with what to fix. Teachers will get a simple page for this in commits 24 to 26, with no files to open.
 
 Every change from the school's own wording is explained in [docs/content-changes.md](docs/content-changes.md).
+
+## Reading aloud
+
+"Hear it" uses the voice built into the phone, tablet or computer, so there is nothing to download. It speaks only when pressed, and stops when somebody presses Stop, goes back or leaves the page. The voice is different on each device. If a device has no English voice, the button is hidden or says so.
 
 ## Symbols
 

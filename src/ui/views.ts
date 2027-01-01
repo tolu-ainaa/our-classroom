@@ -1,7 +1,8 @@
 import { places } from '../content/content.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
-import { wordsAfterName } from './words.ts';
+import { setUpHearIt } from './hear-it.ts';
+import { wordsAfterName, wordsToSay } from './words.ts';
 
 type Place = (typeof places)[number];
 
@@ -13,8 +14,10 @@ export function startViews() {
   let open: Place | undefined;
   let started = false;
   let cameFromBoard = false;
+  const hearIt = setUpHearIt(() => (open ? wordsToSay(open.name, open.pupilWords) : ''));
 
   const show = () => {
+    hearIt.reset(); // whatever was being read belongs to the page somebody just left
     const last = open;
     open = places.find(({ id }) => `#${id}` === location.hash);
     cameFromBoard = started && open !== undefined && last === undefined;

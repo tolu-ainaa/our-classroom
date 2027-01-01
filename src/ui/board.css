@@ -52,15 +52,18 @@
 
 /* A chunky button: the thick edge underneath makes it look ready to press. */
 .button,
-.back {
+.back,
+.hear button {
   display: flex;
   border: 0.2rem solid var(--edge);
   border-bottom-width: 0.6rem;
   border-radius: 1.75rem;
   background: var(--face);
   color: var(--dark);
+  font-family: inherit;
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
   touch-action: manipulation; /* a quick double tap shouldn't zoom the page */
   -webkit-tap-highlight-color: transparent;
 }
@@ -89,7 +92,8 @@
 
 /* Pressed: the edge squashes and the button moves down by the same amount. */
 .button:active,
-.back:active {
+.back:active,
+.hear button:active {
   margin-top: 0.4rem;
   border-bottom-width: 0.2rem;
 }
@@ -137,8 +141,8 @@
   border-left: 0;
 }
 
-.place img {
-  width: min(100%, 20rem);
+.place > img {
+  width: min(100%, 20rem, 38dvh); /* smaller on short phones, so "Hear it" shows without scrolling */
   height: auto;
   margin-top: 1rem;
   padding: 1.25rem;
@@ -161,6 +165,35 @@
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
+}
+
+.hear {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.hear button {
+  align-items: center;
+  gap: 1rem;
+  width: 15rem; /* stays the same size when the word changes to Stop */
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  background: #fff;
+  font-size: 1.625rem;
+}
+.hear button img {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+.hear button span {
+  flex: 1;
+}
+.hear p {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
 }
 
 .place details {
@@ -189,8 +222,8 @@
     padding: 1rem;
     font-size: 1.75rem;
   }
-  .place img {
-    width: 24rem;
+  .place > img {
+    width: min(24rem, 40dvh);
   }
   .place h1 {
     font-size: 3.5rem;
@@ -235,7 +268,8 @@
     grid-template:
       'back back' auto
       'picture name' 1fr
-      'picture words' 1fr
+      'picture words' auto
+      'picture hear' 1fr
       'picture adults' auto / minmax(0, 1fr) minmax(0, 1.4fr);
     column-gap: 2rem;
   }
@@ -243,7 +277,7 @@
     grid-area: back;
     justify-self: start;
   }
-  .place img {
+  .place > img {
     grid-area: picture;
     justify-self: end;
     width: min(100%, 26rem, 62dvh);
@@ -256,6 +290,12 @@
   .words {
     grid-area: words;
     align-self: start;
+    text-align: left;
+  }
+  .hear {
+    grid-area: hear;
+    justify-self: start;
+    margin-top: 1rem;
     text-align: left;
   }
   .place details {
@@ -277,5 +317,37 @@
   }
   .button {
     font-size: 1.125rem;
+  }
+
+  /* The Back button sits beside the name, so everything fits. */
+  .place {
+    grid-template:
+      'back name' auto
+      'picture words' auto
+      'picture hear' auto
+      'picture adults' 1fr / minmax(0, 1fr) minmax(0, 1.4fr);
+    row-gap: 0;
+  }
+  .place h1 {
+    align-self: center;
+    margin: 0;
+    font-size: 2.25rem;
+  }
+  .place > img {
+    width: min(100%, 60dvh);
+  }
+  .words {
+    font-size: 1.5rem;
+  }
+  .hear {
+    margin-top: 0.5rem;
+  }
+  .hear button img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .place details {
+    margin-top: 0;
+    padding-top: 0.5rem;
   }
 }
