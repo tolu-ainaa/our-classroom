@@ -9,8 +9,20 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { places } from './content/content.ts';
 import { distanceToFit } from './framing.ts';
 import { ROOMS } from './rooms.ts';
+
+// A plain list of the words, until the picture board arrives in commit 4.
+document.querySelector('#places')!.append(
+  ...places.map(({ name, pupilWords }) => {
+    const title = document.createElement('strong');
+    title.textContent = name;
+    const item = document.createElement('li');
+    item.append(title, pupilWords);
+    return item;
+  }),
+);
 
 // A placeholder: the classroom floor at its real size. The real room arrives in commits 6 to 9.
 const canvas = document.querySelector<HTMLCanvasElement>('#room')!;

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "places": {
+    "pegs": {
+      "name": "My peg",
+      "pupilWords": "Coat and bag here.",
+      "adultWords": "Each peg has the pupil's photo above it. The pictures in this preview are made up, to protect pupils' privacy.",
+      "symbol": "coat",
+      "media": { "kind": "photo", "file": null, "description": "A row of pegs with a coat and bag on each one." }
+    },
+    "table": {
+      "name": "My table",
+      "pupilWords": "My table.",
+      "adultWords": "Seating changes each term.",
+      "symbol": "table",
+      "media": null
+    },
+    "toilet": {
+      "name": "Toilet",
+      "pupilWords": "Toilet.",
+      "adultWords": "Changing facilities are next door.",
+      "symbol": "toilet",
+      "media": null
+    },
+    "sensory-room": {
+      "name": "Sensory room",
+      "pupilWords": "Sensory room. Lights and soft mats.",
+      "adultWords": "Moving, pressing and touching things here can help pupils feel calm and settled. Pupils use the room on a timetable agreed with their therapist.",
+      "symbol": "sensory-room",
+      "media": { "kind": "video", "file": null, "description": "A slow look around the sensory room, from the door to the bubble tube." }
+    },
+    "bubble-tube": {
+      "name": "Bubble tube",
+      "pupilWords": "Bubble tube. Press the button.",
+      "adultWords": "The bubble tube changes colour.",
+      "symbol": "bubbles",
+      "media": null
+    }
+  }
+}

@@ -9,9 +9,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run -s check-content && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check-content": "node tools/check-content.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",

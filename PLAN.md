@@ -25,7 +25,7 @@ A pupil sees big picture buttons for five places, and can go to each one in a 3D
 
 | # | What it does | What you can see |
 | --- | --- | --- |
-| 1 | Project setup, tests, this plan and the private repo | A starter page on port 5185 |
+| 1 | Project setup, tests, this plan and the GitHub repo | A starter page on port 5185 |
 | 2 | The words for each place, checks for mistakes, and a log of wording changes | A deliberate mistake gives a plain-English error |
 | 3 | ARASAAC symbols and credits | A page showing every symbol and its name |
 | 4 | Picture board with big, bubbly buttons, and a page for each place | Five buttons that work on a phone without 3D |

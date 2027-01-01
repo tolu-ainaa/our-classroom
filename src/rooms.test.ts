@@ -1,15 +1,5 @@
 import { expect, test } from 'vitest';
-import { isInsideRoom, type Position, type RoomId } from './rooms.ts';
-
-test.each<[string, RoomId, Position]>([
-  ['pegs', 'classroom', [-3, 1.2, 2]],
-  ['table', 'classroom', [0, 0.8, 0]],
-  ['toilet', 'classroom', [3.5, 1, 2.5]],
-  ['sensory room', 'sensory', [0, 1, 0]],
-  ['bubble tube', 'sensory', [1.2, 1, -1]],
-])('the position in the brief for %s fits in its room', (_name, room, position) => {
-  expect(isInsideRoom(room, position)).toBe(true);
-});
+import { isInsideRoom, type Position } from './rooms.ts';
 
 test('a point exactly on a wall counts as inside', () => {
   expect(isInsideRoom('classroom', [4, 1, 3.5])).toBe(true);

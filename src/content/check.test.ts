@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { isInsideRoom } from '../rooms.ts';
+import { checkContent, LIMITS, parseContent } from './check.ts';
+import { PLACES } from './places.ts';
+
+const text = readFileSync('content/classroom.json', 'utf8');
+
+/** The real content with one thing changed. */
+function changed(change: (places: any) => void) {
+  const content = JSON.parse(text);
+  change(content.places);
+  return checkContent(content);
+}
+
+test('the real words have no mistakes', () => {
+  expect(checkContent(JSON.parse(text))).toEqual([]);
+});
+
+test.each(PLACES)('$id is inside its room', ({ room, position }) => {
+  expect(isInsideRoom(room, position)).toBe(true);
+});
+
+test.each([
+  ['missing', (p: any) => delete p.table.pupilWords, 'This is missing. Add some words.'],
+  ['blank', (p: any) => (p.table.pupilWords = '  '), 'This is empty. Add some words.'],
+  ['not text', (p: any) => (p.table.pupilWords = 5), 'This must be words inside "quotation marks".'],
+  ['too long', (p: any) => (p.table.pupilWords = 'a'.repeat(61)), 'This is 61 characters long. Keep it to 60 or fewer.'],
+])('words that are %s are explained', (_name, change, message) => {
+  expect(changed(change)).toEqual([{ place: 'table', field: 'pupilWords', message }]);
+});
+
+test('words exactly at the limit are allowed', () => {
+  expect(changed((p) => (p.table.pupilWords = 'a'.repeat(LIMITS.pupilWords)))).toEqual([]);
+});
+
+test('a missing place is reported', () => {
+  expect(changed((p) => delete p.toilet)).toEqual([{ place: 'toilet', message: 'This place is missing. Pupils need all five.' }]);
+});
+
+test('a misspelt place or field is reported', () => {
+  const problems = changed((p) => {
+    p.toilets = p.toilet;
+    p.table.pupilWord = 'Hello';
+  });
+  expect(problems.map(({ place, field }) => [place, field])).toEqual([['toilets', undefined], ['table', 'pupilWord']]);
+});
+
+test('a photo needs a description, and a kind we know', () => {
+  const problems = changed((p) => (p.pegs.media = { kind: 'song', file: null, description: '' }));
+  expect(problems.map(({ field }) => field)).toEqual(['media.kind', 'media.description']);
+});
+
+test('every mistake is listed at once, with where it is', () => {
+  const content = JSON.parse(text);
+  content.places.pegs.name = '';
+  content.places.toilet.symbol = '';
+  expect(() => parseContent(JSON.stringify(content))).toThrow(
+    /2 things to fix[^]*pegs > name: This is empty[^]*toilet > symbol: This is empty/,
+  );
+});
+
+test('a broken file says which line to look at', () => {
+  const broken = text.replace('"name": "My peg",', '"name": "My peg"');
+  expect(() => parseContent(broken)).toThrow(/near line 6 for a missing comma/);
+});
+
+test.each(['null', '[]', '{}', '{"version": 1, "places": []}'])('%s is refused without crashing', (bad) => {
+  expect(() => parseContent(bad)).toThrow(/list of places is missing/);
+});
