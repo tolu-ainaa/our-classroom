@@ -74,11 +74,6 @@ export function setUpCorners() {
     bounce: setUpBounce(popUps.bounce).start,
   };
 
-  window.addEventListener('keydown', ({ key }) => {
-    if (key !== 'Escape') return;
-    Object.values(popUps).find((popUp) => !popUp.hidden)?.querySelector<HTMLElement>('.close')?.click();
-  });
-
   return {
     popUps,
     open(corner: CornerId) {

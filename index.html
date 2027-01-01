@@ -165,7 +165,11 @@
         <a class="back close" href="#art">Close</a>
         <div class="card draw">
           <h2 id="draw-name" tabindex="-1">Draw</h2>
-          <canvas id="paper" role="img"></canvas>
+          <div class="paper">
+            <canvas id="paper" role="application" tabindex="0" aria-describedby="paper-keys"></canvas>
+            <span id="pen" aria-hidden="true"></span>
+            <p id="paper-keys"></p>
+          </div>
           <p id="paper-message" class="only-heard" aria-live="polite"></p>
           <fieldset class="tools" aria-label="Draw with">
             <label><input type="radio" name="draw-tool" value="crayons" checked autocomplete="off" />Crayons</label>

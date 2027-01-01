@@ -90,9 +90,6 @@ export function setUpPlaceMedia() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) video?.pause();
   });
-  window.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape' && !popUp.hidden) popUp.querySelector<HTMLElement>('.close')?.click();
-  });
 
   return {
     popUp,

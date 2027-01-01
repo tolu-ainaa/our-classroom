@@ -36,9 +36,21 @@ defs + .shape {
 .shape:focus {
   outline: none;
 }
-#colouring-picture .shape:focus-visible {
-  stroke: #000;
-  stroke-width: 16;
+/* Drawn again on top of the picture, so no other shape covers part of it. */
+.ring {
+  display: none;
+  fill: none;
+  stroke: #ffd23f;
+  stroke-width: 20;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.ring + .ring {
+  stroke: #2b2745;
+  stroke-width: 10;
+}
+.shape:focus-visible ~ .ring {
+  display: inline;
 }
 .lines {
   fill: none;
@@ -111,8 +123,9 @@ defs + .shape {
   font-size: 0.9rem;
 }
 .crayon:has(:focus-visible) {
-  outline: 0.25rem solid var(--ink);
-  outline-offset: 0.1rem;
+  z-index: 1;
+  box-shadow: var(--ring);
+  outline: 0.3rem solid transparent;
 }
 
 #colouring-undo {

@@ -105,7 +105,10 @@ export function startViews() {
     // After Back, keyboard and switch users carry on from the button they pressed.
     const pressed = left === 'calm' ? quiet.button : page.querySelector<HTMLElement>(`:is(a[data-place="${left}"], a[href="#${left}"], [data-opens="${left}"]):not([hidden], :disabled)`);
     const target = (move === 'back' && pressed) || page.querySelector<HTMLElement>(':is(h1, h2)[tabindex]');
-    const focus = () => target?.focus({ preventScroll: true });
+    const focus = () => {
+      target?.focus({ preventScroll: true });
+      if (target === pressed) target?.scrollIntoView({ block: 'nearest' }); // it may be lower down on a small phone
+    };
     // While a shared link is still loading, the browser would take the focus away again.
     if (document.readyState === 'complete') focus();
     else window.addEventListener('load', focus, { once: true });
@@ -120,6 +123,21 @@ export function startViews() {
       history.back();
     });
   }
+
+  // Escape does the same as the Close or Back button on screen. A page behind a pop-up is inert, so it's left alone.
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.repeat) return;
+    const backs = [...document.querySelectorAll<HTMLElement>('.back')];
+    backs.find((back) => !back.closest('[hidden], [inert]'))?.click();
+  });
+
+  // Space presses a real button, but not a link. Ours look the same, so they should work the same.
+  window.addEventListener('keydown', (event) => {
+    const link = (event.target as Element).closest<HTMLElement>('a:is(.button, .back, .pin, .quiet)');
+    if (event.key !== ' ' || !link) return;
+    event.preventDefault(); // the space bar would scroll
+    if (!event.repeat) link.click();
+  });
 
   window.addEventListener('hashchange', show);
   show();

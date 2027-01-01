@@ -70,7 +70,11 @@ export function setUpColouring() {
       });
       svg.append(shape);
     }
-    svg.append(svgPart('path', { d: lines, class: 'lines' }));
+    const rings = [1, 2].map(() => svgPart('path', { d: '', class: 'ring' })); // shows the keyboard's place
+    svg.addEventListener('focusin', ({ target }) => {
+      for (const ring of rings) ring.setAttribute('d', (target as Element).getAttribute('d') ?? '');
+    });
+    svg.append(svgPart('path', { d: lines, class: 'lines' }), ...rings);
     paper.replaceChildren(svg);
     paint();
   };

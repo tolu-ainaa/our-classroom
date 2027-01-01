@@ -25,6 +25,9 @@ const KEYS: Record<string, Push> = {
   ArrowRight: { turn: 1 },
 };
 
+/** Looking up and down, in degrees for each press. Holding the key carries on. */
+const TILTS: Record<string, number> = { PageUp: 5, PageDown: -5 };
+
 const DRAG_TURN = 100; // degrees for a drag right across the room
 
 /** Sets up the "Walk" page: a joystick, the keyboard, and sliding the room to look around. */
@@ -105,8 +108,11 @@ export function setUpWalk() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (page.hidden || !(event.code in KEYS) || event.ctrlKey || event.metaKey || event.altKey) return;
-    event.preventDefault(); // the arrow keys would scroll the page
+    if (page.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tilt = TILTS[event.code];
+    if (tilt === undefined && !(event.code in KEYS)) return;
+    event.preventDefault(); // these keys would scroll the page
+    if (tilt !== undefined) return withStage((view) => view.look(0, tilt));
     if (event.repeat) return;
     held.add(event.code);
     steer();
@@ -143,7 +149,7 @@ export function setUpWalk() {
         room3d,
         room,
         'walk',
-        `Inside the ${LOOKS[room].name.toLowerCase()}. Use the arrow keys to walk and turn. Back leads to buttons for each place.`,
+        `Inside the ${LOOKS[room].name.toLowerCase()}. Use the arrow keys to walk and turn, and Page Up and Page Down to look up and down. Back leads to buttons for each place.`,
       );
     },
     close: letGo,

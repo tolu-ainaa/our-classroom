@@ -12,8 +12,11 @@
 .draw h2 {
   grid-area: title;
 }
-#paper {
+.paper {
   grid-area: paper;
+  position: relative;
+}
+#paper {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -23,6 +26,45 @@
   cursor: crosshair;
   touch-action: none; /* a finger draws here, and never scrolls the page */
   -webkit-tap-highlight-color: transparent;
+}
+/* For keyboards: where the crayon is, and what the keys do. Fingers and mice never see these. */
+#pen,
+#paper-keys {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+#paper:focus-visible ~ #pen,
+#paper:focus-visible ~ #paper-keys {
+  z-index: 2;
+  visibility: visible;
+}
+#pen {
+  width: 2rem;
+  height: 2rem;
+  border: 0.25rem solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.2rem #ffd23f, inset 0 0 0 0.15rem #fff;
+  transform: translate(-50%, -50%);
+}
+#pen.down {
+  background: var(--crayon);
+}
+#paper-keys {
+  right: 0.6rem;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.25rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+#paper.used ~ #paper-keys {
+  visibility: hidden; /* so it never hides the picture */
 }
 
 .tools {
@@ -59,8 +101,9 @@
   box-shadow: 0 0 0 0.2rem var(--dark);
 }
 .tools label:has(:focus-visible) {
-  outline: 0.25rem solid var(--ink);
-  outline-offset: 0.3rem;
+  z-index: 1;
+  box-shadow: var(--ring);
+  outline: 0.3rem solid transparent;
 }
 
 .picks {

@@ -5,6 +5,7 @@
 :root {
   --cream: #fbf6ea;
   --ink: #2b2745;
+  --ring: 0 0 0 0.15rem #fff, 0 0 0 0.45rem var(--ink), 0 0 0 0.75rem #ffd23f;
   font-family: 'Nunito Variable', 'Arial Rounded MT Bold', Arial, sans-serif;
   color: var(--ink);
   background: var(--cream);
@@ -32,15 +33,22 @@ h1 {
   text-align: center;
 }
 
+/*
+ * Shows keyboard users where they are: a dark ring that shows on light colours, with a yellow one around it
+ * that shows on dark colours. Shadows follow round corners on older iPads too, where outlines are square.
+ */
 :focus-visible {
-  outline: 0.3rem solid var(--ink);
-  outline-offset: 0.2rem;
+  z-index: 1; /* above its neighbours, which would cover part of the ring */
+  box-shadow: var(--ring) !important; /* some buttons have a shadow of their own */
+  outline: 0.3rem solid transparent; /* high contrast mode hides shadows, and gives this a colour */
 }
 
 .small-link {
   align-self: center;
   padding: 0.875rem 1rem; /* makes the link easy to tap */
   color: inherit;
+  border-radius: 1rem;
+  --ring: inset 0 0 0 0.25rem var(--ink), inset 0 0 0 0.45rem #ffd23f; /* inside, as it sits on the edge of the page */
 }
 
 @media (min-width: 48rem) {

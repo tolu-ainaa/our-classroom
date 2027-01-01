@@ -1,7 +1,9 @@
+import { CRAYONS } from '../content/colouring.ts';
 import { PAPER, describe, nameOf, nextSpot, onPaper, readMarks } from '../content/my-picture.ts';
 import type { Mark } from '../content/my-picture.ts';
 import { STAMPS } from '../content/stamps.ts';
 import type { StampId } from '../content/stamps.ts';
+import { ARROWS, movePen } from '../play/pen.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { FIRST_CRAYON, fillCrayons } from './crayons.ts';
 import { find } from './dom.ts';
@@ -92,6 +94,7 @@ export function setUpDraw() {
       stamping = tool.value === 'stamps';
       crayonBox.hidden = stamping;
       stampBox.hidden = !stamping;
+      showKeys();
     });
   }
 
@@ -102,21 +105,31 @@ export function setUpDraw() {
     const onto = (part: number, size: number) => Math.round(Math.min(Math.max(part, 0), 1) * size);
     return { x: onto((clientX - left) / width, PAPER.width), y: onto((clientY - top) / height, PAPER.height) };
   };
-  const extend = (event: PointerEvent) => {
-    if (!paper || !line || event.pointerId !== line.finger) return;
+  const extendTo = (spots: readonly { x: number; y: number }[]) => {
+    if (!paper || !line) return;
     const { points } = line;
     const from = Math.max(points.length - 2, 0);
-    // A fast finger makes several moves between two drawings of the screen.
-    const moves = event.getCoalescedEvents?.() ?? [];
-    for (const move of moves.length ? moves : [event]) {
-      const { x, y } = spotOf(move);
+    for (const { x, y } of spots) {
       const [lastX = -9, lastY = -9] = points.slice(-2);
       if (Math.hypot(x - lastX, y - lastY) >= 2) points.push(x, y);
     }
     paintLine(paper, crayon, points.slice(from));
   };
+  const extend = (event: PointerEvent) => {
+    if (event.pointerId !== line?.finger) return;
+    // A fast finger makes several moves between two drawings of the screen.
+    const moves = event.getCoalescedEvents?.() ?? [];
+    extendTo((moves.length ? moves : [event]).map(spotOf));
+  };
+  const endLine = (said: string) => {
+    if (!line) return;
+    saved.paper.push({ kind: 'line', crayon, points: line.points });
+    line = undefined;
+    changed(said);
+  };
   canvas.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return; // a resting hand or a second finger draws nothing
+    liftPen();
     if (stamping) return addStamp(spotOf(event));
     canvas.setPointerCapture(event.pointerId); // so a line can run off the paper and back on
     line = { finger: event.pointerId, points: [] };
@@ -126,13 +139,87 @@ export function setUpDraw() {
   canvas.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
   canvas.addEventListener('pointermove', extend);
   const finish = (event: PointerEvent) => {
-    if (!line || event.pointerId !== line.finger) return;
-    saved.paper.push({ kind: 'line', crayon, points: line.points });
-    line = undefined;
-    changed('');
+    if (event.pointerId === line?.finger) endLine('');
   };
   canvas.addEventListener('pointerup', finish);
   canvas.addEventListener('pointercancel', finish);
+
+  // --- Drawing with the keyboard: arrow keys move the crayon, and the space bar puts it down and lifts it ---
+  const KEYBOARD = -1; // stands in for a finger's number
+  const TAP = 8; // how far one quick press goes, in the paper's own units
+  const SPEED = 110; // units a second while a key is held
+  const pen = find('#pen');
+  let spot = { x: PAPER.width / 2, y: PAPER.height / 2 };
+  const held = new Set<string>();
+  let moving: number | undefined;
+
+  const showKeys = () => (find('#paper-keys').textContent = `Arrow keys move. Space ${stamping ? 'stamps' : 'starts and stops'}.`);
+  const showPen = () => {
+    pen.style.left = `${(spot.x / PAPER.width) * 100}%`;
+    pen.style.top = `${(spot.y / PAPER.height) * 100}%`;
+    pen.style.setProperty('--crayon', CRAYONS.find(({ id }) => id === crayon)!.colour);
+    pen.classList.toggle('down', line?.finger === KEYBOARD);
+  };
+  const penSpot = () => ({ x: Math.round(spot.x), y: Math.round(spot.y) });
+  const movePenBy = (distance: number) => {
+    spot = movePen(spot, held, distance);
+    if (line?.finger === KEYBOARD) extendTo([penSpot()]);
+    showPen();
+  };
+  const stopMoving = () => {
+    held.clear();
+    if (moving !== undefined) cancelAnimationFrame(moving);
+    moving = undefined;
+  };
+  /** Ends a line drawn with keys. Used whenever somebody moves on to something else. */
+  const liftPen = () => {
+    stopMoving();
+    if (line?.finger === KEYBOARD) endLine('Crayon up');
+    showPen();
+  };
+  const startMoving = () => {
+    if (moving !== undefined) return;
+    const start = performance.now() + 250; // a quick press makes one small step, and no more
+    let last = start;
+    const step = (now: number) => {
+      if (now > start) movePenBy((Math.min(now - last, 100) / 1000) * SPEED);
+      last = Math.max(now, start);
+      moving = requestAnimationFrame(step);
+    };
+    moving = requestAnimationFrame(step);
+  };
+  canvas.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const presses = event.key === ' ' || event.key === 'Enter';
+    if (!presses && !(event.key in ARROWS)) return;
+    event.preventDefault(); // these keys would scroll the page
+    if (event.repeat || (line && line.finger !== KEYBOARD)) return;
+    canvas.classList.add('used');
+    if (!presses) {
+      held.add(event.key);
+      movePenBy(TAP);
+      startMoving();
+    } else if (stamping) {
+      addStamp(penSpot());
+    } else if (line) {
+      liftPen();
+    } else {
+      line = { finger: KEYBOARD, points: [] };
+      extendTo([penSpot()]);
+      message.textContent = 'Crayon down';
+      showPen();
+    }
+  });
+  canvas.addEventListener('keyup', ({ key }) => {
+    held.delete(key);
+    if (held.size === 0) stopMoving();
+  });
+  canvas.addEventListener('focus', () => {
+    canvas.classList.remove('used'); // show what the keys do again
+    showPen();
+  });
+  canvas.addEventListener('blur', liftPen);
+  showKeys();
 
   // --- Undo, a clean sheet, and pinning ---
   // A button that can't be pressed loses the keyboard's place, so move to one that can.

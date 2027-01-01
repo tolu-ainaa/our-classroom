@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 21 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Next, using everything with only a keyboard. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 22 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. Next, using everything with a single switch. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -58,9 +58,24 @@ Each picture button on the board takes the camera to that place. "Look around" s
 
 If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
 
+## Using a keyboard
+
+Everything works without a mouse or a finger. A dark and yellow ring shows where you are, and it is easy to see on light and dark colours.
+
+| Key | What it does |
+| --- | --- |
+| Tab, and Shift + Tab | Goes to the next button, or the one before |
+| Enter or Space | Presses the button |
+| Escape | Goes back, or closes a pop-up |
+| Arrow keys | Pick a crayon or a ball, change the picture, or walk and turn |
+| W, A, S and D | Walk |
+| Page Up and Page Down | Look up and down while walking |
+
+To draw, go to the paper with Tab. The arrow keys move the crayon, and Space puts it down and lifts it. With stamps, Space puts one where the circle is.
+
 ## The "Quiet" button
 
-It is in the same top corner of every page for pupils, and it is the first thing a keyboard or switch reaches. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
+It is in the same top corner of every page for pupils, and it comes first in the order for keyboards and switches. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
 
 ## Use of AI
 
