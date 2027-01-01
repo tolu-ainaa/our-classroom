@@ -24,8 +24,11 @@ def start_empty_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def material(name, hex_colour, roughness=0.85, glow=0.0):
-    """A plain colour, written as a normal web hex value such as "#b5d4f4"."""
+def material(name, hex_colour, roughness=0.85, glow=0.0, alpha=1.0):
+    """A plain colour, written as a normal web hex value such as "#b5d4f4".
+
+    `alpha` below 1 makes it see-through, like the bubble tube.
+    """
 
     def linear(channel):  # Blender wants linear light; hex colours are sRGB
         return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
@@ -40,6 +43,9 @@ def material(name, hex_colour, roughness=0.85, glow=0.0):
     if glow:
         shader.inputs["Emission Color"].default_value = colour
         shader.inputs["Emission Strength"].default_value = glow
+    if alpha < 1:
+        shader.inputs["Alpha"].default_value = alpha
+        result.surface_render_method = "BLENDED"
     return result
 
 
@@ -236,9 +242,10 @@ def export_glb(path):
     )
 
 
-def render_picture(path, camera_at, look_at, size=(960, 720), view=45, samples=16):
+def render_picture(path, camera_at, look_at, size=(960, 720), view=45, samples=16, daylight=1.0):
     """Saves a picture from one point, in soft daylight, for checking by eye.
 
+    Lower `daylight` to dim the room, so its own lights show.
     `view` is how many degrees the camera sees along the longer side of the picture.
     """
     scene = bpy.context.scene
@@ -249,20 +256,34 @@ def render_picture(path, camera_at, look_at, size=(960, 720), view=45, samples=1
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
     sun = bpy.data.objects.new("preview-sun", bpy.data.lights.new("preview-sun", "SUN"))
-    sun.data.energy = 1.5
+    sun.data.energy = 1.5 * daylight
     sun.data.angle = 0.6  # a big soft sun, so shadows have gentle edges
     sun.rotation_euler = (math.radians(-38), math.radians(18), 0)
 
     world = bpy.data.worlds.new("preview-sky")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 0.985, 0.96, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7 * daylight
 
     for item in (camera, sun):
         scene.collection.objects.link(item)
     scene.camera, scene.world = camera, world
     scene.render.engine = "CYCLES"
     scene.cycles.samples = samples
+    # Use the graphics card when there is one, which is several times quicker.
+    settings = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL"):
+        try:
+            settings.compute_device_type = kind
+        except TypeError:  # this computer's Blender doesn't know that kind
+            continue
+        settings.get_devices()
+        cards = [device for device in settings.devices if device.type == kind]
+        if cards:
+            for device in settings.devices:
+                device.use = device in cards
+            scene.cycles.device = "GPU"
+            break
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = size
     scene.view_settings.view_transform = "Standard"

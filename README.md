@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 7 of 30, a picture board, a page for each of the five places with its words read aloud, and a 3D model of the classroom. The model is not in the app yet. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 8 of 30, a picture board, a page for each of the five places with its words read aloud, and 3D models of the classroom and sensory room. The models are not in the app yet. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -43,11 +43,13 @@ The 40 symbols are at http://localhost:5185/symbols.html. To add one, find its n
 
 They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 
-## The classroom model
+## The room models
 
 ![The classroom from the front: two doors, a picture timetable, a calm corner, a whiteboard, pegs and tables, with an art corner and a sports corner](docs/pictures/classroom.jpg)
 
-Made by a script, [models/build_classroom.py](models/build_classroom.py), so a change to the room is a change to a few numbers. Walls and floor are plain, and each place has the same colour as its button. The finished model is in `public/models`, so you only need Blender to change it. The timetable cards are blank in the model: the symbols in the picture are an example, and the app will add real ones. Add `-- --preview` to `npm run models` to save test pictures in `renders/`.
+![The sensory room from the front: a bubble tube with a big yellow button, soft mats, a beanbag, a moon light and a cloud of fibre-optic lights](docs/pictures/sensory.jpg)
+
+Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and [models/build_sensory.py](models/build_sensory.py), so a change to a room is a change to a few numbers. Walls and floors are plain, and each place has the same colour as its button. The finished models are in `public/models`, so you only need Blender to change it. The timetable cards are blank in the model: the symbols in the picture are an example, and the app will add real ones. Add `-- --preview` to `npm run models` to save test pictures in `renders/`, or a room's name, such as `-- sensory`, to build only that one.
 
 ## Use of AI
 

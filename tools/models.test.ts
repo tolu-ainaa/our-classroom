@@ -6,19 +6,28 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { describe, expect, test } from 'vitest';
 import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
+import type { RoomId } from '../src/rooms.ts';
 import { ROOMS } from '../src/rooms.ts';
 
-// These tests open the finished model with the same loader the app will use.
+// These tests open the finished models with the same loader the app will use.
 
-const file = readFileSync(new URL('../public/models/classroom.glb', import.meta.url));
-const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
-const { scene: room } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '');
-room.updateMatrixWorld(true);
-
-function bounds(name: string): Box3 {
-  const object = room.getObjectByName(name);
-  if (!object) throw new Error(`The classroom has no object called "${name}".`);
-  return new Box3().setFromObject(object);
+async function open(id: RoomId) {
+  const file = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
+  const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '');
+  scene.updateMatrixWorld(true);
+  const find = (name: string) => {
+    const object = scene.getObjectByName(name);
+    if (!object) throw new Error(`The ${id} model has no object called "${name}".`);
+    return object;
+  };
+  return {
+    scene,
+    find,
+    bytes: file.byteLength,
+    triangles: [...trianglesOf(scene)],
+    bounds: (name: string) => new Box3().setFromObject(find(name)),
+  };
 }
 
 function* trianglesOf(model: Group): Generator<{ name: string; triangle: Triangle }> {
@@ -35,18 +44,42 @@ function* trianglesOf(model: Group): Generator<{ name: string; triangle: Triangl
   }
 }
 
-const everything = [...trianglesOf(room)];
+type Room = Awaited<ReturnType<typeof open>>;
+const classroom = await open('classroom');
+const sensory = await open('sensory');
 
-describe('the classroom', () => {
+/** What stands in a space above the floor. Rugs lie below 3 cm, so they don't count. */
+function inTheWay(room: Room, x0: number, x1: number, z0: number, z1: number): string[] {
+  const space = new Box3(new Vector3(x0, 0.03, z0), new Vector3(x1, 1.8, z1));
+  return room.triangles.filter(({ triangle }) => space.intersectsTriangle(triangle)).map(({ name }) => name);
+}
+
+describe.each([
+  ['classroom', classroom, 20_000],
+  ['sensory', sensory, 12_000],
+] as const)('the %s model', (id, room, mostTriangles) => {
   test('is the size in src/rooms.ts, with the floor at zero', () => {
-    const { width, depth, height } = ROOMS.classroom;
-    const walls = bounds('walls');
-    expect(bounds('floor').max.y).toBeCloseTo(0, 2);
+    const { width, depth, height } = ROOMS[id];
+    const walls = room.bounds('walls');
+    expect(room.bounds('floor').max.y).toBeCloseTo(0, 2);
     expect(walls.max.y).toBeCloseTo(height, 2);
     expect(walls.min.z).toBeCloseTo(-depth / 2, 2);
-    expect(bounds('bookshelf').max.z).toBeCloseTo(depth / 2, 1);
-    expect(bounds('pegs-board').min.x).toBeCloseTo(-width / 2, 2);
+    // Just inside each wall there is no wall. Just past it there is.
+    const hit = (x: number, z: number) =>
+      new Raycaster(new Vector3(0, height - 0.05, 0), new Vector3(x, 0, z)).intersectObject(room.find('walls'))[0]?.distance;
+    expect(hit(1, 0)).toBeCloseTo(width / 2, 2);
+    expect(hit(-1, 0)).toBeCloseTo(width / 2, 2);
+    expect(hit(0, 1)).toBeCloseTo(depth / 2, 2);
   });
+
+  test('is light enough for an older iPad', () => {
+    expect(room.triangles.length).toBeLessThan(mostTriangles);
+    expect(room.bytes).toBeLessThan(250_000); // under a second on a slow 4G phone
+  });
+});
+
+describe('the classroom', () => {
+  const { bounds } = classroom;
 
   // The teacher's positions are rough. The pegs hang on the wall, a little further back than theirs.
   test.each<[PlaceId, string, number]>([
@@ -70,20 +103,14 @@ describe('the classroom', () => {
     ['both doors', [[0.85, 1.75, -3.4, 2.2], [0.85, 2.85, 1.3, 2.2], [1.9, 2.8, 1.3, 3.35], [1.9, 3.85, 2.05, 2.95]]],
     ['the calm corner', [[0.85, 1.75, -3.4, 2.1], [0.2, 1.75, 1.2, 2.1]]],
   ] as const)('leaves a path 0.9 m wide from the front to %s', (_place, path) => {
-    const inTheWay = new Set<string>();
-    for (const [x0, x1, z0, z1] of path) {
-      const space = new Box3(new Vector3(x0, 0.03, z0), new Vector3(x1, 1.8, z1)); // rugs lie below 3 cm
-      for (const { name, triangle } of everything) if (space.intersectsTriangle(triangle)) inTheWay.add(name);
-    }
-    expect([...inTheWay]).toEqual([]);
+    const blocked = path.flatMap(([x0, x1, z0, z1]) => inTheWay(classroom, x0, x1, z0, z1));
+    expect([...new Set(blocked)]).toEqual([]);
   });
 
   test('marks where the app puts the timetable symbols, in reading order', () => {
-    const slots = [1, 2, 3, 4, 5].map((number) => {
-      const slot = room.getObjectByName(`timetable-slot-${number}`);
-      if (!slot) throw new Error(`The classroom has no marker for timetable card ${number}.`);
-      return slot.getWorldPosition(new Vector3());
-    });
+    const slots = [1, 2, 3, 4, 5].map((number) =>
+      classroom.find(`timetable-slot-${number}`).getWorldPosition(new Vector3()),
+    );
     const board = bounds('timetable-board').expandByScalar(0.05);
     for (const slot of slots) expect(board.containsPoint(slot)).toBe(true);
     const leftToRight = slots.map(({ x }) => x); // the camera looks at the back wall, so left is high x
@@ -94,19 +121,46 @@ describe('the classroom', () => {
     const ball = bounds('sports-ball').getSize(new Vector3());
     const ring = bounds('sports-hoop-ring').getSize(new Vector3());
     expect(ball.x).toBeLessThan(ring.x - 0.08);
-    expect(room.getObjectByName('hoop-middle')!.getWorldPosition(new Vector3()).y).toBeLessThan(1.6);
+    expect(classroom.find('hoop-middle').getWorldPosition(new Vector3()).y).toBeLessThan(1.6);
   });
 
   test('has a calm corner that is open at the front, so an adult can always see in', () => {
     const pod = bounds('calm-pod');
     const middle = pod.getCenter(new Vector3());
     const look = new Raycaster(new Vector3(middle.x, 1.2, 0.8), new Vector3(0, -0.35, 1).normalize());
-    const seen = look.intersectObject(room, true)[0]!.point;
+    const seen = look.intersectObject(classroom.scene, true)[0]!.point;
     expect(seen.z).toBeGreaterThan(pod.min.z + 0.3); // past the opening, and well inside
   });
+});
 
-  test('is light enough for an older iPad', () => {
-    expect(everything.length).toBeLessThan(20_000);
-    expect(file.byteLength).toBeLessThan(250_000); // under a second on a slow 4G phone
+describe('the sensory room', () => {
+  const { bounds } = sensory;
+  const tube = new Vector3(...PLACES.find(({ id }) => id === 'bubble-tube')!.position);
+
+  test('has the bubble tube where the app expects it', () => {
+    expect(bounds('bubble-tube-water').containsPoint(tube)).toBe(true);
+  });
+
+  test('keeps every bubble inside the water', () => {
+    expect(bounds('bubble-tube-water').containsBox(bounds('bubble-tube-bubbles'))).toBe(true);
+  });
+
+  test('has a big button that shows from the front and can be reached from a wheelchair', () => {
+    const button = bounds('bubble-tube-button');
+    expect(button.getSize(new Vector3()).x).toBeGreaterThan(0.2);
+    expect(button.min.y).toBeGreaterThan(0.4);
+    expect(button.max.y).toBeLessThan(1.1);
+    const middle = button.getCenter(new Vector3());
+    const from = new Vector3(0, 1.6, -3.5);
+    const first = new Raycaster(from, middle.clone().sub(from).normalize()).intersectObject(sensory.scene, true)[0]!;
+    expect(first.object.name).toBe('bubble-tube-button');
+  });
+
+  test('leaves a clear 1.5 m square at the front, so a wheelchair can turn round', () => {
+    expect(inTheWay(sensory, -0.85, 0.65, -1.6, -0.1)).toEqual([]);
+  });
+
+  test('has soft mats low enough to step onto', () => {
+    for (const mat of ['mats-mist', 'mats-oat']) expect(bounds(mat).max.y).toBeLessThan(0.1);
   });
 });
