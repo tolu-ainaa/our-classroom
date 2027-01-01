@@ -4,6 +4,7 @@ import {
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   SRGBColorSpace,
@@ -14,13 +15,26 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ROOMS } from '../rooms.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import type { SymbolId } from '../symbols/symbols.ts';
+import { readFloorPlan } from './floor-plan.ts';
+import type { IsFree } from './floor-plan.ts';
 import { VIEW_ANGLE, between, shotOf } from './framing.ts';
 import type { Shot, Spot } from './framing.ts';
+import { STILL, isAtDoor, look, startAt, walk, walkerShot } from './walking.ts';
+import type { Steps } from './walking.ts';
 
-const WALK_MS = 2200;
+/** What the camera shows: a fixed view, or whatever somebody walking around can see. */
+export type View = Spot | 'walk';
+
+/** A view that isn't moving by itself. `atDoor` is true when somebody has walked up to the door. */
+export type Still = { room: RoomId; spot: View; atDoor: boolean };
+
+type Room = { model: Group; isFree: IsFree };
+
+const TRAVEL_MS = 2200;
 const FADE_MS = 400; // matches .stage canvas in stage.css
 
 /** An example day for the picture timetable, read from left to right. */
@@ -31,7 +45,7 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 export type RoomViewOptions = {
   wantsLessMovement: () => boolean;
   /** Called after each drawing that is standing still, or with nothing while the view is moving. */
-  onStill: (still?: { room: RoomId; spot: Spot }) => void;
+  onStill: (still?: Still) => void;
 };
 
 /**
@@ -55,32 +69,43 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 });
   scene.add(sky, sun);
 
-  const loaded = new Map<RoomId, Promise<Group>>();
-  let model: Group | undefined;
+  const loaded = new Map<RoomId, Promise<Room>>();
+  let open: Room | undefined;
   let current: RoomId | undefined;
   let latest = 0; // goes up with every new request, so an older one knows to give up
   let asleep = true; // nobody is looking, so the next visit starts from the whole room
 
   // The camera is at `spot`, or part of the way there from `start`.
-  let spot: Spot = 'whole';
+  let spot: View = 'whole';
   let start: Shot | undefined;
   let amount = 1;
 
+  // Somebody walking around: where they are, how they want to move, and how they are moving now.
+  let walker = startAt('classroom', 'front');
+  let wanted = STILL;
+  let pace = STILL;
+  let walking = false; // true while each step is being drawn
+
+  const viewOf = (room: RoomId, view: View): Shot =>
+    view === 'walk' ? walkerShot(walker, camera.aspect) : shotOf(room, view, camera.aspect);
+
   const shot = (room: RoomId): Shot => {
-    const end = shotOf(room, spot, camera.aspect);
+    const end = viewOf(room, spot);
     return start ? between(start, end, amount) : end;
   };
 
   const draw = () => {
     if (!current) return;
-    const { from, to } = shot(current);
+    const { from, to, angle } = shot(current);
+    camera.fov = angle;
+    camera.updateProjectionMatrix();
     camera.position.copy(from);
     camera.lookAt(to);
     renderer.render(scene, camera);
-    onStill(start || asleep ? undefined : { room: current, spot });
+    onStill(start || asleep ? undefined : { room: current, spot, atDoor: spot === 'walk' && isAtDoor(current, walker) });
   };
 
-  const jump = (to: Spot) => {
+  const jump = (to: View) => {
     spot = to;
     start = undefined;
   };
@@ -91,7 +116,6 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // more looks no better and costs a lot
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    camera.updateProjectionMatrix();
     draw();
   }).observe(canvas);
 
@@ -112,15 +136,15 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   };
 
   /** Moves the camera to another spot in this room, starting and stopping gently. */
-  const walk = (to: Spot, isLatest: () => boolean) =>
+  const travel = (to: View, isLatest: () => boolean) =>
     new Promise<void>((done) => {
       if (!current || (spot === to && !start)) return done();
-      const end = shotOf(current, to, camera.aspect);
+      const end = viewOf(current, to);
       start = shot(current); // wherever the camera is now, even part of the way somewhere else
       spot = to;
       amount = 0;
       // Short trips take less time, but never so little that the room rushes past.
-      const time = Math.min(WALK_MS, 900 + start.from.distanceTo(end.from) * 200);
+      const time = Math.min(TRAVEL_MS, 900 + start.from.distanceTo(end.from) * 200);
       let began: number | undefined;
       const step = (now: number) => {
         if (!isLatest()) return done();
@@ -135,9 +159,40 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       requestAnimationFrame(step);
     });
 
+  const canWalk = () => spot === 'walk' && !start && !asleep;
+
+  /** Draws each step while somebody walks, and stops drawing when they stop. */
+  const keepWalking = () => {
+    if (walking || !canWalk()) return;
+    walking = true;
+    let last = performance.now();
+    const step = (now: number) => {
+      if (!canWalk() || !current || !open) {
+        walking = false;
+        pace = STILL;
+        return;
+      }
+      const seconds = Math.min(Math.max(now - last, 0) / 1000, 0.1); // a slow moment never becomes a big jump
+      last = now;
+      // Speed up and slow down gently, over about a fifth of a second.
+      const ease = Math.min(seconds * 10, 1);
+      const towards = (from: number, to: number) => (Math.abs(to - from) < 0.02 ? to : from + (to - from) * ease);
+      pace = {
+        forward: towards(pace.forward, wanted.forward),
+        side: towards(pace.side, wanted.side),
+        turn: towards(pace.turn, wanted.turn),
+      };
+      walker = walk(walker, pace, seconds, open.isFree);
+      draw();
+      walking = [...Object.values(pace), ...Object.values(wanted)].some((part) => part !== 0);
+      if (walking) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
   return {
     /** Goes to a spot in a room. The rooms join at the purple door, so that is where one fades into the other. */
-    async go(room: RoomId, to: Spot): Promise<void> {
+    async go(room: RoomId, to: View): Promise<void> {
       const request = ++latest;
       const isLatest = () => request === latest;
       const still = wantsLessMovement();
@@ -145,18 +200,26 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const arriving = asleep; // from the picture board, with no room on screen yet
       asleep = false;
 
-      if (current !== room || arriving) {
-        if (!arriving && current === 'classroom' && !still) await walk('door', isLatest);
+      // After walking, somebody could be facing any way, so the view fades. Swinging round could make people dizzy.
+      const wasWalking = spot === 'walk' && !arriving;
+      const stillWalking = wasWalking && to === 'walk' && current === room;
+      const changing = current !== room || arriving || (wasWalking && !stillWalking);
+      const placeWalker = () => {
+        if (to === 'walk' && !stillWalking) walker = startAt(room, wasWalking ? 'door' : 'front');
+      };
+
+      if (changing) {
+        if (!arriving && !wasWalking && current === 'classroom' && !still) await travel('door', isLatest);
         if (!isLatest()) return;
         if (!arriving) await fade(false);
         const next = await loading;
         if (!isLatest()) return;
 
-        const throughDoor = !arriving && current === 'sensory' && !still;
-        if (model !== next) {
-          if (model) scene.remove(model);
-          model = next;
-          scene.add(model);
+        const throughDoor = !arriving && !wasWalking && current === 'sensory' && room === 'classroom';
+        if (open !== next) {
+          if (open) scene.remove(open.model);
+          open = next;
+          scene.add(open.model);
           // The sensory room is dimmer, so its own lights show.
           const dim = room === 'sensory';
           sky.intensity = dim ? 2.5 : 2.6;
@@ -165,7 +228,8 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
           renderer.shadowMap.needsUpdate = true;
         }
         current = room;
-        jump(still ? to : throughDoor ? 'door' : 'whole');
+        placeWalker();
+        jump(still || (wasWalking && to === 'walk') ? to : throughDoor ? 'door' : 'whole');
         draw();
         await fade(true);
         if (!isLatest()) return;
@@ -174,16 +238,35 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
         load(room === 'classroom' ? 'sensory' : 'classroom').catch(() => undefined);
       }
 
+      if (!changing) placeWalker();
       void fade(true);
-      if (!still) return walk(to, isLatest);
-      jump(to);
-      draw();
+      if (still) {
+        jump(to);
+        draw();
+      } else {
+        await travel(to, isLatest);
+      }
+      keepWalking(); // somebody may already be holding the joystick
+    },
+
+    /** Walks, until told something else. It does nothing unless the view is 'walk'. */
+    steer(steps: Steps) {
+      wanted = steps;
+      keepWalking();
+    },
+
+    /** Turns the head, by degrees to the right and up. */
+    look(right: number, up: number) {
+      if (!canWalk()) return;
+      walker = look(walker, right, up);
+      keepWalking();
     },
 
     /** Stops moving when somebody leaves. The next visit starts with the whole room. */
     sleep() {
       latest++;
       asleep = true;
+      wanted = STILL;
       canvas.classList.remove('shown');
       jump('whole');
     },
@@ -196,7 +279,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   };
 }
 
-async function loadRoom(room: RoomId): Promise<Group> {
+async function loadRoom(room: RoomId): Promise<Room> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.loadAsync(`/models/${room}.glb`);
   model.traverse((object) => {
@@ -204,8 +287,27 @@ async function loadRoom(room: RoomId): Promise<Group> {
     object.castShadow = !object.material.transparent;
     object.receiveShadow = true;
   });
+  const isFree = readFloorPlan(room, model); // before adding anything that isn't furniture
+  closeRoom(room, model);
   if (room === 'classroom') await addSigns(model);
-  return model;
+  return { model, isFree };
+}
+
+/**
+ * Adds a front wall and a ceiling, for when somebody is inside. Each is a flat sheet that only
+ * shows from inside, so the room still looks open from the front and from above.
+ */
+function closeRoom(room: RoomId, model: Group) {
+  const { width, height, depth } = ROOMS[room];
+  const sheet = (high: number, colour: string) =>
+    new Mesh(new PlaneGeometry(width, high), new MeshStandardMaterial({ color: colour, roughness: 1 }));
+  const front = sheet(height, room === 'sensory' ? '#c9c5e8' : '#f4e9d8');
+  front.position.set(0, height / 2, -depth / 2); // a sheet faces the back wall unless it is turned
+  const ceiling = sheet(depth, room === 'sensory' ? '#dedbf5' : '#fffdf7');
+  ceiling.material.emissive.set(ceiling.material.color).multiplyScalar(0.18); // facing down, it gets little light
+  ceiling.position.y = height;
+  ceiling.rotation.x = Math.PI / 2; // faces down
+  model.add(front, ceiling);
 }
 
 /** Puts symbols on the blank timetable cards and the toilet door. */

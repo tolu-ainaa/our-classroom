@@ -21,6 +21,11 @@ test('changing rooms stays on the same page', () => {
   expect(walk('board', 'look', 'look')).toEqual({ trail: ['board', 'look'], move: 'stay', left: 'look' });
 });
 
+test('walking goes back to the whole room, even from a shared link', () => {
+  expect(walk('board', 'look', 'walk', 'look')).toEqual({ trail: ['board', 'look'], move: 'back', left: 'walk' });
+  expect(walk('walk', 'look')).toEqual({ trail: ['look'], move: 'back', left: 'walk' });
+});
+
 test('the board always starts again, however somebody got there', () => {
   expect(walk('toilet', 'board')).toEqual({ trail: ['board'], move: 'back', left: 'toilet' });
 });

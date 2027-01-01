@@ -41,6 +41,8 @@ const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: 0.45, 
 /** Sets up the "Look around" page, with a symbol to press at each place in the room. */
 export function setUpLook() {
   const door = find<HTMLAnchorElement>('#look-door');
+  const walk = find<HTMLAnchorElement>('#look-walk');
+  find<HTMLImageElement>('#look-walk img').src = symbolUrl('walk');
   const canvasWindow = find('#look .window');
   const heading = find('#look-name');
 
@@ -92,6 +94,7 @@ export function setUpLook() {
       pressed = from;
       const { name, describe, next } = LOOKS[room];
       heading.textContent = name;
+      walk.href = `#walk-${room}`;
       door.href = lookAddress(next);
       door.dataset.place = LOOKS[next].colour;
       find<HTMLImageElement>('#look-door img').src = symbolUrl(LOOKS[next].symbol);

@@ -2,7 +2,7 @@
 
 | What | Made by | Licence |
 | --- | --- | --- |
-| The 40 symbols in `public/symbols` | Pictograms author: Sergio Palao. Origin: [ARASAAC](http://www.arasaac.org). Owner: Government of Aragon (Spain) | [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| The 41 symbols in `public/symbols` | Pictograms author: Sergio Palao. Origin: [ARASAAC](http://www.arasaac.org). Owner: Government of Aragon (Spain) | [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | [Nunito](https://github.com/googlefonts/nunito) font, through [Fontsource](https://fontsource.org/fonts/nunito) | The Nunito Project Authors | SIL Open Font License 1.1 |
 | The room models in `public/models` | Made for this project, with Blender | Ours |
 | [three.js](https://threejs.org/) | three.js authors | MIT |

@@ -3,13 +3,13 @@ import type { PlaceId } from '../content/places.ts';
 import { ROOMS } from '../rooms.ts';
 import type { Position, RoomId } from '../rooms.ts';
 
-/** Where the camera stands and the point it looks at. */
-export type Shot = { from: Vector3; to: Vector3 };
+/** Where the camera stands, the point it looks at, and how much it sees from top to bottom, in degrees. */
+export type Shot = { from: Vector3; to: Vector3; angle: number };
 
 /** A view somebody can go to: the whole room, the door between the rooms, or one place. */
 export type Spot = 'whole' | 'door' | PlaceId;
 
-/** How much the camera sees from top to bottom, in degrees. */
+/** The `angle` for every view except walking around. */
 export const VIEW_ANGLE = 35;
 
 /**
@@ -41,7 +41,7 @@ function fit(corners: readonly Position[], direction: Vector3, aspect: number): 
   for (const point of points) middle.addScaledVector(point, 1 / points.length);
   const distance = middle.sub(from).dot(forward);
   const to = from.clone().addScaledVector(forward, distance);
-  return { from: from.addScaledVector(forward, distance * -0.03), to };
+  return { from: from.addScaledVector(forward, distance * -0.03), to, angle: VIEW_ANGLE };
 }
 
 /**
@@ -75,7 +75,9 @@ const CLOSE_UPS: Record<Exclude<PlaceId, 'sensory-room'>, { low: Position; high:
 export function shotOf(room: RoomId, spot: Spot, aspect: number): Shot {
   // "Sensory room" is a whole room, so its view is the whole room.
   if (spot === 'whole' || spot === 'sensory-room') return wholeRoom(room, aspect);
-  if (spot === 'door') return { from: new Vector3(2.35, 1.6, 0.1), to: new Vector3(2.35, 1.15, 3.5) };
+  if (spot === 'door') {
+    return { from: new Vector3(2.35, 1.6, 0.1), to: new Vector3(2.35, 1.15, 3.5), angle: VIEW_ANGLE };
+  }
   const { low, high, look } = CLOSE_UPS[spot];
   const corners = [low[0], high[0]].flatMap((x) =>
     [low[1], high[1]].flatMap((y) => [low[2], high[2]].map((z): Position => [x, y, z])),
@@ -85,5 +87,9 @@ export function shotOf(room: RoomId, spot: Spot, aspect: number): Shot {
 
 /** Part of the way from one view to another: 0 is the first and 1 is the second. */
 export function between(a: Shot, b: Shot, amount: number): Shot {
-  return { from: a.from.clone().lerp(b.from, amount), to: a.to.clone().lerp(b.to, amount) };
+  return {
+    from: a.from.clone().lerp(b.from, amount),
+    to: a.to.clone().lerp(b.to, amount),
+    angle: a.angle + (b.angle - a.angle) * amount,
+  };
 }

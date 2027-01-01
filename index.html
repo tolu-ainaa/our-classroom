@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/src/ui/board.css" />
     <link rel="stylesheet" href="/src/ui/place.css" />
     <link rel="stylesheet" href="/src/ui/look.css" />
+    <link rel="stylesheet" href="/src/ui/walk.css" />
     <link rel="stylesheet" href="/src/ui/stage.css" />
   </head>
   <body>
@@ -47,7 +48,38 @@
           </div>
           <div id="look-pins"></div>
         </div>
-        <a id="look-door" class="button"><img alt="" /><span></span></a>
+        <div class="choices">
+          <a id="look-walk" class="button" data-place="walk"><img alt="" /><span>Walk</span></a>
+          <a id="look-door" class="button"><img alt="" /><span></span></a>
+        </div>
+      </section>
+      <section id="walk" class="walk" data-place="walk" hidden>
+        <a class="back">Back</a>
+        <h1 id="walk-name" tabindex="-1" aria-live="polite"></h1>
+        <div class="window">
+          <a id="walk-door" class="button" hidden><img alt="" /><span></span></a>
+        </div>
+        <div class="controls">
+          <div class="joystick" aria-hidden="true">
+            <div id="stick" class="stick">
+              <svg viewBox="0 0 100 100"><path d="M50 6l9 13H41zM50 94l9-13H41zM6 50l13-9v18zM94 50l-13-9v18z" /></svg>
+              <span class="knob"></span>
+            </div>
+            Walk
+          </div>
+          <ul class="how">
+            <li class="keys">
+              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+              Walk
+            </li>
+            <li class="keys">
+              <div><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+              Walk and turn
+            </li>
+            <li class="finger"><svg viewBox="0 0 100 64" aria-hidden="true"><rect class="room" x="2" y="2" width="96" height="60" rx="10" /><path d="M24 22 14 30l10 8M14 30h20M76 22l10 8-10 8M86 30H66" /><path class="room" d="M46 54V24a4 4 0 0 1 8 0v14l9 3a5 5 0 0 1 3 6l-2 7" /></svg> Slide the room to look</li>
+            <li class="mouse"><svg viewBox="0 0 100 64" aria-hidden="true"><rect class="room" x="2" y="2" width="96" height="60" rx="10" /><path d="M24 22 14 30l10 8M14 30h20M76 22l10 8-10 8M86 30H66" /><rect class="room" x="39" y="14" width="22" height="34" rx="11" /><path class="solid" d="M50 15a10 10 0 0 0-10 10v3h10z" /></svg> Hold and slide the room to look</li>
+          </ul>
+        </div>
       </section>
       <noscript>Please turn on JavaScript to see the classroom.</noscript>
     </main>

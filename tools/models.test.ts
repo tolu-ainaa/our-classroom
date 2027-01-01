@@ -8,7 +8,9 @@ import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
 import type { RoomId } from '../src/rooms.ts';
 import { ROOMS } from '../src/rooms.ts';
+import { readFloorPlan } from '../src/scene/floor-plan.ts';
 import { VIEW_ANGLE, shotOf } from '../src/scene/framing.ts';
+import { isAtDoor, startAt } from '../src/scene/walking.ts';
 
 // These tests open the finished models with the same loader the app will use.
 
@@ -188,5 +190,71 @@ describe('each close-up', () => {
         expect(first.object.name, `${part} at ${aspect}`).toMatch(new RegExp(`^${place}`));
       }
     }
+  });
+});
+
+describe('walking around', () => {
+  /** Everywhere somebody can get to on foot, in 10 cm steps. */
+  const walkFrom = (id: RoomId, room: Room) => {
+    const isFree = readFloorPlan(id, room.scene);
+    const { x, z } = startAt(id, 'front');
+    const reached: [number, number][] = [[x, z]];
+    const seen = new Set([`0,0`]);
+    const queue: [number, number][] = [[0, 0]];
+    for (const [i, j] of queue) {
+      for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]] as const) {
+        const [toX, toZ] = [x + a / 10, z + b / 10];
+        if (seen.has(`${a},${b}`) || !isFree(toX, toZ)) continue;
+        seen.add(`${a},${b}`);
+        queue.push([a, b]);
+        reached.push([toX, toZ]);
+      }
+    }
+    return { isFree, nearest: (toX: number, toZ: number) => Math.min(...reached.map(([a, b]) => Math.hypot(a - toX, b - toZ))), reached };
+  };
+  const inClassroom = walkFrom('classroom', classroom);
+  const inSensory = walkFrom('sensory', sensory);
+
+  test.each(['front', 'door'] as const)('starts on clear floor at the %s', (entrance) => {
+    for (const [id, { isFree }] of [['classroom', inClassroom], ['sensory', inSensory]] as const) {
+      const { x, z } = startAt(id, entrance);
+      expect(isFree(x, z), id).toBe(true);
+    }
+  });
+
+  test.each([
+    ['pegs-bench', 0.5],
+    ['toilet-door', 0.5],
+    ['table-top', 0.5],
+    ['calm-pod', 0.6],
+    ['whiteboard', 0.7],
+    ['art-table', 0.5],
+    ['hoop-middle', 0.8],
+  ])('reaches the %s in the classroom', (name, near) => {
+    const box = classroom.bounds(name);
+    const spot = box.isEmpty() ? classroom.find(name).getWorldPosition(new Vector3()) : undefined;
+    const away = spot
+      ? inClassroom.nearest(spot.x, spot.z)
+      : Math.min(...inClassroom.reached.map(([x, z]) => box.distanceToPoint(new Vector3(x, box.min.y, z))));
+    expect(away).toBeLessThan(near);
+  });
+
+  test('reaches both doors, and the bubble tube', () => {
+    for (const [id, { reached }] of [['classroom', inClassroom], ['sensory', inSensory]] as const) {
+      expect(reached.some(([x, z]) => isAtDoor(id, { x, z, facing: 0, tilt: 0 })), id).toBe(true);
+    }
+    const button = sensory.bounds('bubble-tube-button').getCenter(new Vector3());
+    expect(inSensory.nearest(button.x, button.z)).toBeLessThan(0.7);
+  });
+
+  test('never goes through the furniture or out of the room', () => {
+    for (const [name, room, { isFree }] of [
+      ['table-top', classroom, inClassroom],
+      ['bubble-tube-water', sensory, inSensory],
+    ] as const) {
+      const { x, z } = room.bounds(name).getCenter(new Vector3());
+      expect(isFree(x, z), name).toBe(false);
+    }
+    for (const [x, z] of [[0, -3.5], [0, 3.5], [4, 0], [-4, 0], [9, 9]] as const) expect(inClassroom.isFree(x, z)).toBe(false);
   });
 });

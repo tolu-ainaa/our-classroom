@@ -5,31 +5,34 @@ import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
+import { setUpWalk, walkInAddress } from './walk.ts';
 import { wordsAfterName, wordsToSay } from './words.ts';
 
 type Place = (typeof places)[number];
 
-const pages = { board: find('#board'), place: find('#place'), look: find('#look') };
+const pages = { board: find('#board'), place: find('#place'), look: find('#look'), walk: find('#walk') };
 
-/** Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, anything else is the board. */
+/** Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom is walking in it, anything else is the board. */
 export function startViews() {
   let place: Place | undefined;
   let trail: readonly string[] = []; // the pages open now, from the first to this one
   const hearIt = setUpHearIt(() => (place ? wordsToSay(place.name, place.pupilWords) : ''));
   const look = setUpLook();
+  const walk = setUpWalk();
 
   const show = () => {
+    walk.close();
     hearIt.reset(); // whatever was being read belongs to the page somebody just left
     const room = roomInAddress(location.hash);
+    const walkRoom = walkInAddress(location.hash);
     place = places.find(({ id }) => `#${id}` === location.hash);
 
-    const { trail: next, move, left } = step(trail, room ? 'look' : (place?.id ?? 'board'));
+    const open = room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
+    const { trail: next, move, left } = step(trail, place?.id ?? open);
     trail = next;
 
-    pages.board.hidden = room !== undefined || place !== undefined;
-    pages.place.hidden = place === undefined;
-    pages.look.hidden = room === undefined;
-    const name = place?.name ?? (room && LOOKS[room].name);
+    for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
+    const name = place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`);
     document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
 
@@ -38,12 +41,14 @@ export function startViews() {
       void showStage(find('#place .window'), place.room, place.id, `${place.name}, in the ${LOOKS[place.room].name.toLowerCase()}.`);
     } else if (room) {
       look.open(room, move === 'back' ? left : undefined);
+    } else if (walkRoom) {
+      walk.open(walkRoom);
     } else {
       restStage();
     }
 
     if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
-    const page = place ? pages.place : room ? pages.look : pages.board;
+    const page = pages[open];
     // After Back, keyboard and switch users carry on from the button they pressed.
     const pressed = move === 'back' ? page.querySelector<HTMLElement>(`a[data-place="${left}"]:not([hidden])`) : null;
     (pressed ?? page.querySelector<HTMLElement>('h1[tabindex]'))?.focus({ preventScroll: true });
@@ -53,7 +58,7 @@ export function startViews() {
   // phone's own back button would reopen the page somebody has just left.
   for (const back of document.querySelectorAll('.back')) {
     back.addEventListener('click', (event) => {
-      if (trail.length < 2) return; // opened straight from a shared link, so follow the link to the board
+      if (trail.length < 2) return; // opened straight from a shared link, so follow the link
       event.preventDefault();
       history.back();
     });

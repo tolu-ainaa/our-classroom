@@ -25,6 +25,7 @@ export const SYMBOLS = {
   no: { label: 'No', arasaac: 5526 },
   finished: { label: 'Finished', arasaac: 28429 },
   look: { label: 'Look', arasaac: 2474 },
+  walk: { label: 'Walk', arasaac: 6044 },
   listen: { label: 'Listen', arasaac: 2381 },
   press: { label: 'Press', arasaac: 7222 },
   draw: { label: 'Draw', arasaac: 8088 },

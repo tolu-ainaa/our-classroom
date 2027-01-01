@@ -1,10 +1,9 @@
-import type { PlaceId } from '../content/places.ts';
 import type { Position, RoomId } from '../rooms.ts';
-import type { RoomViewOptions, createRoomView } from '../scene/room-view.ts';
+import type { Still, View, createRoomView } from '../scene/room-view.ts';
 import { find } from './dom.ts';
 
 type RoomView = ReturnType<typeof createRoomView>;
-type Still = Parameters<RoomViewOptions['onStill']>[0];
+type Watcher = (still: Still | undefined, find: RoomView['find']) => void;
 
 const stage = find('#stage');
 const canvas = find<HTMLCanvasElement>('#stage canvas');
@@ -13,14 +12,16 @@ const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let view: Promise<RoomView> | undefined;
 let request = 0;
-let onStill: (still: Still, find: RoomView['find']) => void = () => undefined;
+const watchers: Watcher[] = [];
 
 /** The 3D code is only downloaded the first time somebody needs it. */
 function getView(): Promise<RoomView> {
   view ??= import('../scene/room-view.ts').then(({ createRoomView }) => {
     const ready: RoomView = createRoomView(canvas, {
       wantsLessMovement: () => lessMovement.matches,
-      onStill: (still) => onStill(still, (position: Position) => ready.find(position)),
+      onStill: (still) => {
+        for (const watch of watchers) watch(still, (position: Position) => ready.find(position));
+      },
     });
     return ready;
   });
@@ -29,12 +30,17 @@ function getView(): Promise<RoomView> {
 }
 
 /** Calls back when the view stands still, and with nothing when it starts to move. */
-export function watchStage(callback: typeof onStill) {
-  onStill = callback;
+export function watchStage(watch: Watcher) {
+  watchers.push(watch);
 }
 
-/** Shows a room inside part of a page, and goes to one place in it or sees the whole room. */
-export async function showStage(page: HTMLElement, room: RoomId, to: PlaceId | 'whole', label: string) {
+/** Does something with the 3D view, if it has been opened. */
+export function withStage(use: (view: RoomView) => void) {
+  void view?.then(use).catch(() => undefined); // showStage already says if the room can't open
+}
+
+/** Shows a room inside part of a page: one place in it, the whole room, or walking around. */
+export async function showStage(page: HTMLElement, room: RoomId, to: View, label: string) {
   const mine = ++request;
   const isLatest = () => mine === request;
   page.prepend(stage);
@@ -56,5 +62,5 @@ export async function showStage(page: HTMLElement, room: RoomId, to: PlaceId | '
 /** Stops the 3D view when no room is on screen. */
 export function restStage() {
   request++;
-  void view?.then((ready) => ready.sleep()).catch(() => undefined);
+  withStage((ready) => ready.sleep());
 }
