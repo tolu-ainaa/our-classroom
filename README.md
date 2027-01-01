@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 8 of 30, a picture board, a page for each of the five places with its words read aloud, and 3D models of the classroom and sensory room. The models are not in the app yet. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 9 of 30, a picture board, a page for each of the five places with its words read aloud, and both rooms in 3D, with a walk through the purple door between them. Next, the picture buttons will lead to their places in the rooms. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -50,6 +50,10 @@ They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 ![The sensory room from the front: a bubble tube with a big yellow button, soft mats, a beanbag, a moon light and a cloud of fibre-optic lights](docs/pictures/sensory.jpg)
 
 Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and [models/build_sensory.py](models/build_sensory.py), so a change to a room is a change to a few numbers. Walls and floors are plain, and each place has the same colour as its button. The finished models are in `public/models`, so you only need Blender to change it. The timetable cards are blank in the model: the symbols in the picture are an example, and the app will add real ones. Add `-- --preview` to `npm run models` to save test pictures in `renders/`, or a room's name, such as `-- sensory`, to build only that one.
+
+## Moving around
+
+"Look around" shows the whole classroom, and one big button leads to the other room. The camera moves by itself along one set path, so nobody can get lost. If the device is set to reduce motion, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room.
 
 ## Use of AI
 

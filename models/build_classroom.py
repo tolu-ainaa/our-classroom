@@ -228,6 +228,18 @@ add(
 )
 add("sensory-window", sky, turned((S, 1.5, Z), [(-0.075, 0.19), (-0.06, 0.19)], "z", 28))
 
+# A darker strip along the walls shows where the floor ends, which helps people with low vision.
+EDGE, HIGH = 0.025, 0.11
+add(
+    "skirting",
+    wood,
+    box((-X, 0, Z - EDGE), (S - 0.6, HIGH, Z)),
+    box((S + 0.6, 0, Z - EDGE), (X, HIGH, Z)),
+    box((-X, 0, -Z), (-X + EDGE, HIGH, Z - EDGE)),
+    box((X - EDGE, 0, -Z), (X, HIGH, T - 0.6)),
+    box((X - EDGE, 0, T + 0.6), (X, HIGH, Z - EDGE)),
+)
+
 # --- The back wall: whiteboard and bookshelf ------------------------------------------------
 
 add("whiteboard", white, soft_box((-1.95, 0.95, Z - 0.035), (-0.35, 2.05, Z - 0.005), 0.02))

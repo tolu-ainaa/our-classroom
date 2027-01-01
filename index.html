@@ -8,6 +8,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/ui/board.css" />
+    <link rel="stylesheet" href="/src/ui/look.css" />
   </head>
   <body>
     <main>
@@ -29,6 +30,15 @@
           <summary>For grown-ups</summary>
           <p id="place-adult-words"></p>
         </details>
+      </section>
+      <section id="look" class="look" data-place="look" hidden>
+        <a class="back" href="#">Back</a>
+        <h1 id="look-name" tabindex="-1" aria-live="polite"></h1>
+        <div class="stage">
+          <canvas role="img"></canvas>
+          <p id="look-message" role="status"></p>
+        </div>
+        <a id="look-door" class="button"><img alt="" /><span></span></a>
       </section>
       <noscript>Please turn on JavaScript to see the classroom.</noscript>
     </main>
