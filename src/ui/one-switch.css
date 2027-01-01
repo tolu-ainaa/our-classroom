@@ -1,0 +1,129 @@
+/* Using everything with one switch: the choice that is lit, and buttons that only a switch needs. Phone first. */
+
+/* The same ring as for a keyboard, on whichever choice is lit. */
+.lit {
+  z-index: 1;
+  box-shadow: var(--ring) !important;
+  outline: 0.3rem solid transparent;
+  scroll-margin: 1rem; /* leaves room for the ring */
+}
+/* Only one ring at a time. */
+.scanning :focus-visible:not(.lit) {
+  box-shadow: none !important;
+  outline: none;
+}
+.scanning label:has(:focus-visible):not(.lit) {
+  --ring: 0 0 #0000;
+  outline: none;
+}
+
+.small-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#one-switch {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (max-width: 23rem) {
+  .small-links .small-link {
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* So the ring follows the picture's round corners. */
+#colouring-picture {
+  border-radius: 1.25rem;
+}
+
+/* Drawing: an arrow for each way the crayon can go. */
+#pen-arrows {
+  position: absolute;
+  z-index: 3;
+  display: none;
+}
+.paper.open #pen-arrows {
+  display: block;
+}
+.paper.open #pen {
+  visibility: visible;
+}
+#pen-arrows button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0.15rem solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+}
+#pen-arrows svg {
+  width: 1.25rem;
+  fill: currentColor;
+}
+#pen-arrows button.lit {
+  background: #ffd23f;
+}
+#pen-arrows button:disabled {
+  visibility: hidden;
+}
+
+/* Walking: one press for each step or turn, in place of the joystick and the keys. */
+#steps {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 7rem));
+  gap: 0.75rem;
+}
+.one-switch #steps {
+  display: grid;
+}
+.one-switch :is(.joystick, .how) {
+  display: none;
+}
+#steps .button {
+  align-items: center;
+  height: 7rem;
+  font-size: 1.125rem;
+}
+#steps svg {
+  flex: 1;
+  min-height: 0;
+  fill: none;
+  stroke: var(--dark);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-aspect-ratio: 5 / 4) {
+  #steps {
+    grid-template-columns: 9rem;
+  }
+  #steps .button {
+    height: min(7rem, 17dvh);
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  #steps {
+    gap: 0.6rem;
+  }
+  #steps .button {
+    flex-direction: row;
+    justify-content: center;
+    height: 4.25rem;
+    padding: 0.25rem;
+  }
+  #steps svg {
+    flex: none;
+    width: 2rem;
+  }
+}

@@ -9,6 +9,7 @@ import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
 import { MATCH_ADDRESS, setUpMatch } from './match.ts';
 import { mediaInAddress, setUpPlaceMedia } from './place-media.ts';
+import { setUpOneSwitch } from './one-switch.ts';
 import { QUIET_ADDRESS, setUpQuiet } from './quiet.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
@@ -49,6 +50,7 @@ export function startViews() {
   const match = setUpMatch();
   const tube = setUpBubbleTube();
   const placeMedia = setUpPlaceMedia();
+  const oneSwitch = setUpOneSwitch();
 
   const show = () => {
     walk.close();
@@ -100,6 +102,7 @@ export function startViews() {
       restStage();
     }
 
+    oneSwitch.begin();
     if (move === 'stay') return; // the other room's button was pressed, so focus is already on it
     const page = media ? placeMedia.popUp : popUp ? corners.popUps[popUp] : pages[open];
     // After Back, keyboard and switch users carry on from the button they pressed.
@@ -141,6 +144,7 @@ export function startViews() {
 
   window.addEventListener('hashchange', show);
   show();
+  oneSwitch.start();
 }
 
 function fillPlace({ id, name, pupilWords, adultWords, symbol }: Place) {

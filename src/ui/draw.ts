@@ -30,6 +30,7 @@ function readSaved(): Saved {
 /** Sets up drawing: crayon lines by finger, or stamps by one press, and the picture pinned on the classroom board. */
 export function setUpDraw() {
   const canvas = find<HTMLCanvasElement>('#paper');
+  const paperBox = find('#paper-box');
   const message = find('#paper-message');
   const undo = find<HTMLButtonElement>('#draw-undo');
   const clear = find<HTMLButtonElement>('#draw-clear');
@@ -95,6 +96,9 @@ export function setUpDraw() {
       crayonBox.hidden = stamping;
       stampBox.hidden = !stamping;
       showKeys();
+      // Stamps find their own spot, so one switch doesn't need the paper for them.
+      if (stamping) delete paperBox.dataset.group;
+      else paperBox.dataset.group = '';
     });
   }
 
@@ -159,7 +163,41 @@ export function setUpDraw() {
     pen.style.top = `${(spot.y / PAPER.height) * 100}%`;
     pen.style.setProperty('--crayon', CRAYONS.find(({ id }) => id === crayon)!.colour);
     pen.classList.toggle('down', line?.finger === KEYBOARD);
+    Object.assign(arrows.style, { left: pen.style.left, top: pen.style.top });
+    // An arrow goes away when the crayon is at that edge of the paper.
+    for (const { button, keys } of ways) {
+      const { x, y } = movePen(spot, keys, STROKE);
+      button.disabled = Math.hypot(x - spot.x, y - spot.y) < STROKE / 2;
+    }
   };
+  // For one switch: an arrow for each way, like the hours on a clock. Each press draws one short line.
+  const STROKE = 40;
+  const WAYS = [['Up'], ['Up', 'Right'], ['Right'], ['Down', 'Right'], ['Down'], ['Down', 'Left'], ['Left'], ['Up', 'Left']];
+  const arrows = find('#pen-arrows');
+  const ways = WAYS.map((way, i) => {
+    const keys = way.map((side) => `Arrow${side}`);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.tabIndex = -1; // keyboards use the arrow keys
+    button.setAttribute('aria-label', way.join(' and ').toLowerCase());
+    const angle = (i * Math.PI) / 4;
+    Object.assign(button.style, { left: `${Math.sin(angle) * 3.5}rem`, top: `${-Math.cos(angle) * 3.5}rem` });
+    const picture = svgPart('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+    picture.append(svgPart('path', { d: 'M50 8 88 56H64V92H36V56H12Z', transform: `rotate(${i * 45} 50 50)` }));
+    button.append(picture);
+    button.addEventListener('click', () => {
+      liftPen();
+      line = { finger: KEYBOARD, points: [] };
+      extendTo([penSpot()]);
+      spot = movePen(spot, keys, STROKE);
+      extendTo([penSpot()]);
+      endLine('Line drawn');
+      showPen();
+    });
+    arrows.append(button);
+    return { button, keys };
+  });
+
   const penSpot = () => ({ x: Math.round(spot.x), y: Math.round(spot.y) });
   const movePenBy = (distance: number) => {
     spot = movePen(spot, held, distance);
@@ -220,6 +258,7 @@ export function setUpDraw() {
   });
   canvas.addEventListener('blur', liftPen);
   showKeys();
+  showPen();
 
   // --- Undo, a clean sheet, and pinning ---
   // A button that can't be pressed loses the keyboard's place, so move to one that can.

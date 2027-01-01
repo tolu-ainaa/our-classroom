@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/src/ui/match.css" />
     <link rel="stylesheet" href="/src/ui/bubble-tube.css" />
     <link rel="stylesheet" href="/src/ui/place-media.css" />
+    <link rel="stylesheet" href="/src/ui/one-switch.css" />
   </head>
   <body>
     <main>
@@ -40,7 +41,10 @@
           <a id="look-around" class="button" data-place="look"><img alt="" /><span>Look around</span></a>
         </div>
         <ul id="places"></ul>
-        <a class="small-link" href="/symbols.html">About the symbols</a>
+        <div class="small-links">
+          <a class="small-link" href="/symbols.html">About the symbols</a>
+          <button id="one-switch" class="small-link for-helpers" type="button">Use one switch</button>
+        </div>
       </section>
       <section id="place" class="place" hidden>
         <a class="back" href="#">Back</a>
@@ -107,6 +111,12 @@
             </div>
             Walk
           </div>
+          <!-- Only for one switch. one-switch.css shows them. -->
+          <div id="steps">
+            <button class="button" type="button" data-step="forward"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 86V16M22 44l28-28 28 28" /></svg><span>Walk</span></button>
+            <button class="button" type="button" data-step="left"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M78 84V56a20 20 0 0 0-20-20H18M40 12 16 36l24 24" /></svg><span>Left</span></button>
+            <button class="button" type="button" data-step="right"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 84V56a20 20 0 0 1 20-20h40M60 12l24 24-24 24" /></svg><span>Right</span></button>
+          </div>
           <ul class="how">
             <li class="keys">
               <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
@@ -155,8 +165,8 @@
         <div class="card colouring">
           <!-- Crayons come before the picture for keyboards: pick a crayon, then a shape. -->
           <h2 id="colouring-name" tabindex="-1" aria-live="polite"></h2>
-          <fieldset id="crayons" class="picks" aria-label="Crayons"></fieldset>
-          <div id="colouring-picture"></div>
+          <fieldset id="crayons" class="picks" data-group aria-label="Crayons"></fieldset>
+          <div id="colouring-picture" data-group></div>
           <button id="colouring-undo" class="button turn" type="button">Undo</button>
           <button id="colouring-next" class="button turn next" type="button">Next</button>
         </div>
@@ -165,9 +175,10 @@
         <a class="back close" href="#art">Close</a>
         <div class="card draw">
           <h2 id="draw-name" tabindex="-1">Draw</h2>
-          <div class="paper">
+          <div id="paper-box" class="paper" data-group>
             <canvas id="paper" role="application" tabindex="0" aria-describedby="paper-keys"></canvas>
             <span id="pen" aria-hidden="true"></span>
+            <div id="pen-arrows"></div>
             <p id="paper-keys"></p>
           </div>
           <p id="paper-message" class="only-heard" aria-live="polite"></p>
@@ -175,8 +186,8 @@
             <label><input type="radio" name="draw-tool" value="crayons" checked autocomplete="off" />Crayons</label>
             <label><input type="radio" name="draw-tool" value="stamps" autocomplete="off" />Stamps</label>
           </fieldset>
-          <fieldset id="draw-crayons" class="picks" aria-label="Crayons"></fieldset>
-          <div id="draw-stamps" class="picks" role="group" aria-label="Stamps" hidden></div>
+          <fieldset id="draw-crayons" class="picks" data-group aria-label="Crayons"></fieldset>
+          <div id="draw-stamps" class="picks" data-group role="group" aria-label="Stamps" hidden></div>
           <button id="draw-undo" class="button turn" type="button">Undo</button>
           <button id="draw-clear" class="button turn" type="button">Clear</button>
           <button id="draw-pin" class="button turn" type="button" data-opens="my-picture">Pin it</button>

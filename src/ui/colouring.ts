@@ -70,10 +70,12 @@ export function setUpColouring() {
       });
       svg.append(shape);
     }
-    const rings = [1, 2].map(() => svgPart('path', { d: '', class: 'ring' })); // shows the keyboard's place
-    svg.addEventListener('focusin', ({ target }) => {
+    const rings = [1, 2].map(() => svgPart('path', { d: '', class: 'ring' })); // shows the keyboard's or the switch's place
+    const moveRing = ({ target }: Event) => {
       for (const ring of rings) ring.setAttribute('d', (target as Element).getAttribute('d') ?? '');
-    });
+    };
+    svg.addEventListener('focusin', moveRing);
+    svg.addEventListener('lit', moveRing); // from one-switch.ts
     svg.append(svgPart('path', { d: lines, class: 'lines' }), ...rings);
     paper.replaceChildren(svg);
     paint();

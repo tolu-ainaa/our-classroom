@@ -28,6 +28,13 @@ const KEYS: Record<string, Push> = {
 /** Looking up and down, in degrees for each press. Holding the key carries on. */
 const TILTS: Record<string, number> = { PageUp: 5, PageDown: -5 };
 
+/** One press of a button for one switch: about a metre forward, or an eighth of a turn. */
+const ONE_STEP: Record<string, { push: Push; ms: number }> = {
+  forward: { push: { forward: 1 }, ms: 800 },
+  left: { push: { turn: -1 }, ms: 640 },
+  right: { push: { turn: 1 }, ms: 640 },
+};
+
 const DRAG_TURN = 100; // degrees for a drag right across the room
 
 /** Sets up the "Walk" page: a joystick, the keyboard, and sliding the room to look around. */
@@ -51,7 +58,9 @@ export function setUpWalk() {
     withStage((view) => view.steer({ forward: total('forward'), side: total('side'), turn: total('turn') }));
   };
 
+  let stepping: number | undefined;
   const letGo = () => {
+    window.clearTimeout(stepping);
     held.clear();
     push = {};
     knob.style.translate = '';
@@ -88,6 +97,16 @@ export function setUpWalk() {
     knob.style.translate = '';
     steer();
   });
+
+  for (const button of document.querySelectorAll<HTMLElement>('#steps button')) {
+    button.addEventListener('click', () => {
+      const one = ONE_STEP[button.dataset.step!]!;
+      letGo();
+      push = one.push;
+      steer();
+      stepping = window.setTimeout(letGo, one.ms);
+    });
+  }
 
   // Slide the room with a finger or a mouse to look around.
   let slide: { id: number; x: number; y: number } | undefined;

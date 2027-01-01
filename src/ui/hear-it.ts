@@ -12,6 +12,7 @@ export function setUpHearIt(getWords: () => string) {
   const speaker = createSpeaker((state) => {
     const speaking = state === 'speaking';
     picture.src = symbolUrl(speaking ? 'stop' : 'listen');
+    button.classList.toggle('playing', speaking);
     label.textContent = speaking ? 'Stop' : 'Hear it';
     message.textContent = state === 'failed' ? "This device can't read aloud." : '';
   });

@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 22 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. Next, using everything with a single switch. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 23 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Next, settings for helpers, such as how fast the choices change. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -72,6 +72,19 @@ Everything works without a mouse or a finger. A dark and yellow ring shows where
 | Page Up and Page Down | Look up and down while walking |
 
 To draw, go to the paper with Tab. The arrow keys move the crayon, and Space puts it down and lifts it. With stamps, Space puts one where the circle is.
+
+## Using one switch
+
+For pupils who use a single switch. A helper presses **Use one switch** at the bottom of the first page, and the device remembers it. Switches made for tablets and computers act as a keyboard. Set yours to send a space, or use the space bar to try it.
+
+- **One choice lights up at a time.** Each stays lit for 2 seconds, and the first for 3. A press picks the one that is lit.
+- **It carries on from the last press,** so pressing Next or Walk again is easy.
+- **Crayons, stamps and pictures light up as one choice first.** A press goes inside, and it comes out by itself after one round. This keeps the wait short.
+- **It rests after three rounds with no press,** and in the calm corner it only starts when somebody presses. The press that wakes it picks nothing.
+- **Only one thing moves at a time.** It waits for the camera, and while a voice or video plays it stays on Stop or Pause.
+- **A shaky double press counts once.**
+
+To draw, pick the paper, then an arrow. Each press draws a short line that way. To walk, there are three buttons: Walk, Left and Right. Touch, mouse and keyboard still work, so a helper can join in. The links for grown-ups don't light up.
 
 ## The "Quiet" button
 

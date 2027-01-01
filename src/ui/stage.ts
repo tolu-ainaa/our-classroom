@@ -12,6 +12,7 @@ const lessMovement = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let view: Promise<RoomView> | undefined;
 let request = 0;
+let arriving = false;
 let onBoard: HTMLCanvasElement | undefined;
 const watchers: Watcher[] = [];
 
@@ -36,6 +37,9 @@ export function watchStage(watch: Watcher) {
   watchers.push(watch);
 }
 
+/** True from when a page asks for a room until the camera gets there, or the room fails to open. */
+export const isArriving = () => arriving;
+
 /** Does something with the 3D view, if it has been opened. */
 export function withStage(use: (view: RoomView) => void) {
   void view?.then(use).catch(() => undefined); // showStage already says if the room can't open
@@ -54,6 +58,7 @@ export function pinOnBoard(picture: HTMLCanvasElement | undefined) {
 export async function showStage(page: HTMLElement, room: RoomId, to: View, label: string): Promise<boolean> {
   const mine = ++request;
   const isLatest = () => mine === request;
+  arriving = true;
   page.prepend(stage);
   canvas.setAttribute('aria-label', label);
   message.textContent = 'Getting the room ready…'; // stage.css hides this while a room is showing
@@ -69,11 +74,14 @@ export async function showStage(page: HTMLElement, room: RoomId, to: View, label
     canvas.classList.remove('shown');
     message.textContent = "The room can't open here. You can still use the picture buttons.";
     return false;
+  } finally {
+    if (isLatest()) arriving = false;
   }
 }
 
 /** Stops the 3D view when no room is on screen. */
 export function restStage() {
   request++;
+  arriving = false;
   withStage((ready) => ready.sleep());
 }
