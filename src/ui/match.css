@@ -1,0 +1,151 @@
+/* The matching game: the question, the whiteboard with three cards on it, then the answer. Phone first. */
+
+[data-place='match'] {
+  --face: #cfe8f7;
+  --edge: #1f6486;
+  --dark: #0c2f42;
+}
+
+/* Sits exactly over the 3D whiteboard. match.ts moves it there. */
+#match-cards {
+  position: absolute;
+  inset: 20% 4%;
+  z-index: 2;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  place-items: center;
+  gap: 4%;
+  padding: 0 5%;
+  visibility: hidden;
+}
+#match-cards.ready {
+  visibility: visible;
+}
+#match-cards button {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border: 0.2rem solid var(--edge);
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#match-cards button:active {
+  background: var(--face);
+}
+#match-cards button:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+}
+#match-cards img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#match-cards .found {
+  border-color: #2c6e1f;
+  outline: 0.25rem solid #2c6e1f;
+}
+/* A tick too, so the answer doesn't depend on colour alone. */
+#match-cards .found::after {
+  content: '✓';
+  position: absolute;
+  top: -1rem;
+  right: -0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #2c6e1f;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.match h1 {
+  font-size: clamp(1.375rem, 7vw, 2.25rem);
+}
+#match-message {
+  min-height: 1.3em;
+  font-size: clamp(1.125rem, 5.6vw, 1.5rem);
+}
+
+/* The space is always there, so nothing jumps when the buttons appear. */
+#match-answer {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  visibility: hidden;
+}
+#match-answer.ready {
+  visibility: visible;
+}
+#match-answer .button {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  height: 4.5rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 1.25rem;
+}
+#match-answer .button:active {
+  height: 4.1rem;
+}
+#match-go img {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.2rem;
+}
+#match-next {
+  background: #fff;
+}
+#match-next::after {
+  content: '';
+  border: 0.7rem solid transparent;
+  border-left: 1rem solid var(--edge);
+  border-right: 0;
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .match h1 {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+  }
+  #match-message {
+    font-size: 1.875rem;
+  }
+}
+@media (min-aspect-ratio: 5 / 4) {
+  .match h1 {
+    text-align: left;
+  }
+  #match-answer {
+    grid-area: hear;
+    align-self: start;
+    justify-content: start;
+  }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .match h1 {
+    font-size: 1.5rem;
+  }
+  #match-message {
+    font-size: 1.25rem;
+  }
+  #match-answer .button {
+    height: 4rem;
+    font-size: 1.125rem;
+  }
+  #match-answer .button:active {
+    height: 3.6rem;
+  }
+}

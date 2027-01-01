@@ -6,6 +6,7 @@ import { find } from './dom.ts';
 import { MY_PICTURE_ADDRESS, setUpDraw } from './draw.ts';
 import { setUpHearIt } from './hear-it.ts';
 import { LOOKS, roomInAddress, setUpLook } from './look.ts';
+import { MATCH_ADDRESS, setUpMatch } from './match.ts';
 import { QUIET_ADDRESS, setUpQuiet } from './quiet.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
@@ -24,13 +25,14 @@ const pages = {
   sports: find('#sports'),
   'my-picture': find('#my-picture'),
   basketball: find('#basketball'),
+  match: find('#match'),
 };
 
 /**
  * Shows the page named in the address: /#toilet is a place, /#look-classroom is a room, /#walk-classroom
  * is walking in it, /#calm, /#art and /#sports are corners, others such as /#drawings are pop-ups over a
- * corner, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, and anything else is the
- * first page.
+ * corner, /#my-picture is the classroom's whiteboard, /#basketball is the hoop, /#match is
+ * the matching game, and anything else is the first page.
  */
 export function startViews() {
   let place: Place | undefined;
@@ -42,6 +44,7 @@ export function startViews() {
   const corners = setUpCorners();
   const draw = setUpDraw();
   const basketball = setUpBasketball();
+  const match = setUpMatch();
 
   const show = () => {
     walk.close();
@@ -55,14 +58,15 @@ export function startViews() {
     const popUp = inCorner?.popUp;
     const onBoard = location.hash === MY_PICTURE_ADDRESS;
     const atHoop = location.hash === BASKETBALL_ADDRESS;
-    const open = onBoard ? 'my-picture' : atHoop ? 'basketball' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
+    const matching = location.hash === MATCH_ADDRESS;
+    const open = matching ? 'match' : onBoard ? 'my-picture' : atHoop ? 'basketball' : calm ? 'calm' : inCorner ? inCorner.corner : room ? 'look' : walkRoom ? 'walk' : place ? 'place' : 'board';
     const { trail: next, move, left } = step(trail, popUp ?? place?.id ?? open);
     trail = next;
 
     for (const [name, page] of Object.entries(pages)) page.hidden = name !== open;
     quiet.button.hidden = calm;
     corners.showPopUp(popUp, move !== 'back');
-    const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : inCorner?.name;
+    const corner = calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
     document.title = name ? `${name} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
@@ -82,6 +86,8 @@ export function startViews() {
       draw.openBoard();
     } else if (atHoop) {
       basketball.open();
+    } else if (matching) {
+      void match.open(move !== 'back');
     } else {
       restStage();
     }

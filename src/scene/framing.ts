@@ -7,7 +7,7 @@ import type { Position, RoomId } from '../rooms.ts';
 export type Shot = { from: Vector3; to: Vector3; angle: number };
 
 /** Parts of the classroom that are extras, not one of the five main places. */
-export type Corner = 'calm' | 'art' | 'board' | 'sports' | 'basketball';
+export type Corner = 'calm' | 'art' | 'board' | 'sports' | 'basketball' | 'match';
 
 /** A view somebody can go to: the whole room, the door between the rooms, one of the corners,
  * one place, or the picture on the first page. */
@@ -68,6 +68,8 @@ function wholeRoom(room: RoomId, aspect: number): Shot {
   return fit(corners, new Vector3(0, -Math.sin(tilt), Math.cos(tilt)), aspect);
 }
 
+const WHITEBOARD = { low: [-1.95, 0.95, 3.4], high: [-0.35, 2.05, 3.47], look: [0, -0.06, 1] } as const;
+
 /** What must fit on screen for each place (a box, lowest corner to highest), and which way to look. */
 const CLOSE_UPS: Record<Corner | Exclude<PlaceId, 'sensory-room'>, { low: Position; high: Position; look: Position }> = {
   pegs: { low: [-4, 0.35, 0.9], high: [-3.7, 2.2, 3.1], look: [-1, -0.14, 0.3] },
@@ -77,7 +79,8 @@ const CLOSE_UPS: Record<Corner | Exclude<PlaceId, 'sensory-room'>, { low: Positi
   art: { low: [2.2, 0, -2.75], high: [4, 1.7, -0.85], look: [0.85, -0.3, 0.45] },
   sports: { low: [-3.7, 0, -3.1], high: [-1.95, 1.95, -1.6], look: [-0.45, -0.26, 0.85] },
   basketball: { low: [-3.45, 0, -3.3], high: [-2.2, 2.4, -1.85], look: [-0.8, -0.2, 0.6] },
-  board: { low: [-1.95, 0.95, 3.4], high: [-0.35, 2.05, 3.47], look: [0, -0.06, 1] },
+  board: WHITEBOARD,
+  match: WHITEBOARD, // the same view, with no picture pinned up
   calm: { low: [-0.1, 0, 2.05], high: [1.4, 1.42, 2.7], look: [-0.4, -0.38, 1] },
 };
 

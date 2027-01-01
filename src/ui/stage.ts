@@ -47,8 +47,11 @@ export function pinOnBoard(picture: HTMLCanvasElement | undefined) {
   withStage((ready) => ready.pin(picture));
 }
 
-/** Shows a room inside part of a page: one place in it, the whole room, or walking around. */
-export async function showStage(page: HTMLElement, room: RoomId, to: View, label: string) {
+/**
+ * Shows a room inside part of a page: one place in it, the whole room, or walking around.
+ * Gives back false if the room can't open.
+ */
+export async function showStage(page: HTMLElement, room: RoomId, to: View, label: string): Promise<boolean> {
   const mine = ++request;
   const isLatest = () => mine === request;
   page.prepend(stage);
@@ -56,14 +59,16 @@ export async function showStage(page: HTMLElement, room: RoomId, to: View, label
   message.textContent = 'Getting the room ready…'; // stage.css hides this while a room is showing
   try {
     const ready = await getView();
-    if (!isLatest()) return;
+    if (!isLatest()) return true;
     await ready.go(room, to);
     if (isLatest()) message.textContent = '';
+    return true;
   } catch (error) {
     console.error(error);
-    if (!isLatest()) return;
+    if (!isLatest()) return true; // somebody has moved on, so it no longer matters
     canvas.classList.remove('shown');
     message.textContent = "The room can't open here. You can still use the picture buttons.";
+    return false;
   }
 }
 

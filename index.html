@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/src/ui/colouring.css" />
     <link rel="stylesheet" href="/src/ui/draw.css" />
     <link rel="stylesheet" href="/src/ui/sports.css" />
+    <link rel="stylesheet" href="/src/ui/match.css" />
   </head>
   <body>
     <main>
@@ -214,6 +215,20 @@
         </div>
         <p id="basketball-message" class="words" aria-live="polite"></p>
         <div id="throws" class="activities" role="group" aria-label="Throws"></div>
+      </section>
+      <section id="match" class="place match" data-place="match" hidden>
+        <a class="back" href="#look-classroom">Back</a>
+        <!-- The question comes before the board, so everybody meets it first. -->
+        <div class="name">
+          <img id="match-symbol" alt="" width="500" height="500" />
+          <h1 id="match-name" tabindex="-1"></h1>
+        </div>
+        <div class="window"><div id="match-cards" role="group" aria-label="On the whiteboard"></div></div>
+        <p id="match-message" class="words" aria-live="polite"></p>
+        <div id="match-answer">
+          <a id="match-go" class="button"><img alt="" /><span></span></a>
+          <button id="match-next" class="button" type="button">Next</button>
+        </div>
       </section>
       <section id="calm" class="place calm" data-place="calm" hidden>
         <a class="back" href="#">Back</a>

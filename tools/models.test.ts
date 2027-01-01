@@ -4,6 +4,7 @@ import type { Group } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { describe, expect, test } from 'vitest';
+import { BOARD_CORNERS } from '../src/content/whiteboard.ts';
 import { PLACES } from '../src/content/places.ts';
 import type { PlaceId } from '../src/content/places.ts';
 import { BALL_SIZE, HOOP, SPOTS } from '../src/play/throw.ts';
@@ -122,6 +123,13 @@ describe('the classroom', () => {
     expect(leftToRight).toEqual([...leftToRight].sort((a, b) => b - a));
   });
 
+  test('has a whiteboard where the matching game puts its cards', () => {
+    const board = bounds('whiteboard');
+    const cards = new Box3().setFromPoints(BOARD_CORNERS.map((corner) => new Vector3(...corner)));
+    expect(cards.min.distanceTo(board.min)).toBeLessThan(0.05);
+    expect(cards.max.distanceTo(board.max)).toBeLessThan(0.05);
+  });
+
   test('has a loose ball that fits through the hoop, at a height a child can reach', () => {
     const ball = bounds('sports-ball').getSize(new Vector3());
     const ring = bounds('sports-hoop-ring').getSize(new Vector3());
@@ -180,6 +188,7 @@ describe('each close-up', () => {
     ['sports', classroom, ['sports-hoop-ring', 'sports-ball', 'sports-crate']],
     ['basketball', classroom, ['sports-hoop-ring', 'sports-ball']],
     ['board', classroom, ['whiteboard']],
+    ['match', classroom, ['whiteboard']],
     ['calm', classroom, ['calm-pod', 'calm-beanbag', 'calm-ear-defenders']],
     ['pegs', classroom, ['pegs-board', 'pegs-hooks', 'pegs-bench']],
     ['table', classroom, ['table-top']],
@@ -199,7 +208,7 @@ describe('each close-up', () => {
         expect(Math.max(Math.abs(seen.x), Math.abs(seen.y)), `${part} at ${aspect}`).toBeLessThan(1);
         // Paint and crayons are joined into one "corners" object for each colour.
         const first = new Raycaster(from, middle.sub(from).normalize()).intersectObject(room.scene, true)[0]!;
-        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${{ board: 'whiteboard', basketball: 'sports' }[place as string] ?? place}`));
+        expect(first.object.name, `${part} at ${aspect}`).toMatch(place === 'art' ? /^(art|corners)-/ : new RegExp(`^${{ board: 'whiteboard', match: 'whiteboard', basketball: 'sports' }[place as string] ?? place}`));
       }
     }
   });

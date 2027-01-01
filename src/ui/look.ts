@@ -36,8 +36,11 @@ export function roomInAddress(hash: string): RoomId | undefined {
   return (Object.keys(LOOKS) as RoomId[]).find((room) => lookAddress(room) === hash);
 }
 
-/** The symbols in the rooms. Each floats a little above its place, in metres, so it doesn't cover it. */
-const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: 0.45, toilet: 1.35, 'bubble-tube': 1.35 };
+/**
+ * The symbols in the rooms. Each floats a little above its place, in metres, so it doesn't cover it.
+ * The table's is lower, which leaves room for the whiteboard's behind it on a small phone.
+ */
+const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: -0.4, toilet: 1.35, 'bubble-tube': 1.35 };
 
 type PinSpot = { id: string; name: string; symbol: SymbolId; room: RoomId; at: Position };
 
@@ -55,6 +58,7 @@ export function setUpLook() {
       return height === undefined ? [] : [{ id, name, symbol, room, at: [x, y + height, z] as const }];
     }),
     { id: 'art', ...CORNERS.art, room: 'classroom', at: [2.75, 0.8, -2] },
+    { id: 'match', name: 'Whiteboard', symbol: 'teacher', room: 'classroom', at: [-0.7, 1.5, 3.4] },
     { id: 'sports', ...CORNERS.sports, room: 'classroom', at: [-2.45, 0.3, -2.3] },
   ];
   const pins = spots.map(({ id, name, symbol, room, at }) => {

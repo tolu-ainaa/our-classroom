@@ -116,6 +116,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     camera.updateProjectionMatrix();
     camera.position.copy(from);
     camera.lookAt(to);
+    picture.show(spot !== 'match'); // the matching game needs an empty board
     renderer.render(scene, camera);
     onStill(start || asleep ? undefined : { room: current, spot, atDoor: spot === 'walk' && isAtDoor(current, walker) });
   };
@@ -352,7 +353,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
 
     /** Hangs a picture on the classroom's whiteboard, or takes it down. */
     pin(canvas: HTMLCanvasElement | undefined) {
-      picture.show(canvas);
+      picture.pin(canvas);
       draw();
     },
 
@@ -378,11 +379,15 @@ function makePicture() {
     magnet.position.set(x, height / 2 - 0.02, 0.005);
     model.add(magnet);
   }
-  model.visible = false;
+  let pinned = false;
   return {
     model,
-    show(canvas: HTMLCanvasElement | undefined) {
-      model.visible = canvas !== undefined;
+    /** Shows the picture, if there is one and the board isn't being used for something else. */
+    show(wanted: boolean) {
+      model.visible = pinned && wanted;
+    },
+    pin(canvas: HTMLCanvasElement | undefined) {
+      pinned = canvas !== undefined;
       if (!canvas) return;
       paper.map?.dispose();
       paper.map = new CanvasTexture(canvas);
