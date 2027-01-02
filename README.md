@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 30 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Browser tests and accessibility checks cover every page. Next, the written answers to the brief. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 31 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Browser tests and accessibility checks cover every page. The written answers to the brief are in [docs](#the-written-work). See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -183,7 +183,17 @@ Settings never lights up for one switch, so a pupil can't change it by mistake.
 
 ## The "Quiet" button
 
-It is in the same top corner of every page for pupils, and it comes first in the order for keyboards and switches. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
+It is in the same top corner of every page for pupils, and it comes first in the page's order for the Tab key. With one switch it lights up near the end of each round, which can take about 17 seconds on the busiest page. [Bonus answer 5](docs/bonus-answers.md) says how I would fix that. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
+
+## The written work
+
+| | What it covers |
+| --- | --- |
+| [Technical note](docs/technical-note.md) | How it's built, how teachers update it, older iPads, and Gaussian splats |
+| [Part C](docs/families-and-english.md) | Designing for families who read little or no English |
+| [Bonus answers](docs/bonus-answers.md) | Scanning with one switch, and storing teachers' changes safely |
+| [Challenging the brief](docs/challenge-the-brief.md) | What may be wrong for these pupils |
+| [Changes to the school's words](docs/content-changes.md) | Every change, and questions for the school |
 
 ## Use of AI
 
