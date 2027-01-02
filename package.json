@@ -12,6 +12,7 @@
     "build": "npm run -s check-content && tsc --noEmit && vite build",
     "start": "node server/start.ts",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "models": "node tools/build-models.ts",
     "symbols": "node tools/fetch-symbols.ts",
     "video": "node tools/encode-video.ts",
@@ -22,9 +23,11 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "govuk-frontend": "^6.6.0",

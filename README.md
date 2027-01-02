@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 29 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Next, the full set of tests and an accessibility check. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 30 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Browser tests and accessibility checks cover every page. Next, the written answers to the brief. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -20,7 +20,8 @@ Then open http://localhost:5185.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the app and reloads as you edit |
-| `npm test` | Runs the tests |
+| `npm test` | Runs the quick tests |
+| `npm run test:browser` | Runs the tests in a real Chrome |
 | `npm run check-content` | Checks the words in `content/classroom.json` |
 | `npm run symbols` | Downloads any symbol in the list that is missing |
 | `npm run models` | Rebuilds the 3D models. Needs [Blender](https://www.blender.org) 5.1 |
@@ -92,6 +93,30 @@ Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and 
 Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. **Walk** is for pupils who want to explore. On a phone or tablet, a joystick walks and turns, and sliding a thumb on the room looks around. On a computer there is no joystick: W, A, S and D walk, the arrow keys walk and turn, and holding and sliding the mouse looks around. Nobody can walk through walls or furniture: the app works out where there is room from the shapes in the model. Back always leaves in one press.
 
 If the device is set to reduce motion, or a helper chooses less movement, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
+
+## Tests and accessibility
+
+`npm test` runs 431 quick tests of the code. `npm run test:browser` runs 53 tests in a real Chrome, which must be installed, on the finished pages. They take about two minutes, and use their own port and folders, so they never touch a school's words.
+
+The browser tests check that:
+
+- **A pupil can** reach a place and come back, look around, walk, draw, play each classroom game, and find "Quiet", by touch, by keyboard and with one switch.
+- **The bubble tube, basketball and matching game** also work with 3D switched off.
+- **A teacher can** change words, preview, publish and undo, and is told how to fix a mistake.
+- **[axe](https://github.com/dequelabs/axe-core) finds no problems** on any page, against WCAG 2.2 level AA.
+- **Everything fits and is big enough to press** at six screen sizes, at least 44 by 44 pixels, and when zoomed in to 200% and 400%. Nothing covers Back or Close.
+
+Checking by eye as well found things that axe can't:
+
+| Found | Fixed |
+|---|---|
+| Zoomed in to 400%, pages ran off the side and words split into single letters | The phone layout is used, and the page scrolls |
+| In high contrast mode, nothing showed which crayon or tab was chosen | The chosen one is filled in |
+| In high contrast mode, arrows turned into squares, and dark symbols could vanish on black | Arrows keep their shape, and symbols keep a white background |
+| The room's name slid under "Quiet" when letters were spaced out | The name is a little smaller |
+| The teacher page's heading and Back link weren't in a named part of the page | They are now, so screen readers can jump to them |
+
+**Automatic checks can't prove a page is accessible.** It hasn't been tried with a real screen reader, a real switch or a pupil. Two things are known: the video's words are captions, and only a screen reader speaks them; and Page Up and Page Down look up and down while walking, but only screen readers are told.
 
 ## Older iPads, and no 3D
 

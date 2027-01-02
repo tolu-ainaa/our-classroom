@@ -146,7 +146,7 @@ defs + .shape {
 }
 
 /* The smallest phones: every bit of height counts. */
-@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4) {
+@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4), (max-width: 33.99rem) and (max-height: 40rem) {
   .colouring {
     gap: 0.4rem;
     padding: 0.6rem;
@@ -177,7 +177,7 @@ defs + .shape {
 }
 
 /* Wider than tall: the crayons go beside the picture. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .colouring {
     grid-template:
       'picture name name' 1fr
@@ -198,7 +198,7 @@ defs + .shape {
 }
 
 /* A phone on its side. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   #colouring-picture svg {
     height: min(100dvh - 3rem, 38vw * 0.75);
   }

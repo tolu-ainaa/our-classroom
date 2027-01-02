@@ -82,7 +82,7 @@
 }
 
 /* The smallest phones: a shorter picture, so all five places fit without scrolling. */
-@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4) {
+@media (max-height: 40rem) and (max-aspect-ratio: 5 / 4), (max-width: 33.99rem) and (max-height: 40rem) {
   .welcome > picture > img {
     aspect-ratio: 16 / 10;
   }
@@ -233,7 +233,7 @@
 }
 
 /* Wider than tall, such as a laptop: the classroom takes all the height the title and places leave. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .board h1 {
     margin-block: 0.75rem;
   }
@@ -255,7 +255,7 @@
 }
 
 /* A phone on its side: the classroom on the left, and the places on the right. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .board:not([hidden]) {
     display: grid;
     grid-template: 'title title' auto 'room places' minmax(0, 1fr) 'about about' auto / 1fr 1.1fr;

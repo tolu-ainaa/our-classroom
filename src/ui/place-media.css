@@ -121,7 +121,7 @@
 }
 
 /* A short window: the picture gives up some height, so Play still shows. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .hear .row {
     justify-content: flex-start;
   }
@@ -134,7 +134,7 @@
 }
 
 /* A phone on its side: the words and Play go beside the picture. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .media {
     grid-template: 'frame name' auto 'frame caption' 1fr 'frame play' auto / auto minmax(8.5rem, 1fr);
     gap: 0.5rem 0.75rem;

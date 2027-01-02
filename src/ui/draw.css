@@ -169,7 +169,7 @@
 }
 
 /* The smallest phones: no title, because every bit of height counts. */
-@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
+@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4), (max-width: 33.99rem) and (max-height: 44rem) {
   .draw {
     gap: 0.4rem;
     padding: 0.6rem;
@@ -192,7 +192,7 @@
 }
 
 /* Wider than tall: the crayons go beside the paper. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .draw {
     grid-template:
       'paper title title title' 1fr
@@ -218,7 +218,7 @@
 }
 
 /* A phone on its side. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .draw {
     gap: 0.4rem 0.6rem;
   }

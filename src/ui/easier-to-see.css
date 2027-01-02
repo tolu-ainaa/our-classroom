@@ -1,0 +1,69 @@
+/* For people who zoom in a long way, or use their computer's high contrast colours. Last, so it wins. */
+
+/* Zoomed in to 400%, a laptop is as narrow as a phone and not as tall. The page scrolls, rather than squashing. */
+@media (max-width: 33.99rem) and (max-height: 30rem) {
+  .look,
+  .walk {
+    height: 32rem;
+  }
+  .pop-up {
+    grid-template-rows: auto auto;
+    overflow-y: auto;
+  }
+  .card.settings {
+    max-height: none;
+    overflow: visible; /* the whole pop-up scrolls instead, so Close stays clear of the card */
+  }
+}
+
+/* High contrast mode picks every colour itself. These are the places where a colour or a shadow says something. */
+@media (forced-colors: active) {
+  /* Our drawings and symbols have dark lines, so they keep their light paper. */
+  img,
+  svg,
+  .paper,
+  .stage canvas,
+  #colouring-picture {
+    forced-color-adjust: none;
+  }
+  .button img,
+  .name img,
+  .pin img,
+  .quiet img,
+  #match-cards img {
+    background: #fff;
+  }
+
+  /* Arrows made of borders would turn into squares. */
+  .back:not(.close)::before,
+  .before::before,
+  .next::after,
+  .pin::after,
+  #match-next::after,
+  #media-play::before,
+  #open-media.video .picture::before {
+    --edge: ButtonText;
+    forced-color-adjust: none;
+  }
+  .stick svg,
+  #open-settings svg {
+    --edge: CanvasText;
+    --ink: CanvasText;
+  }
+
+  /* What is chosen now. */
+  .tools label:has(:checked),
+  .settings .tools label:has(:checked),
+  .crayon:has(:checked),
+  .stamp[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .card,
+  .tools label {
+    border: 0.15rem solid CanvasText;
+  }
+}

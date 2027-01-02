@@ -101,7 +101,7 @@
 }
 
 /* The smallest phones. */
-@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
+@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4), (max-width: 33.99rem) and (max-height: 44rem) {
   .card.settings {
     gap: 0.25rem;
     padding: 0.6rem 1rem;
@@ -114,7 +114,7 @@
   }
 }
 /* A phone on its side. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   #open-settings {
     top: 0.75rem;
   }

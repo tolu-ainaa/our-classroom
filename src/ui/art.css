@@ -31,14 +31,14 @@
     font-size: 1.5rem;
   }
 }
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .activities {
     grid-area: hear;
     align-self: start;
     justify-content: start;
   }
 }
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .activities .button {
     gap: 0.25rem;
     height: 6rem;

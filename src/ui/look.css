@@ -24,7 +24,7 @@
 .look h1 {
   align-self: center;
   margin: 0 4.5rem 0 0; /* leaves the corner for "Quiet" */
-  font-size: clamp(1rem, 14vw - 1.75rem, 1.75rem);
+  font-size: clamp(1rem, 12.5vw - 1.75rem, 1.75rem);
 }
 .look h1:focus {
   outline: none; /* it is only focused so screen readers start here */
@@ -119,7 +119,7 @@
 }
 
 /* Wider than tall: the buttons move up beside the name, so the room gets all the height. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .look {
     grid-template:
       'back name choices' auto
@@ -151,7 +151,7 @@
 }
 
 /* A phone on its side: smaller words, so the name and both buttons fit on one line. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .look h1 {
     font-size: 1.5rem;
   }

@@ -119,7 +119,7 @@
 }
 
 /* Wider than tall: the window goes beside the words, so both fit without scrolling. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .place {
     display: grid;
     grid-template:
@@ -166,7 +166,7 @@
 }
 
 /* A phone on its side: everything a little smaller, so "Hear it" still shows. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .place {
     row-gap: 0.4rem;
   }

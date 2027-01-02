@@ -63,7 +63,7 @@
 }
 
 /* The smallest phones: no title, because every bit of height counts. */
-@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
+@media (max-height: 44rem) and (max-aspect-ratio: 5 / 4), (max-width: 33.99rem) and (max-height: 44rem) {
   .bounce {
     gap: 0.5rem;
     padding: 0.75rem;
@@ -75,7 +75,7 @@
 }
 
 /* Wider than tall: the balls go beside the picture. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .bounce {
     grid-template: 'picture title' 1fr 'picture picks' auto 'picture push' auto / auto minmax(0, 1fr);
     width: auto;
@@ -93,7 +93,7 @@
 }
 
 /* A phone on its side. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .bounce {
     grid-template-columns: auto minmax(14.5rem, 1fr); /* room for "Basketball" */
   }
@@ -161,7 +161,7 @@
   stroke: #2b2745;
   stroke-width: 3;
 }
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   #throws .button {
     height: 6rem;
   }

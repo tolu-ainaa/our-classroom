@@ -111,7 +111,7 @@
 }
 
 /* A phone on its side: Close, the picture and "Quiet" side by side, with the words beside the picture. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .pop-up {
     grid-template: 'close card .' minmax(0, 1fr) / auto minmax(0, 1fr) 4rem;
     padding-block: 0.75rem;

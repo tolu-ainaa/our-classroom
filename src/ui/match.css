@@ -124,7 +124,7 @@
     font-size: 1.875rem;
   }
 }
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .match h1 {
     text-align: left;
   }
@@ -134,7 +134,7 @@
     justify-content: start;
   }
 }
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .match h1 {
     font-size: 1.5rem;
   }
@@ -148,4 +148,9 @@
   #match-answer .button:active {
     height: 3.6rem;
   }
+}
+
+/* On a very short screen the page scrolls a little, so the cards stay big enough to press. */
+.match .window {
+  min-height: 13rem;
 }

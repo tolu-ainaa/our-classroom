@@ -51,14 +51,14 @@
   margin-bottom: 1.5rem;
 }
 
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .calm .words {
     align-self: start;
   }
 }
 
 /* A phone on its side has very little height. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .quiet {
     top: calc(0.75rem + env(safe-area-inset-top));
   }

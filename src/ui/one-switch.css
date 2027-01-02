@@ -86,7 +86,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   #steps {
     grid-template-columns: 9rem;
   }
@@ -94,7 +94,7 @@
     height: min(7rem, 17dvh);
   }
 }
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   #steps {
     gap: 0.6rem;
   }

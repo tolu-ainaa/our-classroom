@@ -199,7 +199,7 @@
 }
 
 /* Wider than tall: the controls go beside the room, by the right thumb. */
-@media (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (min-aspect-ratio: 5 / 4) {
   .walk {
     grid-template:
       'window back' auto
@@ -220,7 +220,7 @@
 }
 
 /* A phone on its side: less height, so the instruction goes beside Back. */
-@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+@media (min-width: 34rem) and (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
   .walk {
     grid-template:
       'window back .' auto
