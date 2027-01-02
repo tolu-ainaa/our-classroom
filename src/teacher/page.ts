@@ -137,7 +137,10 @@ function openForm({ content, number }: Saved, id: PlaceId) {
   document.title = title;
   find('#form-name').textContent = place.name;
   for (const box of BOXES) partOf(box).value = before[box];
-  for (const box of BOXES) new CharacterCount(groupOf(box), { maxlength: LIMITS[box] });
+  for (const box of BOXES) {
+    find(`#${box}-info`).textContent = `You can use up to ${LIMITS[box]} characters.`; // only screen readers get this one
+    new CharacterCount(groupOf(box), { maxlength: LIMITS[box] });
+  }
   addSymbols();
   showSymbol();
   showMedia();
