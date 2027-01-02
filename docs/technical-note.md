@@ -62,6 +62,6 @@ Many see-through layers are slow to draw, so I wouldn't expect an older iPad to 
 1. Watch pupils and teachers use it, with the school's agreement.
 2. Try it on a real older iPad, with a real switch and a screen reader.
 3. Add school logins and a hosted server.
-4. Make "Quiet" quicker to reach with one switch. See [bonus answer 5](bonus-answers.md).
+4. Add the families' languages, with recorded voices. See [Part C](families-and-english.md).
 
 This took much longer than the brief's four hours. In four hours I would have built the five places, one-switch use and the teacher page, and left out walking, drawing and the games.

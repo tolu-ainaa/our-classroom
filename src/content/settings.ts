@@ -5,11 +5,13 @@ export type Settings = {
   seconds: number;
   /** The key the switch sends, as browsers name it. */
   key: string;
+  /** Holding the switch down goes straight to the calm corner. */
+  holdForQuiet: boolean;
   symbolsOnly: boolean;
   lessMovement: boolean;
 };
 
-export const DEFAULTS: Settings = { oneSwitch: false, seconds: 2, key: ' ', symbolsOnly: false, lessMovement: false };
+export const DEFAULTS: Settings = { oneSwitch: false, seconds: 2, key: ' ', holdForQuiet: true, symbolsOnly: false, lessMovement: false };
 
 /** The speeds to pick from. Some pupils need a long time to press. */
 export const SECONDS: readonly number[] = [1, 2, 3, 5, 8];
@@ -37,11 +39,12 @@ export function readSettings(saved: string | null): Settings {
   } catch {
     return { ...DEFAULTS };
   }
-  const { oneSwitch, seconds, key, symbolsOnly, lessMovement } = found;
+  const { oneSwitch, seconds, key, holdForQuiet, symbolsOnly, lessMovement } = found;
   return {
     oneSwitch: oneSwitch === true,
     seconds: SECONDS.find((choice) => choice === seconds) ?? DEFAULTS.seconds,
     key: typeof key === 'string' && canBeSwitch(key) ? plainKey(key) : DEFAULTS.key,
+    holdForQuiet: holdForQuiet !== false,
     symbolsOnly: symbolsOnly === true,
     lessMovement: lessMovement === true,
   };

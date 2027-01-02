@@ -55,6 +55,12 @@
   grid-auto-columns: minmax(0, 1fr);
   background: none;
 }
+/* Both are about one switch, and sharing a row keeps everything on a small phone's screen. */
+.settings .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+}
 .settings legend {
   padding: 0;
   font-size: 1.0625rem;

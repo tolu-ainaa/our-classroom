@@ -14,6 +14,7 @@ What I built:
 - **Groups keep it short.** Ten crayons light up as one choice. A press goes inside, and it comes out by itself after one round.
 - **Mistakes are cheap.** A shaky double press counts once. There is always a way back, and nothing is timed or scored.
 - **It rests.** After three rounds with no press it stops. The press that wakes it picks nothing.
+- **Hold for "Quiet".** Holding the switch for a second and a half goes straight to the calm corner from any page. The "Quiet" button fills up meanwhile. I added this after measuring: waiting for it to light up took about 17 seconds on Look around, too long for somebody who is upset. A helper can turn it off.
 - **A ring you can see on any background.** It is dark and yellow, because a 3D room has light and dark parts.
 
 Walking becomes three choices: Walk, Left and Right. It works, but it's slow, so the picture buttons stay the main way to move.
@@ -26,7 +27,7 @@ Walking becomes three choices: Walk, Left and Right. It works, but it's slow, so
 | First page | 7 | 15 seconds |
 | Look around | 10 | 21 seconds |
 
-- **"Quiet" is near the end of the round.** A pupil may wait about 17 seconds for it on Look around, and that is too long for somebody who is upset. I would try holding the switch down to go straight there, with a helper able to turn that off.
+- **Not everybody can hold.** Some pupils can't keep a switch down, and some switch boxes send only a quick tap. They still wait for "Quiet" to light up. I would try lighting it more than once in a long round.
 - **Ten choices is too many.** I would group the corners, as I did with the crayons.
 - **It is silent.** A pupil who can't see the light needs to hear each choice, perhaps in an earphone.
 - **It only scans by itself.** Some pupils find it easier to hold or tap to move on. That should be a setting too.

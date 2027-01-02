@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, roomIsShown, test } from './helpers.ts';
 
 test('a pupil goes from the first page to a place, and back in one press', async ({ page }) => {
@@ -106,11 +107,52 @@ test.describe('with only the keyboard', () => {
 
 test('with only one switch, the lit choice is the one that gets picked', async ({ page }) => {
   await page.goto('/#settings');
-  await page.getByText('On', { exact: true }).tap();
+  await page.getByRole('group', { name: 'One switch' }).getByText('On', { exact: true }).tap();
   await page.locator('#settings .close').tap();
   await page.locator('#places .lit', { hasText: 'Toilet' }).waitFor({ timeout: 25_000 });
   await page.keyboard.press('Space');
   await expect(page.getByRole('heading', { name: 'Toilet' })).toBeVisible();
+});
+
+test.describe('holding the one switch', () => {
+  const start = async (page: Page, settings: object) => {
+    await page.addInitScript((saved) => localStorage.setItem('our-classroom-settings', saved), JSON.stringify({ oneSwitch: true, ...settings }));
+    await page.goto('/#drawings');
+    await page.locator('.lit').waitFor({ timeout: 15_000 });
+  };
+  const calm = (page: Page) => page.getByRole('heading', { name: 'Calm corner' });
+
+  test('goes to "Quiet" from a pop-up, and letting go there does nothing', async ({ page }) => {
+    await start(page, {});
+    await page.keyboard.down('Space');
+    await expect(calm(page)).toBeVisible({ timeout: 2500 });
+    await page.keyboard.up('Space');
+    await page.waitForTimeout(1000);
+    await expect(calm(page)).toBeVisible();
+    await expect(page.locator('.lit')).toHaveCount(0);
+  });
+
+  test('a slow press still picks the choice that was lit, and only once', async ({ page }) => {
+    await start(page, { seconds: 1 });
+    const next = page.locator('#drawing-next.lit');
+    await next.waitFor({ timeout: 15_000 });
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(1200); // longer than each choice stays lit
+    await expect(next).toBeVisible();
+    await expect(page.locator('#drawing-count')).toContainText('1 of');
+    await page.keyboard.up('Space');
+    await expect(page.locator('#drawing-count')).toContainText('2 of');
+  });
+
+  test('does nothing more than a press when a helper turns it off', async ({ page }) => {
+    await start(page, { holdForQuiet: false });
+    await page.locator('#drawing-next.lit').waitFor({ timeout: 25_000 });
+    await page.keyboard.down('Space');
+    await expect(page.locator('#drawing-count')).toContainText('2 of', { timeout: 500 });
+    await page.waitForTimeout(2000);
+    await expect(calm(page)).toBeHidden();
+    await page.keyboard.up('Space');
+  });
 });
 
 test('settings are remembered', async ({ page }) => {

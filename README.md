@@ -96,7 +96,7 @@ If the device is set to reduce motion, or a helper chooses less movement, the vi
 
 ## Tests and accessibility
 
-`npm test` runs 431 quick tests of the code. `npm run test:browser` runs 53 tests in a real Chrome, which must be installed, on the finished pages. They take about two minutes, and use their own port and folders, so they never touch a school's words.
+`npm test` runs 431 quick tests of the code. `npm run test:browser` runs 56 tests in a real Chrome, which must be installed, on the finished pages. They take about two minutes, and use their own port and folders, so they never touch a school's words.
 
 The browser tests check that:
 
@@ -164,6 +164,7 @@ For pupils who use a single switch. A helper turns it on in **Settings**, on the
 - **It rests after three rounds with no press,** and in the calm corner it only starts when somebody presses. The press that wakes it picks nothing.
 - **Only one thing moves at a time.** It waits for the camera, and while a voice or video plays it stays on Stop or Pause.
 - **A shaky double press counts once.**
+- **Holding the switch down goes to "Quiet".** It takes a second and a half, and the "Quiet" button fills up meanwhile. The light waits while the switch is down, and a shorter press picks when it's let go. Some switch boxes send only a quick tap, however long they are held. With those, wait for "Quiet" to light up.
 
 To draw, pick the paper, then an arrow. Each press draws a short line that way. To walk, there are three buttons: Walk, Left and Right. Touch, mouse and keyboard still work, so a helper can join in. The links for grown-ups don't light up.
 
@@ -174,6 +175,7 @@ To draw, pick the paper, then an arrow. Each press draws a short line that way. 
 | Setting | What it does |
 | --- | --- |
 | One switch | Turns single-switch use on or off |
+| Hold for Quiet | Turns holding the switch on or off. Off suits a pupil who often holds on by accident, and then a press picks as soon as the switch goes down |
 | Seconds on each choice | 1, 2, 3, 5 or 8 |
 | Switch key | Press **change**, then press the switch. Any key works, apart from Tab, Escape and keys such as Shift |
 | Buttons show | **Symbols only** hides a word when a picture beside it says the same. Screen readers still read it. Words with no picture stay, such as answers in the games |
@@ -183,7 +185,7 @@ Settings never lights up for one switch, so a pupil can't change it by mistake.
 
 ## The "Quiet" button
 
-It is in the same top corner of every page for pupils, and it comes first in the page's order for the Tab key. With one switch it lights up near the end of each round, which can take about 17 seconds on the busiest page. [Bonus answer 5](docs/bonus-answers.md) says how I would fix that. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
+It is in the same top corner of every page for pupils, and it comes first in the page's order for the Tab key. With one switch, holding the switch down for a second and a half goes straight there. It also lights up near the end of each round. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
 
 ## The written work
 

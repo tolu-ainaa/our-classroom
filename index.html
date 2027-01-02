@@ -51,11 +51,18 @@
         <a class="back close" href="#">Close</a>
         <div class="card settings for-helpers">
           <h2 id="settings-name" tabindex="-1">Settings</h2>
-          <fieldset class="tools">
-            <legend>One switch</legend>
-            <label><input type="radio" name="oneSwitch" value="false" autocomplete="off" />Off</label>
-            <label><input type="radio" name="oneSwitch" value="true" autocomplete="off" />On</label>
-          </fieldset>
+          <div class="pair">
+            <fieldset class="tools">
+              <legend>One switch</legend>
+              <label><input type="radio" name="oneSwitch" value="false" autocomplete="off" />Off</label>
+              <label><input type="radio" name="oneSwitch" value="true" autocomplete="off" />On</label>
+            </fieldset>
+            <fieldset class="tools">
+              <legend>Hold for Quiet</legend>
+              <label><input type="radio" name="holdForQuiet" value="false" autocomplete="off" />Off</label>
+              <label><input type="radio" name="holdForQuiet" value="true" autocomplete="off" />On</label>
+            </fieldset>
+          </div>
           <fieldset class="tools">
             <legend>Seconds on each choice</legend>
             <label><input type="radio" name="seconds" value="1" autocomplete="off" />1</label>

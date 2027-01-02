@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { DEFAULTS, SECONDS, canBeSwitch, keyName, readSettings } from './settings.ts';
 
 test('saved settings come back the same', () => {
-  const mine = { oneSwitch: true, seconds: 5, key: 'Enter', symbolsOnly: true, lessMovement: true };
+  const mine = { oneSwitch: true, seconds: 5, key: 'Enter', holdForQuiet: false, symbolsOnly: true, lessMovement: true };
   expect(readSettings(JSON.stringify(mine))).toEqual(mine);
   expect(readSettings(JSON.stringify(DEFAULTS))).toEqual(DEFAULTS);
 });

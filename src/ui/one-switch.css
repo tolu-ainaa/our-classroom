@@ -19,6 +19,20 @@
   outline: none;
 }
 
+/* While the switch is held down, "Quiet" fills up from the bottom. It waits a moment, so a short press shows nothing. */
+.holding .quiet {
+  background: linear-gradient(#a9c3c6 0 0) bottom / 100% 0 no-repeat #fff;
+  animation: fill 1.2s 0.3s linear forwards; /* ends at HOLD_MS in one-switch.ts */
+}
+.less-movement.holding .quiet {
+  animation-timing-function: step-start;
+}
+@keyframes fill {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
 /* So the ring follows the picture's round corners. */
 #colouring-picture {
   border-radius: 1.25rem;

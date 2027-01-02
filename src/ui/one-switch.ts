@@ -7,6 +7,7 @@ import { isArriving } from './stage.ts';
 const stepMs = () => settings().seconds * 1000; // how long each choice stays lit
 const firstMs = () => stepMs() * 1.5; // longer for the first, so there is time to get ready
 const GUARD_MS = 400; // a shaky press often counts twice, so the second one is ignored
+const HOLD_MS = 1500; // long enough that a slow press isn't a hold. one-switch.css shows it filling up
 const LONGEST_WAIT = 8000; // for the camera to get there, as a slow phone may take a while to open the room
 
 /** Everything a pupil can press. What helpers use is left out, so each round is shorter. */
@@ -30,6 +31,7 @@ export function setUpOneSwitch() {
   let lastPress = 0;
   let lit: HTMLElement | undefined;
   let open: HTMLElement | undefined;
+  let holding: number | undefined; // the timer, while the switch is held down
 
   const scanner = createScanner<HTMLElement>({
     choices: (group) =>
@@ -75,7 +77,16 @@ export function setUpOneSwitch() {
     scanner.start();
     wait(firstMs());
   };
+  /** The switch was let go, or something else happened first. True if it was being held. */
+  const endHold = () => {
+    const was = holding !== undefined;
+    window.clearTimeout(holding);
+    holding = undefined;
+    root.classList.remove('holding');
+    return was;
+  };
   const rest = () => {
+    endHold();
     window.clearTimeout(timer);
     scanner.rest();
   };
@@ -93,12 +104,23 @@ export function setUpOneSwitch() {
   };
 
   const press = () => {
-    const now = performance.now();
-    if (now - lastPress < GUARD_MS) return;
-    lastPress = now;
+    lastPress = performance.now();
     if (scanner.isResting()) return start(); // also when somebody doesn't want to wait for the camera
     scanner.press();
     wait(stepMs());
+  };
+
+  /** A hold can only be told from a press by waiting, so the press counts when the switch is let go. The light waits too. */
+  const pressDown = () => {
+    if (performance.now() - lastPress < GUARD_MS) return;
+    const quiet = find('#quiet');
+    if (!settings().holdForQuiet || quiet.hidden) return press();
+    window.clearTimeout(timer);
+    root.classList.add('holding');
+    holding = window.setTimeout(() => {
+      rest();
+      quiet.click();
+    }, HOLD_MS);
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -108,11 +130,15 @@ export function setUpOneSwitch() {
     if (plainKey(event.key) !== settings().key || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     event.stopImmediatePropagation(); // or the button that has the keyboard's place would be pressed too
-    if (event.type === 'keydown' && !event.repeat) press();
+    if (event.type === 'keydown' && !event.repeat) pressDown();
+    if (event.type === 'keyup' && endHold()) press();
   };
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('keyup', onKey, true);
 
+  window.addEventListener('blur', () => {
+    if (endHold()) wait(stepMs()); // nobody will say when the switch was let go
+  });
   document.addEventListener('visibilitychange', () => (document.hidden ? rest() : begin()));
 
   const turn = () => {
