@@ -20,7 +20,7 @@ const sentence = (store: ReturnType<typeof openStore>) => store.latest().content
 test('before anything is saved, the first words are used', () => {
   const store = openStore(join(folder, 'not-made-yet'), FIRST);
   expect(store.latest()).toMatchObject({ number: 0, savedAt: null });
-  expect(store.list()).toEqual([{ number: 0, savedAt: null }]);
+  expect(store.list()).toEqual([{ number: 0, savedAt: null, changed: [] }]);
 });
 
 test('a saved change survives a restart, and older versions are kept', () => {
@@ -30,7 +30,7 @@ test('a saved change survives a restart, and older versions are kept', () => {
 
   const after = openStore(folder, FIRST);
   expect(sentence(after)).toBe('Two.');
-  expect(after.list().map(({ number }) => number)).toEqual([2, 1, 0]);
+  expect(after.list().map(({ number, changed }) => [number, changed])).toEqual([[2, ['My table']], [1, ['My table']], [0, []]]);
   expect(after.read(1)?.content.places.table.pupilWords).toBe('One.');
   expect(readdirSync(folder).sort()).toEqual(['0001.json', '0002.json']); // no spare files left behind
 });
@@ -51,6 +51,14 @@ test('a change to an out-of-date version is refused', () => {
   expect(store.save(words('Two.'), 0)).toEqual({ refused: 'out-of-date' });
   expect(store.save(words('Two.'), undefined)).toEqual({ refused: 'out-of-date' });
   expect(sentence(store)).toBe('One.');
+});
+
+test('putting an older version back makes a new one, so nothing is lost', () => {
+  const store = openStore(folder, FIRST);
+  store.save(words('One.'), 0);
+  store.save(store.read(0)!.content, 1);
+  expect(store.latest()).toMatchObject({ number: 2, content: store.read(0)!.content });
+  expect(store.list()).toHaveLength(3);
 });
 
 test('saving the same words twice makes one version', () => {

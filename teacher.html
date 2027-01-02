@@ -32,6 +32,7 @@
           <h1 class="govuk-heading-l">Change the words and pictures</h1>
           <p class="govuk-body">These are the five places pupils and families see.</p>
           <p id="last-saved" class="govuk-body"></p>
+          <p id="to-versions" class="govuk-body"><a class="govuk-link" href="/teacher.html?versions">Older versions</a></p>
           <div id="cards"></div>
         </section>
 
@@ -86,12 +87,29 @@
             <div id="description-info" class="govuk-hint govuk-character-count__message"></div>
           </div>
 
-          <p class="govuk-body">Pupils and families see your change as soon as you save it.</p>
+          <p class="govuk-body">Next, you can see how it looks. Nobody else sees it until you publish it.</p>
           <div class="govuk-button-group">
-            <button type="submit" class="govuk-button">Save</button>
+            <button type="submit" class="govuk-button">Preview</button>
             <a class="govuk-link" href="/teacher.html">Cancel</a>
           </div>
         </form>
+
+        <section id="preview" hidden>
+          <span class="govuk-caption-l">Preview</span>
+          <h1 id="preview-name" class="govuk-heading-l"></h1>
+          <p class="govuk-body">This is how it looks on a phone. Nobody else can see it yet. The buttons work, so you can try them.</p>
+          <iframe id="preview-frame" title="Preview of the pupils' page"></iframe>
+          <div class="govuk-button-group">
+            <button id="publish" type="button" class="govuk-button">Publish</button>
+            <a id="keep-editing" class="govuk-link">Keep editing</a>
+          </div>
+        </section>
+
+        <section id="versions" hidden>
+          <h1 class="govuk-heading-l">Older versions</h1>
+          <p class="govuk-body">Every version is kept. Putting one back shows it to pupils and families straight away, and you can undo that too.</p>
+          <dl id="version-list" class="govuk-summary-list"></dl>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/teacher/page.ts"></script>

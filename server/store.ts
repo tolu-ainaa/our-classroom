@@ -2,6 +2,7 @@ import { closeSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, r
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { checkContent, parseContent, picturesIn, type ClassroomContent, type Problem } from '../src/content/check.ts';
+import { PLACES } from '../src/content/places.ts';
 
 /** One saved set of words. Number 0 is the words that came with the project, which have no date. */
 export type Version = { number: number; savedAt: string | null; content: ClassroomContent };
@@ -58,10 +59,13 @@ export function openStore(folder: string, firstWords: string, isThere: (picture:
     return read(0)!;
   }
 
-  function list(): Omit<Version, 'content'>[] {
-    return [...numbers(), 0].flatMap((number) => {
-      const version = read(number);
-      return version ? { number, savedAt: version.savedAt } : [];
+  /** Every version, newest first, with the names of the places that were different from the version before it. */
+  function list(): { number: number; savedAt: string | null; changed: string[] }[] {
+    const versions = [...numbers(), 0].flatMap((number) => read(number) ?? []);
+    return versions.map(({ number, savedAt, content }, place) => {
+      const before = versions[place + 1]?.content.places;
+      const changed = PLACES.filter(({ id }) => before && !isDeepStrictEqual(content.places[id], before[id]));
+      return { number, savedAt, changed: changed.map(({ id }) => content.places[id].name) };
     });
   }
 

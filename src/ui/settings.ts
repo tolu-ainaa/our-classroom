@@ -1,4 +1,5 @@
 import { canBeSwitch, keyName, plainKey, readSettings } from '../content/settings.ts';
+import { isPreview } from '../content/content.ts';
 import type { Settings } from '../content/settings.ts';
 import { find } from './dom.ts';
 
@@ -98,7 +99,7 @@ export function setUpSettings() {
   show();
 
   // Words can only be changed on the computer running the server, so there's no point offering it anywhere else.
-  find('#open-teacher').hidden = !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  find('#open-teacher').hidden = isPreview || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
   return {
     popUp,

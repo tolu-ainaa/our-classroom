@@ -127,3 +127,22 @@
     border-color: #0b0c0c;
   }
 }
+
+// The size of a phone, or as much of one as fits.
+#preview-frame {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: 42rem;
+  max-height: 80vh;
+  margin-bottom: 1.5rem;
+  border: 0.5rem solid #2b2745;
+  border-radius: 1.5rem;
+  box-sizing: border-box;
+}
+
+// The buttons sit level with the text beside them.
+#versions .govuk-button,
+.govuk-notification-banner .govuk-button {
+  margin-bottom: 0;
+}

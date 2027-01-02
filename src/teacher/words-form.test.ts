@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkContent, type ClassroomContent } from '../content/check.ts';
-import { partFor, tidy, withChanges, wordsOf } from './words-form.ts';
+import { isSamePlace, partFor, tidy, withChanges, wordsOf } from './words-form.ts';
 
 const content: ClassroomContent = JSON.parse(readFileSync('content/classroom.json', 'utf8'));
 const { pegs, table } = content.places;
@@ -26,6 +26,14 @@ test('a photo can be added, swapped for a video, or taken away', () => {
   expect(added.places.table.media).toEqual({ ...photo, description: 'A round table.' });
   expect(checkContent(added)).toEqual([]);
   expect(withChanges(content, 'pegs', wordsOf(pegs), { symbol: 'coat', media: null }).places.pegs.media).toBeNull();
+});
+
+test('a real change is told apart from no change', () => {
+  const same = withChanges(content, 'pegs', { ...wordsOf(pegs), name: ' My peg ' }, pegs).places.pegs;
+  expect(isSamePlace(same, pegs)).toBe(true);
+  expect(isSamePlace({ ...pegs, symbol: 'bag' }, pegs)).toBe(false);
+  expect(isSamePlace({ ...pegs, media: null }, pegs)).toBe(false);
+  expect(isSamePlace({ ...pegs, adultWords: 'Hello' }, pegs)).toBe(false);
 });
 
 test('stray spaces and new lines are tidied', () => {

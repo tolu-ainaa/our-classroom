@@ -3,7 +3,7 @@ import type { OwnSymbol } from '../symbols/symbols.ts';
 
 /** What the server sends back: server/api.ts has the other half. */
 export type Saved = { number: number; savedAt: string | null; content: ClassroomContent };
-export type Refused = { message: string; problems?: Problem[] };
+export type Refused = { message: string; problems?: Problem[]; outOfDate?: true };
 
 const NO_ANSWER = "Our Classroom isn't answering. Check that it is still running on this computer, then try again.";
 
@@ -15,6 +15,12 @@ async function ask<Answer>(address: string, options?: RequestInit): Promise<Answ
     return { message: NO_ANSWER }; // it has stopped, or this copy has no server behind it
   }
 }
+
+/** One line in the list of older versions. `changed` is the names of the places that were different from the one before. */
+export type Line = { number: number; savedAt: string | null; changed: string[] };
+
+export const loadVersions = () => ask<{ versions: Line[] }>('/api/versions');
+export const loadVersion = (number: number) => ask<Saved>(`/api/versions/${number}`);
 
 export const loadWords = () => ask<Saved>('/api/content');
 

@@ -25,7 +25,7 @@ export function isThisComputer({ socket, headers }: Pick<IncomingMessage, 'heade
  *   GET  /api/content      the newest words, and their version number
  *   PUT  /api/content      saves { basedOn, content } as a new version
  *   POST /api/pictures     keeps a JPEG, and says what its address is. Pupils see it once words that use it are saved
- *   GET  /api/versions     the number and date of every version, newest first
+ *   GET  /api/versions     the number and date of every version, newest first, and which places changed
  *   GET  /api/versions/3   the words in version 3
  * Older versions may hold something that was taken out for a good reason, so all of it is for this computer only.
  */
@@ -50,7 +50,7 @@ export async function answerApi(store: Store, pictures: Pictures, request: Incom
     return version ? reply(200, version) : reply(404, { message: 'There is nothing here.' });
   } catch (error) {
     console.error(error);
-    const message = method === 'PUT' || method === 'POST' ? "Your change couldn't be saved. The words pupils see are still the same. Try again." : "The words couldn't be read. Try again.";
+    const message = method === 'PUT' || method === 'POST' ? "Your change couldn't be published. The words pupils see are still the same. Try again." : "The words couldn't be read. Try again.";
     return reply(500, { message });
   }
 }
@@ -90,6 +90,6 @@ async function save(store: Store, pictures: Pictures, request: IncomingMessage, 
     pictures.tidy();
     return reply(200, result.saved);
   }
-  if (result.refused === 'mistakes') return reply(422, { message: 'Nothing was saved. There is something to fix first.', problems: result.problems });
-  return reply(409, { message: 'Nothing was saved. Somebody else has changed the words since you opened this page. Copy what you typed, then refresh the page.' });
+  if (result.refused === 'mistakes') return reply(422, { message: 'Nothing was published. There is something to fix first.', problems: result.problems });
+  return reply(409, { message: 'Nothing was published, because somebody else has just made a change.', outOfDate: true });
 }

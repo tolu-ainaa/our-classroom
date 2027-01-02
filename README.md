@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 27 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. Next, Preview, Publish and Undo. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 28 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. Next, making it lighter and faster on older iPads, and a way to use it without 3D. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -35,9 +35,11 @@ On the computer running Our Classroom, open **Settings** on the first page and p
 
 1. Press **Change** beside one of the five places.
 2. Type the new words, or choose a new symbol or photo. Each box says how many characters are left.
-3. Press **Save**. Pupils see the change the next time they open or refresh a page.
+3. Press **Preview** to see the real page with your changes, in a frame the size of a phone. Nobody else can see it yet. **Keep editing** goes back, with everything still there.
+4. Press **Publish**. Pupils see the change the next time they open or refresh a page.
+5. If it isn't right, press **Undo**. **Older versions** lists every version, and **Put back** publishes one again in one press.
 
-If something needs fixing, nothing is saved, and the page says what to change. It asks before you leave with unsaved changes. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone. Preview, Publish and Undo come in commit 28.
+If something needs fixing, the page says what to change before the preview opens. It asks before you leave with changes you haven't published. Until then they are only in that browser tab, so closing it loses them. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone.
 
 **Symbols:** choose one of the 41 here, or a picture of your own. If pupils already know a symbol, use the same one.
 
@@ -59,6 +61,7 @@ Both `npm run dev` and `npm start` save changes, and both use the same saved wor
 
 - **Every save is a new file** in the `saved` folder: `0001.json`, `0002.json` and so on. Older ones are never changed, so there is always something to go back to. To keep a backup, copy that folder. It isn't in Git, because the words belong to the school.
 - **Pictures** go in `saved/pictures`. One that was chosen but never saved is deleted after a day.
+- **Undo and Put back also make a new file,** so they can be undone too.
 - **A change with a mistake is refused,** and the answer says what to fix and where. Pupils keep seeing the words they had.
 - **A power cut can't leave half a change.** If a file is damaged some other way, the server uses the one before it.
 - **Two people can't wipe out each other's work.** If the words have changed since somebody opened them, their save is refused.

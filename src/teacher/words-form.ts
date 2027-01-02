@@ -34,6 +34,10 @@ export function withChanges(content: ClassroomContent, id: PlaceId, words: Words
   return { ...content, places: { ...content.places, [id]: changed } };
 }
 
+/** True if nothing is different, so there is nothing to publish. */
+export const isSamePlace = (a: PlaceContent, b: PlaceContent) =>
+  a.symbol === b.symbol && a.media?.kind === b.media?.kind && a.media?.file === b.media?.file && BOXES.every((box) => wordsOf(a)[box] === wordsOf(b)[box]);
+
 /** Which part of the form a problem belongs beside, if it is about this place. */
 export function partFor({ place, field }: Problem, id: PlaceId): Part | undefined {
   const name = field?.replace('media.', '');
