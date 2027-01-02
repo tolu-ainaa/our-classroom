@@ -51,4 +51,9 @@ export type SymbolId = keyof typeof SYMBOLS;
 
 export const isSymbolId = (id: string): id is SymbolId => Object.hasOwn(SYMBOLS, id);
 
-export const symbolUrl = (id: SymbolId) => `/symbols/${id}.png`;
+/** A symbol a teacher has added: the address of its picture. */
+export type OwnSymbol = `/media/${string}`;
+
+export const isOwnSymbol = (symbol: string): symbol is OwnSymbol => /^\/media\/[\w-]+\.jpg$/.test(symbol);
+
+export const symbolUrl = (symbol: SymbolId | OwnSymbol) => (isOwnSymbol(symbol) ? symbol : `/symbols/${symbol}.png`);

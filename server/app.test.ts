@@ -5,9 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { isThisComputer } from './api.ts';
-import { createApp } from './app.ts';
+import { createApp, openClassroom } from './app.ts';
 import { loadSite, pieceOf, withWords } from './site.ts';
-import { openStore } from './store.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'our-classroom-'));
 const dist = join(folder, 'dist');
@@ -19,7 +18,7 @@ beforeAll(async () => {
   writeFileSync(join(dist, 'index.html'), '<head></head><body>Hello</body>');
   writeFileSync(join(dist, 'assets', 'a.js'), 'let a = 1;');
   writeFileSync(join(dist, 'tour.mp4'), '0123456789');
-  server = createApp(loadSite(dist), openStore(join(folder, 'saved'), 'content/classroom.json'));
+  server = createApp(loadSite(dist), openClassroom(join(folder, 'saved')));
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   home = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -63,6 +62,35 @@ test('mistakes, old versions and nonsense are refused, each with a reason', asyn
   expect((await put('null')).status).toBe(422);
   expect((await put('x'.repeat(100_001))).status).toBe(413);
   expect((await (await fetch(`${home}/api/content`)).json()).number).toBe(1);
+});
+
+test('a picture is for the teacher only, until words that use it are saved', async () => {
+  const sent = await fetch(`${home}/api/pictures`, { method: 'POST', body: readFileSync('public/media/pegs.jpg') });
+  const { file } = await sent.json();
+  // A phone isn't "this computer". Going through another server looks the same to ours.
+  const fromPhone = async () => (await fetch(home + file, { headers: { 'X-Forwarded-For': '192.168.1.20' } })).status;
+  expect((await fetch(home + file)).headers.get('content-type')).toBe('image/jpeg');
+  expect(await fromPhone()).toBe(404);
+
+  const content = firstWords();
+  content.places.table.media = { kind: 'photo', file, description: 'A table.' };
+  content.places.table.symbol = file;
+  expect((await put(JSON.stringify({ basedOn: 1, content }))).status).toBe(200);
+  expect(await fromPhone()).toBe(200);
+
+  expect((await put(JSON.stringify({ basedOn: 2, content: firstWords() }))).status).toBe(200);
+  expect(await fromPhone()).toBe(404); // taken away again
+});
+
+test('pictures that cannot be used are refused', async () => {
+  const send = (body: string) => fetch(`${home}/api/pictures`, { method: 'POST', body });
+  expect((await send('hello')).status).toBe(422);
+  expect((await send('x'.repeat(1_500_001))).status).toBe(422);
+
+  const content = firstWords();
+  content.places.pegs.media.file = '/media/gone.jpg';
+  const reply = await put(JSON.stringify({ basedOn: 3, content }));
+  expect((await reply.json()).problems).toEqual([{ place: 'pegs', field: 'media.file', message: "This picture isn't on this computer any more. Choose it again." }]);
 });
 
 test('another website open on this computer cannot save', async () => {

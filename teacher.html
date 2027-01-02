@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2b2745" />
-    <title>Change the words – Our Classroom</title>
+    <title>Change the words and pictures – Our Classroom</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/teacher/page.scss" />
   </head>
@@ -23,20 +23,20 @@
         <div id="message"></div>
 
         <section id="closed" hidden>
-          <h1 class="govuk-heading-l">You can't change the words just now</h1>
+          <h1 class="govuk-heading-l">You can't make changes just now</h1>
           <p id="closed-why" class="govuk-body"></p>
           <p class="govuk-body"><a class="govuk-link" href="/">Go to the classroom</a></p>
         </section>
 
         <section id="list" hidden>
-          <h1 class="govuk-heading-l">Change the words</h1>
+          <h1 class="govuk-heading-l">Change the words and pictures</h1>
           <p class="govuk-body">These are the five places pupils and families see.</p>
           <p id="last-saved" class="govuk-body"></p>
           <div id="cards"></div>
         </section>
 
         <form id="form" novalidate hidden>
-          <span class="govuk-caption-l">Change the words</span>
+          <span class="govuk-caption-l">Change the words and pictures</span>
           <h1 id="form-name" class="govuk-heading-l"></h1>
 
           <div class="govuk-form-group govuk-character-count">
@@ -56,6 +56,28 @@
             <div id="adultWords-hint" class="govuk-hint">These are under "For grown-ups". Leave out pupils' names, as families share this page.</div>
             <textarea class="govuk-textarea govuk-js-character-count" id="adultWords" rows="4" autocomplete="off" aria-describedby="adultWords-hint adultWords-info"></textarea>
             <div id="adultWords-info" class="govuk-hint govuk-character-count__message"></div>
+          </div>
+
+          <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset">
+              <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Symbol</legend>
+              <div class="govuk-hint">If your pupils already know a symbol for this place, use the same one.</div>
+              <p class="chosen govuk-body"><img id="symbol-now" alt="" /><span id="symbol-name" aria-live="polite"></span></p>
+              <details class="govuk-details">
+                <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Choose another symbol</span></summary>
+                <div id="symbols" class="symbols"></div>
+              </details>
+              <label class="govuk-label" for="symbol">Or use a picture of your own</label>
+              <input class="govuk-file-upload" id="symbol" type="file" accept="image/*" />
+            </fieldset>
+          </div>
+
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--s" for="file">Photo</label>
+            <div id="file-hint" class="govuk-hint">Leave out pupils' faces and names, as families share this page. The photo is made smaller, and the record of where it was taken is removed.</div>
+            <p class="chosen govuk-body"><img id="photo-now" alt="" hidden /><span id="photo-note" aria-live="polite"></span></p>
+            <input class="govuk-file-upload" id="file" type="file" accept="image/*" aria-describedby="file-hint" />
+            <button id="photo-away" type="button" class="govuk-button govuk-button--secondary"></button>
           </div>
           <div class="govuk-form-group govuk-character-count">
             <label class="govuk-label govuk-label--s" for="description">What the <span id="media-kind"></span> shows</label>

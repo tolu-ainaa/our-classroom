@@ -2,7 +2,7 @@ import { places } from '../content/content.ts';
 import type { PlaceId } from '../content/places.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
-import type { SymbolId } from '../symbols/symbols.ts';
+import type { OwnSymbol, SymbolId } from '../symbols/symbols.ts';
 import { CORNERS } from './corners.ts';
 import { find } from './dom.ts';
 import { showStage, watchStage } from './stage.ts';
@@ -42,7 +42,7 @@ export function roomInAddress(hash: string): RoomId | undefined {
  */
 const PIN_HEIGHTS: Partial<Record<PlaceId, number>> = { pegs: 1.3, table: -0.4, toilet: 1.35, 'bubble-tube': 1.35 };
 
-type PinSpot = { id: string; name: string; symbol: SymbolId; room: RoomId; at: Position };
+type PinSpot = { id: string; name: string; symbol: SymbolId | OwnSymbol; room: RoomId; at: Position };
 
 /** Sets up the "Look around" page, with a symbol to press at each place in the room. */
 export function setUpLook() {

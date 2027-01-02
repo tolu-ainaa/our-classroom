@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 26 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words on a simple page, with clear messages if something needs fixing. Next, the same page will change symbols and photos. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 27 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. Next, Preview, Publish and Undo. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -29,15 +29,23 @@ Then open http://localhost:5185.
 | `npm start` | Runs the finished site and saves changes. Run `npm run build` first |
 | `npm start -- --host` | The same, and lets phones and tablets on the same Wi-Fi open it |
 
-## Change the words
+## Change the words and pictures
 
-On the computer running Our Classroom, open **Settings** on the first page and press **Teachers: change the words**, or go to http://localhost:5185/teacher.html.
+On the computer running Our Classroom, open **Settings** on the first page and press **Teachers: make changes**, or go to http://localhost:5185/teacher.html.
 
 1. Press **Change** beside one of the five places.
-2. Type the new words. Each box says how many characters are left.
-3. Press **Save**. Pupils see the new words the next time they open or refresh a page.
+2. Type the new words, or choose a new symbol or photo. Each box says how many characters are left.
+3. Press **Save**. Pupils see the change the next time they open or refresh a page.
 
-If something needs fixing, nothing is saved, and the page says what to change. It asks before you leave with unsaved words. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone. Changing symbols and photos comes in commit 27, and Preview, Publish and Undo in commit 28.
+If something needs fixing, nothing is saved, and the page says what to change. It asks before you leave with unsaved changes. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone. Preview, Publish and Undo come in commit 28.
+
+**Symbols:** choose one of the 41 here, or a picture of your own. If pupils already know a symbol, use the same one.
+
+**Photos:** any place can have one. Leave out pupils' faces and names, because families share the page. A new photo needs a new description, for people who can't see it. JPEG and PNG always work. Photos in the iPhone's HEIC format may not open on a Windows computer, so choose "Most Compatible" in the iPhone's camera settings.
+
+- **Made smaller:** the longest side becomes 1200 pixels at most, so a 6 MB photo becomes about 200 KB. This happens in the browser, so the original never leaves the computer.
+- **Location removed:** where and when it was taken, and the kind of phone, are left behind. The server checks again and takes out anything that is left.
+- **Taking a photo away** hides it from phones and tablets straight away. The file stays in `saved/pictures`, so an older version can be put back. To delete it for good, such as when a family asks, delete that file.
 
 The page uses the [GOV.UK Design System](https://design-system.service.gov.uk) for its forms and error messages, with our own font and header. This isn't a government service.
 
@@ -50,6 +58,7 @@ Every change from the school's own wording is explained in [docs/content-changes
 Both `npm run dev` and `npm start` save changes, and both use the same saved words.
 
 - **Every save is a new file** in the `saved` folder: `0001.json`, `0002.json` and so on. Older ones are never changed, so there is always something to go back to. To keep a backup, copy that folder. It isn't in Git, because the words belong to the school.
+- **Pictures** go in `saved/pictures`. One that was chosen but never saved is deleted after a day.
 - **A change with a mistake is refused,** and the answer says what to fix and where. Pupils keep seeing the words they had.
 - **A power cut can't leave half a change.** If a file is damaged some other way, the server uses the one before it.
 - **Two people can't wipe out each other's work.** If the words have changed since somebody opened them, their save is refused.
@@ -63,7 +72,7 @@ A saved change shows the next time a page is opened or refreshed. The code is in
 
 ## Symbols
 
-The 40 symbols are at http://localhost:5185/symbols.html. To add one, find its number on [arasaac.org](https://arasaac.org), add it to [src/symbols/symbols.ts](src/symbols/symbols.ts) and run `npm run symbols`.
+The 41 symbols are at http://localhost:5185/symbols.html. To add one, find its number on [arasaac.org](https://arasaac.org), add it to [src/symbols/symbols.ts](src/symbols/symbols.ts) and run `npm run symbols`.
 
 They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 

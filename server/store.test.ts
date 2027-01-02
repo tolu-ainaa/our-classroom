@@ -68,7 +68,7 @@ test('only the words are kept', () => {
 
 test.each(['{"savedAt": "20', '{"savedAt": "2027-01-01", "content": {}}', ''])('a damaged file (%s) means going back one, and is never written over', (damage) => {
   const warn = vi.fn();
-  const store = openStore(folder, FIRST, warn);
+  const store = openStore(folder, FIRST, undefined, warn);
   store.save(words('One.'), 0);
   writeFileSync(join(folder, '0002.json'), damage);
   expect(sentence(store)).toBe('One.');

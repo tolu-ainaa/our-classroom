@@ -9,8 +9,11 @@
 @use 'govuk-frontend/dist/govuk/components/back-link';
 @use 'govuk-frontend/dist/govuk/components/button';
 @use 'govuk-frontend/dist/govuk/components/character-count';
+@use 'govuk-frontend/dist/govuk/components/details';
 @use 'govuk-frontend/dist/govuk/components/error-message';
 @use 'govuk-frontend/dist/govuk/components/error-summary';
+@use 'govuk-frontend/dist/govuk/components/fieldset';
+@use 'govuk-frontend/dist/govuk/components/file-upload';
 @use 'govuk-frontend/dist/govuk/components/generic-header';
 @use 'govuk-frontend/dist/govuk/components/hint';
 @use 'govuk-frontend/dist/govuk/components/input';
@@ -45,4 +48,82 @@
 }
 .govuk-summary-card__title-wrapper {
   align-items: center;
+}
+
+// The photo on the list of places.
+.govuk-summary-list__value img {
+  display: block;
+  width: 9rem;
+  margin-bottom: 0.5rem;
+}
+
+// What pupils will see: the symbol or photo chosen now.
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  img {
+    border: 1px solid #b1b4b6;
+    background: #fff;
+    object-fit: contain;
+  }
+}
+#symbol-now {
+  width: 5rem;
+  height: 5rem;
+}
+#photo-now {
+  width: 12rem;
+  height: 9rem;
+}
+#photo-away {
+  display: block;
+  margin: 1rem 0 0;
+}
+.govuk-file-upload {
+  max-width: 100%;
+}
+
+// Every symbol there is, as large buttons. Only one can be chosen.
+.symbols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.5rem;
+  max-height: 26rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  div {
+    position: relative; // keeps the hidden radio beside its picture, so the list doesn't jump
+  }
+  label {
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0.5rem;
+    border: 2px solid #b1b4b6;
+    text-align: center;
+    cursor: pointer;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  input:checked + label {
+    border-color: #0b0c0c;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+    font-weight: 700;
+  }
+  input:focus-visible + label {
+    outline: 3px solid #fd0;
+    outline-offset: 2px;
+    border-color: #0b0c0c;
+  }
 }

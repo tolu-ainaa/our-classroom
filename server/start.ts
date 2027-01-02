@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { createApp, openSavedWords } from './app.ts';
+import { createApp, openClassroom } from './app.ts';
 import { loadSite } from './site.ts';
 
 const folder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -10,10 +10,10 @@ const share = process.argv.includes('--host'); // the same word Vite uses
 
 if (!existsSync(`${folder}/index.html`)) stop('Run "npm run build" first. There is no finished site to show yet.');
 
-const store = openSavedWords();
-const { number, savedAt } = store.latest();
+const classroom = openClassroom();
+const { number, savedAt } = classroom.store.latest();
 
-const server = createApp(loadSite(folder), store);
+const server = createApp(loadSite(folder), classroom);
 server.on('error', (error: NodeJS.ErrnoException) => {
   stop(error.code === 'EADDRINUSE' ? `Port ${port} is busy. Our Classroom may already be running, perhaps with "npm run dev".` : error.message);
 });

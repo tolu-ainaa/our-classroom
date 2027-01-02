@@ -1,4 +1,4 @@
-import { isSymbolId, type SymbolId } from '../symbols/symbols.ts';
+import { isOwnSymbol, isSymbolId, type OwnSymbol, type SymbolId } from '../symbols/symbols.ts';
 import { PLACES, type PlaceId } from './places.ts';
 
 export type Media = {
@@ -13,7 +13,7 @@ export type PlaceContent = {
   name: string;
   pupilWords: string;
   adultWords: string;
-  symbol: SymbolId;
+  symbol: SymbolId | OwnSymbol;
   media: Media | null;
 };
 
@@ -77,7 +77,7 @@ export function checkContent(content: unknown): Problem[] {
       add('name', `"${longWord}" is too long to fit on a button. Use words of ${LONGEST_WORD} letters or fewer.`);
     }
     add('symbol', textProblem(place.symbol, 40));
-    if (typeof place.symbol === 'string' && place.symbol.trim() !== '' && !isSymbolId(place.symbol)) {
+    if (typeof place.symbol === 'string' && place.symbol.trim() !== '' && !isSymbolId(place.symbol) && !isOwnSymbol(place.symbol)) {
       add('symbol', `There is no symbol called "${place.symbol}". The symbols page shows the ones to choose from.`);
     }
     for (const field of Object.keys(place)) {
@@ -95,7 +95,10 @@ export function checkContent(content: unknown): Problem[] {
       const problem = textProblem(media.file, 200);
       add('media.file', problem);
       // Only our own files, so a page for pupils can never show something from another website.
-      if (!problem && !/^\/media\/[\w-]+\.\w+$/.test(media.file as string)) add('media.file', 'This must be a file in the media folder, such as /media/pegs.jpg.');
+      const ending = media.kind === 'video' ? 'mp4' : 'jpg';
+      if (!problem && !new RegExp(`^/media/[\\w-]+\\.${ending}$`).test(media.file as string)) {
+        add('media.file', `This must be a ${ending} file in the media folder, such as /media/pegs.${ending}.`);
+      }
     }
     add('media.description', textProblem(media.description, LIMITS.description));
     for (const field of Object.keys(media)) {
@@ -103,6 +106,17 @@ export function checkContent(content: unknown): Problem[] {
     }
   }
   return problems;
+}
+
+/** Every photo, video and teacher's own symbol, and where each is used. */
+export function picturesIn({ places }: ClassroomContent): { place: PlaceId; field: string; file: string }[] {
+  return PLACES.flatMap(({ id }) => {
+    const { symbol, media } = places[id];
+    return [
+      ...(isOwnSymbol(symbol) ? [{ place: id, field: 'symbol', file: symbol }] : []),
+      ...(media?.file ? [{ place: id, field: 'media.file', file: media.file }] : []),
+    ];
+  });
 }
 
 /** Turns the text of the content file into content, or explains what to fix. */

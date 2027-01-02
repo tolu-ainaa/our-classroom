@@ -27,4 +27,4 @@ The class teacher supplied the words in [the brief](../BRIEF.md). This lists eve
 3. **Where is the button for the bubble tube**, and can every pupil reach it?
 4. **Should "changing facilities" be described for pupils too?** Only families are told about them now.
 5. **Is the sensory room symbol right for your room?** It shows a bubble tube, a water bed and a ball pool. A pupil may expect to find all three.
-6. **Do your pupils already use another symbol set?** If so, use theirs. Teachers will be able to upload symbols from commit 27.
+6. **Do your pupils already use another symbol set?** If so, use theirs. Teachers can upload their own on the teacher page.

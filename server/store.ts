@@ -1,7 +1,7 @@
 import { closeSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { checkContent, parseContent, type ClassroomContent, type Problem } from '../src/content/check.ts';
+import { checkContent, parseContent, picturesIn, type ClassroomContent, type Problem } from '../src/content/check.ts';
 
 /** One saved set of words. Number 0 is the words that came with the project, which have no date. */
 export type Version = { number: number; savedAt: string | null; content: ClassroomContent };
@@ -16,8 +16,9 @@ export type Store = ReturnType<typeof openStore>;
 /**
  * Keeps every version of the words, each in its own file: 0001.json, 0002.json and so on.
  * A saved file is never changed or deleted. The newest one is what pupils see.
+ * `isThere` says whether a photo, video or teacher's own symbol is really on this computer.
  */
-export function openStore(folder: string, firstWords: string, warn: (message: string) => void = console.warn) {
+export function openStore(folder: string, firstWords: string, isThere: (picture: string) => boolean = () => true, warn: (message: string) => void = console.warn) {
   const warned = new Set<number>();
 
   /** The number of every file, newest first, including any that turn out to be damaged. */
@@ -68,6 +69,12 @@ export function openStore(folder: string, firstWords: string, warn: (message: st
   function save(content: unknown, basedOn: unknown): SaveResult {
     const problems = checkContent(content);
     if (problems.length > 0) return { refused: 'mistakes', problems };
+
+    const gone = picturesIn(content as ClassroomContent).filter(({ file }) => !isThere(file));
+    if (gone.length > 0) {
+      const message = "This picture isn't on this computer any more. Choose it again.";
+      return { refused: 'mistakes', problems: gone.map(({ place, field }) => ({ place, field, message })) };
+    }
 
     const now = latest();
     const { version, places } = content as ClassroomContent; // anything else that was sent is dropped

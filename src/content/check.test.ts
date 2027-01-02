@@ -45,6 +45,15 @@ test('a symbol we do not have is reported', () => {
   expect(changed((p) => (p.pegs.symbol = 'cot'))).toEqual([{ place: 'pegs', field: 'symbol', message }]);
 });
 
+test("a teacher's own symbol is allowed, but only from our media folder", () => {
+  expect(changed((p) => (p.pegs.symbol = '/media/abc.jpg'))).toEqual([]);
+  expect(changed((p) => (p.pegs.symbol = 'https://example.com/a.jpg'))).toHaveLength(1);
+});
+
+test('a video cannot be used as a photo', () => {
+  expect(changed((p) => (p.pegs.media.file = '/media/sensory-room.mp4'))).toHaveLength(1);
+});
+
 test('a missing place is reported', () => {
   expect(changed((p) => delete p.toilet)).toEqual([{ place: 'toilet', message: 'This place is missing. Pupils need all five.' }]);
 });
@@ -64,7 +73,7 @@ test('a photo needs a description, and a kind we know', () => {
 
 test.each(['https://example.com/a.jpg', '//example.com/a.jpg', 'javascript:alert(1)', '/media/../secret.txt'])('%s is refused as a photo', (file) => {
   expect(changed((p) => (p.pegs.media.file = file))).toEqual([
-    { place: 'pegs', field: 'media.file', message: 'This must be a file in the media folder, such as /media/pegs.jpg.' },
+    { place: 'pegs', field: 'media.file', message: 'This must be a jpg file in the media folder, such as /media/pegs.jpg.' },
   ]);
 });
 

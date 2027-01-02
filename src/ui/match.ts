@@ -2,14 +2,16 @@ import { places } from '../content/content.ts';
 import { BOARD_CORNERS } from '../content/whiteboard.ts';
 import { createRounds } from '../play/match.ts';
 import type { Round } from '../play/match.ts';
-import { SYMBOLS, symbolUrl } from '../symbols/symbols.ts';
-import type { SymbolId } from '../symbols/symbols.ts';
+import { isOwnSymbol, SYMBOLS, symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { showStage, watchStage } from './stage.ts';
 
 export const MATCH_ADDRESS = '#match';
 
-const nameOf = (symbol: SymbolId) => SYMBOLS[symbol].label.toLowerCase();
+type Card = (typeof places)[number];
+
+/** "the coat". We don't know what a teacher's own symbol shows, so that one goes by the name on its button. */
+const nameOf = ({ symbol, name }: Card) => (isOwnSymbol(symbol) ? name : `the ${SYMBOLS[symbol].label.toLowerCase()}`);
 
 /** Sets up the matching game on the whiteboard. There is no timer and no score, and a wrong card changes nothing. */
 export function setUpMatch() {
@@ -21,12 +23,12 @@ export function setUpMatch() {
   const go = find<HTMLAnchorElement>('#match-go');
   const nextRound = createRounds(places);
 
-  const choose = (round: Round<(typeof places)[number]>, card: (typeof places)[number], button: HTMLButtonElement) => {
+  const choose = (round: Round<Card>, card: Card, button: HTMLButtonElement) => {
     if (card !== round.find) {
-      message.textContent = `That's the ${nameOf(card.symbol)}. Try again.`;
+      message.textContent = `That's ${nameOf(card)}. Try again.`;
       return;
     }
-    message.textContent = `Yes, the ${nameOf(card.symbol)}!`;
+    message.textContent = `Yes, ${nameOf(card)}!`;
     button.classList.add('found');
     for (const other of board.querySelectorAll('button')) other.disabled = other !== button;
     answer.classList.add('ready');
@@ -35,7 +37,7 @@ export function setUpMatch() {
   const ask = () => {
     const round = nextRound();
     const { id, name, symbol: wanted } = round.find;
-    heading.textContent = `Find the ${nameOf(wanted)}`;
+    heading.textContent = `Find ${nameOf(round.find)}`;
     symbol.src = symbolUrl(wanted);
     message.textContent = 'Press it on the board.';
     answer.classList.remove('ready');
@@ -49,7 +51,7 @@ export function setUpMatch() {
         button.type = 'button';
         const picture = document.createElement('img');
         picture.src = symbolUrl(card.symbol);
-        picture.alt = SYMBOLS[card.symbol].label;
+        picture.alt = isOwnSymbol(card.symbol) ? card.name : SYMBOLS[card.symbol].label;
         button.append(picture);
         button.addEventListener('click', () => choose(round, card, button));
         return button;
