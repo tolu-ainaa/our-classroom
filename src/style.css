@@ -25,6 +25,13 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* A teacher's words always stay on the screen. A word too long for its line is split, rather than pushing "Quiet" off the edge. */
+#places span,
+#place :is(h1, p) {
+  min-width: 0;
+  word-break: break-word; /* older iPads don't have "overflow-wrap: anywhere" */
+}
+
 h1 {
   margin: 1rem;
   font-size: 2rem;

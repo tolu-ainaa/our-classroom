@@ -97,6 +97,9 @@ export function setUpSettings() {
   }, true);
   show();
 
+  // Words can only be changed on the computer running the server, so there's no point offering it anywhere else.
+  find('#open-teacher').hidden = !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
   return {
     popUp,
     /** Opens the pop-up over the first page, or closes it. */

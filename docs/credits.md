@@ -8,6 +8,7 @@
 | The peg photo and the sensory room video in `public/media` | Taken from our own 3D rooms. No real pupil, name or room is in them | Ours |
 | The crayon drawings in `public/drawings` | Made for this project, with code. No child drew them | Ours |
 | The room models in `public/models` | Made for this project, with Blender | Ours |
+| [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend), for the teacher page's forms. Its crown, font and GOV.UK header aren't used | Government Digital Service | MIT |
 | [three.js](https://threejs.org/) | three.js authors | MIT |
 
 ## What the symbol licence means

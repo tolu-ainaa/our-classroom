@@ -70,5 +70,5 @@ async function save(store: Store, request: IncomingMessage, reply: (status: numb
   const result = store.save(sent?.content, sent?.basedOn);
   if ('saved' in result) return reply(200, result.saved);
   if (result.refused === 'mistakes') return reply(422, { message: 'Nothing was saved. There is something to fix first.', problems: result.problems });
-  return reply(409, { message: 'Nothing was saved. Somebody else has changed the words since you opened this page.' });
+  return reply(409, { message: 'Nothing was saved. Somebody else has changed the words since you opened this page. Copy what you typed, then refresh the page.' });
 }

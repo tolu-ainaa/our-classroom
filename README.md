@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 25 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Next, a page where teachers make those changes. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 26 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words on a simple page, with clear messages if something needs fixing. Next, the same page will change symbols and photos. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -31,7 +31,15 @@ Then open http://localhost:5185.
 
 ## Change the words
 
-Teachers will get a simple page for this in commits 26 to 28, with no files to open. The server behind it is ready.
+On the computer running Our Classroom, open **Settings** on the first page and press **Teachers: change the words**, or go to http://localhost:5185/teacher.html.
+
+1. Press **Change** beside one of the five places.
+2. Type the new words. Each box says how many characters are left.
+3. Press **Save**. Pupils see the new words the next time they open or refresh a page.
+
+If something needs fixing, nothing is saved, and the page says what to change. It asks before you leave with unsaved words. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone. Changing symbols and photos comes in commit 27, and Preview, Publish and Undo in commit 28.
+
+The page uses the [GOV.UK Design System](https://design-system.service.gov.uk) for its forms and error messages, with our own font and header. This isn't a government service.
 
 Until something is saved, pupils see the first words, in [content/classroom.json](content/classroom.json). Mistakes in that file show on screen with what to fix. **Once something has been saved, the saved words are shown instead,** so editing that file changes nothing on screen.
 

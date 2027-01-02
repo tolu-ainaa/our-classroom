@@ -25,6 +25,9 @@ export type Problem = { place?: string; field?: string; message: string };
 /** The most characters allowed. Short words keep the pupils' buttons large on a phone. */
 export const LIMITS = { name: 16, pupilWords: 60, adultWords: 240, description: 160 } as const;
 
+/** The longest single word a name can have. Longer ones don't fit on a button on a small phone. */
+export const LONGEST_WORD = 10;
+
 const PLACE_FIELDS = ['name', 'pupilWords', 'adultWords', 'symbol', 'media'];
 const MEDIA_FIELDS = ['kind', 'file', 'description'];
 
@@ -68,6 +71,10 @@ export function checkContent(content: unknown): Problem[] {
 
     for (const field of ['name', 'pupilWords', 'adultWords'] as const) {
       add(field, textProblem(place[field], LIMITS[field]));
+    }
+    const longWord = typeof place.name === 'string' && place.name.split(/\s+/).find((word) => word.length > LONGEST_WORD);
+    if (longWord && !problems.some((problem) => problem.place === id && problem.field === 'name')) {
+      add('name', `"${longWord}" is too long to fit on a button. Use words of ${LONGEST_WORD} letters or fewer.`);
     }
     add('symbol', textProblem(place.symbol, 40));
     if (typeof place.symbol === 'string' && place.symbol.trim() !== '' && !isSymbolId(place.symbol)) {

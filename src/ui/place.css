@@ -142,6 +142,9 @@
     grid-area: name;
     align-self: end;
   }
+  .place h1.long {
+    font-size: min(3.5rem, 4.4vw);
+  }
   .words {
     grid-area: words;
     justify-self: start;
@@ -173,6 +176,9 @@
   }
   .place h1 {
     font-size: 2rem;
+  }
+  .place h1.long {
+    font-size: min(2rem, 4.4vw);
   }
   .words {
     font-size: 1.5rem;

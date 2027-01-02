@@ -90,6 +90,16 @@
   font-size: 1rem;
 }
 
+#open-teacher {
+  justify-self: center;
+  padding: 0.75rem 1rem; /* makes the link easy to tap */
+  border-radius: 1rem;
+  color: var(--dark);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  --ring: inset 0 0 0 0.25rem var(--ink), inset 0 0 0 0.45rem #ffd23f; /* inside, as it sits on the edge of the card */
+}
+
 /* The smallest phones. */
 @media (max-height: 44rem) and (max-aspect-ratio: 5 / 4) {
   .card.settings {

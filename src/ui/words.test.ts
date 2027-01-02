@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { wordsAfterName, wordsToSay } from './words.ts';
+import { hasLongWord, wordsAfterName, wordsToSay } from './words.ts';
 
 test.each([
   ['Bubble tube', 'Bubble tube. Press the button.', 'Press the button.'],
@@ -17,4 +17,8 @@ test.each([
   ['Toilet', 'Toilet.', 'Toilet.'],
 ])('%s is read aloud without repeating itself', (name, words, said) => {
   expect(wordsToSay(name, words)).toBe(said);
+});
+
+test('a name with a long word is noticed', () => {
+  expect(['My peg', 'Toilet', 'Sensory room', 'Our playground'].map(hasLongWord)).toEqual([false, false, false, true]);
 });

@@ -2,6 +2,7 @@ import { places } from '../content/content.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { lookAddress } from './look.ts';
+import { hasLongWord } from './words.ts';
 
 /** Fills the first page's buttons. They are links, so the phone's back button works. */
 export function fillBoard() {
@@ -16,6 +17,7 @@ export function fillBoard() {
 
       const label = document.createElement('span');
       label.textContent = name;
+      label.classList.toggle('long', hasLongWord(name));
 
       const button = document.createElement('a');
       button.className = 'button';

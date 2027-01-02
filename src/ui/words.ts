@@ -12,3 +12,6 @@ export function wordsAfterName(name: string, words: string): string {
   const text = words.trim();
   return text.toLowerCase().startsWith(start) ? text.slice(start.length).trim() : text;
 }
+
+/** Names with a long word are shown a little smaller where there is less room, so that the word stays whole. */
+export const hasLongWord = (name: string) => name.split(/\s+/).some((word) => word.length > 7);

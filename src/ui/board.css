@@ -93,10 +93,11 @@
   display: grid;
   flex: 1;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: minmax(6.5rem, 1fr);
+  grid-auto-rows: minmax(max-content, 1fr);
   gap: 0.6rem;
   width: 100%;
   max-width: 82rem;
+  min-height: max-content;
   max-height: 24rem;
   margin: 0 auto;
   padding: 0 1rem;
@@ -110,9 +111,16 @@
 }
 .board li .button {
   gap: 0.25rem;
+  min-height: 6.5rem;
   padding: 0.4rem;
   border-radius: 1.25rem;
   font-size: 1.0625rem;
+}
+.board li:nth-child(-n + 3) .long {
+  font-size: min(3.7vw, 1.0625rem);
+}
+.board li .button img {
+  min-height: 2.5rem; /* a long name never squashes the symbol */
 }
 
 /* A chunky button: the thick edge underneath makes it look ready to press. */
@@ -219,6 +227,9 @@
     padding: 0.6rem;
     font-size: 1.25rem;
   }
+  .board li .button .long {
+    font-size: min(1.25rem, 2.1vw);
+  }
 }
 
 /* Wider than tall, such as a laptop: the classroom takes all the height the title and places leave. */
@@ -286,6 +297,9 @@
   .board li .button {
     padding: 0.3rem;
     font-size: 1rem;
+  }
+  .board li .button .long {
+    font-size: min(1rem, 2vw);
   }
   .board .small-link {
     grid-area: about;

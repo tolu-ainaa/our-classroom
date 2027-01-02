@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB" class="govuk-template">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2b2745" />
+    <title>Change the words – Our Classroom</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/teacher/page.scss" />
+  </head>
+  <body class="govuk-template__body">
+    <a href="#main" class="govuk-skip-link">Skip to main content</a>
+    <div class="govuk-generic-header">
+      <div class="govuk-generic-header__container govuk-width-container">
+        <div class="govuk-generic-header__logo">
+          <a href="/" class="govuk-generic-header__homepage-link">Our Classroom</a>
+        </div>
+      </div>
+    </div>
+    <div class="govuk-width-container">
+      <a id="back" href="/teacher.html" class="govuk-back-link" hidden>Back to all places</a>
+      <main id="main" class="govuk-main-wrapper" tabindex="-1">
+        <div id="message"></div>
+
+        <section id="closed" hidden>
+          <h1 class="govuk-heading-l">You can't change the words just now</h1>
+          <p id="closed-why" class="govuk-body"></p>
+          <p class="govuk-body"><a class="govuk-link" href="/">Go to the classroom</a></p>
+        </section>
+
+        <section id="list" hidden>
+          <h1 class="govuk-heading-l">Change the words</h1>
+          <p class="govuk-body">These are the five places pupils and families see.</p>
+          <p id="last-saved" class="govuk-body"></p>
+          <div id="cards"></div>
+        </section>
+
+        <form id="form" novalidate hidden>
+          <span class="govuk-caption-l">Change the words</span>
+          <h1 id="form-name" class="govuk-heading-l"></h1>
+
+          <div class="govuk-form-group govuk-character-count">
+            <label class="govuk-label govuk-label--s" for="name">Name on the button</label>
+            <div id="name-hint" class="govuk-hint">Two or three short words, such as "My peg".</div>
+            <input class="govuk-input govuk-input--width-20 govuk-js-character-count" id="name" type="text" autocomplete="off" aria-describedby="name-hint name-info" />
+            <div id="name-info" class="govuk-hint govuk-character-count__message"></div>
+          </div>
+          <div class="govuk-form-group govuk-character-count">
+            <label class="govuk-label govuk-label--s" for="pupilWords">Words for pupils</label>
+            <div id="pupilWords-hint" class="govuk-hint">Short, everyday words. "Hear it" reads them aloud.</div>
+            <textarea class="govuk-textarea govuk-js-character-count" id="pupilWords" rows="2" autocomplete="off" aria-describedby="pupilWords-hint pupilWords-info"></textarea>
+            <div id="pupilWords-info" class="govuk-hint govuk-character-count__message"></div>
+          </div>
+          <div class="govuk-form-group govuk-character-count">
+            <label class="govuk-label govuk-label--s" for="adultWords">Words for teachers and families</label>
+            <div id="adultWords-hint" class="govuk-hint">These are under "For grown-ups". Leave out pupils' names, as families share this page.</div>
+            <textarea class="govuk-textarea govuk-js-character-count" id="adultWords" rows="4" autocomplete="off" aria-describedby="adultWords-hint adultWords-info"></textarea>
+            <div id="adultWords-info" class="govuk-hint govuk-character-count__message"></div>
+          </div>
+          <div class="govuk-form-group govuk-character-count">
+            <label class="govuk-label govuk-label--s" for="description">What the <span id="media-kind"></span> shows</label>
+            <div id="description-hint" class="govuk-hint">For people who can't see it. Screen readers read this aloud.</div>
+            <textarea class="govuk-textarea govuk-js-character-count" id="description" rows="4" autocomplete="off" aria-describedby="description-hint description-info"></textarea>
+            <div id="description-info" class="govuk-hint govuk-character-count__message"></div>
+          </div>
+
+          <p class="govuk-body">Pupils and families see your change as soon as you save it.</p>
+          <div class="govuk-button-group">
+            <button type="submit" class="govuk-button">Save</button>
+            <a class="govuk-link" href="/teacher.html">Cancel</a>
+          </div>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="/src/teacher/page.ts"></script>
+  </body>
+</html>

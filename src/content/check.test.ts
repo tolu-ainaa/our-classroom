@@ -34,6 +34,12 @@ test('words exactly at the limit are allowed', () => {
   expect(changed((p) => (p.table.pupilWords = 'a'.repeat(LIMITS.pupilWords)))).toEqual([]);
 });
 
+test('a name with one very long word is refused, as it would not fit on a button', () => {
+  const message = '"Physiotherapist" is too long to fit on a button. Use words of 10 letters or fewer.';
+  expect(changed((p) => (p.pegs.name = 'Physiotherapist'))).toEqual([{ place: 'pegs', field: 'name', message }]);
+  expect(changed((p) => (p.pegs.name = 'Our playground'))).toEqual([]);
+});
+
 test('a symbol we do not have is reported', () => {
   const message = 'There is no symbol called "cot". The symbols page shows the ones to choose from.';
   expect(changed((p) => (p.pegs.symbol = 'cot'))).toEqual([{ place: 'pegs', field: 'symbol', message }]);

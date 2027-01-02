@@ -15,7 +15,7 @@ import { SETTINGS_ADDRESS, setUpSettings } from './settings.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
 import { setUpWalk, walkInAddress } from './walk.ts';
-import { wordsAfterName, wordsToSay } from './words.ts';
+import { hasLongWord, wordsAfterName, wordsToSay } from './words.ts';
 
 type Place = (typeof places)[number];
 
@@ -154,6 +154,7 @@ function fillPlace({ id, name, pupilWords, adultWords, symbol }: Place) {
   pages.place.dataset.place = id;
   for (const picture of document.querySelectorAll<HTMLImageElement>('.place-symbol')) picture.src = symbolUrl(symbol);
   find('#place-name').textContent = name;
+  find('#place-name').classList.toggle('long', hasLongWord(name));
   const words = wordsAfterName(name, pupilWords);
   find('#place-words').textContent = words;
   find('#place-words').hidden = words === '';
