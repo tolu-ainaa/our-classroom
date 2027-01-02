@@ -1,3 +1,4 @@
+import { hideCalmCorner } from '../content/content.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import type { RoomViewOptions, Still, View, createRoomView } from '../scene/room-view.ts';
 import { find } from './dom.ts';
@@ -61,6 +62,7 @@ watchForLoss();
 async function makeView(): Promise<RoomView> {
   const options: RoomViewOptions = {
     wantsLessMovement,
+    hideCalmCorner,
     onStill: (still) => {
       for (const watch of watchers) watch(still, (position: Position) => ready.find(position));
     },
@@ -139,10 +141,10 @@ export async function showStage(page: HTMLElement, room: RoomId, to: View, label
   }
 }
 
-/** Stops the 3D view when no room is on screen. */
-export function restStage() {
+/** Stops the 3D view when no room is on screen. `resting` is for "Quiet", so that somebody walking can carry on afterwards. */
+export function restStage(resting = false) {
   request++;
   again = undefined;
   arriving = false;
-  withStage((ready) => ready.sleep());
+  withStage((ready) => ready.sleep(resting));
 }

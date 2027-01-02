@@ -94,3 +94,9 @@ test('a broken file says which line to look at', () => {
 test.each(['null', '[]', '{}', '{"version": 1, "places": []}'])('%s is refused without crashing', (bad) => {
   expect(() => parseContent(bad)).toThrow(/list of places is missing/);
 });
+
+test('a classroom can have no calm corner, and nothing but true will do', () => {
+  const content = JSON.parse(text);
+  expect(checkContent({ ...content, hideCalmCorner: true })).toEqual([]);
+  expect(checkContent({ ...content, hideCalmCorner: 'yes' })).toEqual([{ field: 'hideCalmCorner', message: 'This must be true, or left out.' }]);
+});

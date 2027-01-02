@@ -14,7 +14,7 @@ One rule settled most arguments: when two choices conflicted, the more predictab
 
 ## How teachers update content
 
-A teacher opens a web page, presses **Change** beside a place, and edits its name, words, symbol or photo. They **Preview** the real pupil page, then **Publish**. **Undo** and **Older versions** put things back. There is no code and no file to edit.
+A teacher opens a web page, presses **Change** beside a place, and edits its name, words, symbol or photo. They **Preview** the real pupil page, then **Publish**. **Undo** and **Older versions** put things back. There is no code and no file to edit. They can also leave out the calm corner, if the real room doesn't have one.
 
 - Mistakes are explained beside the box, before the preview opens.
 - Photos are made smaller in the browser, and the location saved inside them is removed.

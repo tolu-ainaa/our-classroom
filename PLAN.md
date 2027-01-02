@@ -2,7 +2,7 @@
 
 Status: **approved on 31 December 2026.** Three mini games were asked for after commit 4, walking around after commit 9, and a new first page after commit 14, which took it from 27 commits to 32. Each commit is checked, pushed to GitHub, and then waits for "Start commit N".
 
-**All 32 are finished.** One extra was added before the last: holding the switch to reach "Quiet". One idea below wasn't built: letting teachers hide the calm corner.
+**All 32 are finished.** Two things were added as extra commits: holding the switch to reach "Quiet", and letting teachers hide the calm corner.
 
 ## What we are building
 

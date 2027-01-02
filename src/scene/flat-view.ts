@@ -26,7 +26,7 @@ async function loadPicture(url: string): Promise<HTMLImageElement> {
  * Does the same job as room-view.ts on a device that can't show 3D. Every view is a still picture, and the
  * bubbles, the basketball and a pupil's own drawing are drawn on top. Only walking around needs real 3D.
  */
-export function createFlatView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill }: RoomViewOptions) {
+export function createFlatView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill, hideCalmCorner }: RoomViewOptions) {
   const pen = canvas.getContext('2d')!;
   let request = 0;
   let current: { room: RoomId; spot: Exclude<View, 'walk'> } | undefined;
@@ -87,7 +87,7 @@ export function createFlatView(canvas: HTMLCanvasElement, { wantsLessMovement, o
 
   const loadBest = async () => {
     const still = bestStill();
-    return { still, picture: await loadPicture(stillUrl(still)) };
+    return { still, picture: await loadPicture(stillUrl(still, hideCalmCorner)) };
   };
 
   new ResizeObserver(async () => {

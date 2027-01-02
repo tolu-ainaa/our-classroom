@@ -54,7 +54,10 @@ export function stillFor(room: RoomId, spot: Spot, aspect: number): Still {
   return stills.filter(({ least }) => least <= aspect).pop() ?? stills[0]!;
 }
 
-export const stillUrl = ({ name }: Still) => `/pictures/stills/${name}.webp`;
+/** The pictures with the calm corner in them. Each has another without it, for classrooms that don't have one. */
+export const SHOWS_CALM: readonly string[] = ['classroom-tall', 'classroom-square', 'classroom-wide', 'table-tall', 'table-wide', 'board-tall'];
+
+export const stillUrl = ({ name }: Still, hideCalmCorner = false) => `/pictures/${hideCalmCorner && SHOWS_CALM.includes(name) ? 'no-calm' : 'stills'}/${name}.webp`;
 
 /** Where a picture goes in a window, in the window's own units. */
 export type Frame = { left: number; top: number; width: number; height: number };

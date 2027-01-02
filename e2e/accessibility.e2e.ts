@@ -20,7 +20,7 @@ test.describe('axe finds no problems on', () => {
       await expectNoProblems(page);
     });
   }
-  for (const address of ['symbols.html', 'teacher.html', 'teacher.html?place=pegs', 'teacher.html?versions']) {
+  for (const address of ['symbols.html', 'teacher.html', 'teacher.html?place=pegs', 'teacher.html?place=calm-corner', 'teacher.html?versions']) {
     test(address, async ({ page }) => {
       await page.goto(`/${address}`);
       await expect(page.locator('h1:visible')).toHaveCount(1);

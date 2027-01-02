@@ -34,6 +34,11 @@ export function withChanges(content: ClassroomContent, id: PlaceId, words: Words
   return { ...content, places: { ...content.places, [id]: changed } };
 }
 
+/** The whole classroom, with or without its calm corner. */
+export function withCalmCorner({ hideCalmCorner, ...rest }: ClassroomContent, shown: boolean): ClassroomContent {
+  return shown ? rest : { ...rest, hideCalmCorner: true };
+}
+
 /** True if nothing is different, so there is nothing to publish. */
 export const isSamePlace = (a: PlaceContent, b: PlaceContent) =>
   a.symbol === b.symbol && a.media?.kind === b.media?.kind && a.media?.file === b.media?.file && BOXES.every((box) => wordsOf(a)[box] === wordsOf(b)[box]);

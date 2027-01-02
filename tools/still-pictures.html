@@ -5,7 +5,8 @@
   <!--
     Takes the pictures that stand in for the 3D rooms on a device that can't show them. Do this again if a model
     or a view changes: run `npm run dev`, open http://localhost:5185/tools/still-pictures.html, save the pictures
-    into public/pictures/stills, and save stills.json into src/scene.
+    into public/pictures/stills, and save stills.json into src/scene. Then open the same page with ?no-calm at the end,
+    and save those into public/pictures/no-calm.
   -->
   <style>
     img { height: 12rem; background: #cfe8f7; }
@@ -14,7 +15,7 @@
   <script type="module">
     import { shotOf } from '/src/scene/framing.ts';
     import { createRoomView } from '/src/scene/room-view.ts';
-    import { STILL_HEIGHT, STILL_VIEWS, stillsOf } from '/src/scene/stills.ts';
+    import { SHOWS_CALM, STILL_HEIGHT, STILL_VIEWS, stillsOf } from '/src/scene/stills.ts';
 
     const add = (name, url, inside) => {
       const link = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -22,9 +23,11 @@
       document.body.append(link, ' ');
     };
 
+    const hideCalmCorner = location.search === '?no-calm';
     const shots = {};
     for (const [room, spot] of STILL_VIEWS) {
       for (const { name, least, most } of stillsOf(room, spot)) {
+        if (hideCalmCorner && !SHOWS_CALM.includes(name)) continue;
         const { from, to, angle } = shotOf(room, spot, least);
         const tidy = (point) => point.toArray().map((part) => Number(part.toFixed(4)));
         shots[name] = { from: tidy(from), to: tidy(to), angle };
@@ -36,6 +39,7 @@
           const view = createRoomView(canvas, {
             wantsLessMovement: () => true,
             onStill: (still) => still?.spot === spot && done(canvas.toDataURL('image/webp', 0.8)),
+            hideCalmCorner,
             stills: { aspect: least },
           });
           view.go(room, spot);
@@ -45,7 +49,7 @@
         add(`${name}.webp`, url, Object.assign(new Image(), { src: url, alt: name }));
       }
     }
-    add('stills.json', `data:application/json,${encodeURIComponent(`${JSON.stringify(shots, null, 2)}\n`)}`, 'stills.json');
+    if (!hideCalmCorner) add('stills.json', `data:application/json,${encodeURIComponent(`${JSON.stringify(shots, null, 2)}\n`)}`, 'stills.json');
     document.title = 'Ready';
   </script>
 </html>

@@ -1,10 +1,11 @@
 import { CharacterCount } from 'govuk-frontend';
 import { checkContent, LIMITS } from '../content/check.ts';
-import { readDraft, saveDraft } from '../content/draft.ts';
+import { readDraft } from '../content/draft.ts';
 import type { PlaceId } from '../content/places.ts';
 import { isOwnSymbol, isSymbolId, SYMBOLS, symbolUrl } from '../symbols/symbols.ts';
 import { find } from '../ui/dom.ts';
 import { make, showErrors, stillOf } from './parts.ts';
+import { goToPreview } from './preview.ts';
 import { sendPicture, type Refused, type Saved } from './saving.ts';
 import { shrink, sizeInWords } from './shrink.ts';
 import { BOXES, isSamePlace, PARTS, partFor, withChanges, wordsOf, type Part, type Pictures, type Words } from './words-form.ts';
@@ -172,13 +173,7 @@ export function openForm({ content, number }: Saved, id: PlaceId) {
       location.assign(`/teacher.html?same=${id}`);
       return undefined;
     }
-    try {
-      saveDraft({ place: id, basedOn: number, content: changed });
-    } catch {
-      return { message: "The preview can't open, because this browser is set to store nothing. Turn on site data for this page, then try again." };
-    }
-    location.assign(`/teacher.html?preview=${id}`);
-    return undefined;
+    return goToPreview({ place: id, basedOn: number, content: changed });
   }
 
   /** Lists everything to fix at the top, and puts each message beside its box too. */

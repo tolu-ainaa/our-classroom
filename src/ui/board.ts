@@ -1,4 +1,5 @@
-import { isPreview, places } from '../content/content.ts';
+import { hideCalmCorner, isPreview, places } from '../content/content.ts';
+import { withoutCalmCorner } from '../content/pictures.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { lookAddress } from './look.ts';
@@ -7,6 +8,13 @@ import { hasLongWord } from './words.ts';
 /** Fills the first page's buttons. They are links, so the phone's back button works. */
 export function fillBoard() {
   find('#board .small-link').hidden = isPreview; // it leads out of the preview
+  if (hideCalmCorner) {
+    // The server has usually done this already, but a teacher's preview only exists in their browser.
+    const wide = find<HTMLSourceElement>('.welcome source');
+    const picture = find<HTMLImageElement>('.welcome picture img');
+    wide.srcset = withoutCalmCorner(wide.srcset);
+    picture.src = withoutCalmCorner(picture.getAttribute('src')!);
+  }
   find<HTMLAnchorElement>('#look-around').href = lookAddress('classroom');
   find<HTMLImageElement>('#look-around img').src = symbolUrl('look');
 

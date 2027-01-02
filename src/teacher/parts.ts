@@ -1,5 +1,13 @@
 import { ErrorSummary, NotificationBanner } from 'govuk-frontend';
+import type { ClassroomContent } from '../content/check.ts';
+import type { Subject } from '../content/draft.ts';
+import { CALM_CORNER } from '../content/places.ts';
 import { find } from '../ui/dom.ts';
+
+export const nameOf = (content: ClassroomContent, id: Subject) => (id === CALM_CORNER.id ? CALM_CORNER.name : content.places[id].name);
+
+/** The pupils' page that shows it best. */
+export const pageOf = (id: Subject) => (id === CALM_CORNER.id ? '#look-classroom' : `#${id}`);
 
 /** Makes an element. Words always go in as text, so nothing a teacher types can become part of the page's code. */
 export function make<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: string, ...inside: (Node | string)[]) {

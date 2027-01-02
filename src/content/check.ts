@@ -17,7 +17,12 @@ export type PlaceContent = {
   media: Media | null;
 };
 
-export type ClassroomContent = { version: 1; places: Record<PlaceId, PlaceContent> };
+export type ClassroomContent = {
+  version: 1;
+  places: Record<PlaceId, PlaceContent>;
+  /** Only there when the real classroom has no calm corner. The "Quiet" button always stays. */
+  hideCalmCorner?: true;
+};
 
 /** Something to fix. `place` and `field` say where, so a form can show the message beside the right box. */
 export type Problem = { place?: string; field?: string; message: string };
@@ -51,6 +56,10 @@ export function checkContent(content: unknown): Problem[] {
   const problems: Problem[] = [];
 
   if (content.version !== 1) problems.push({ field: 'version', message: 'This must be the number 1.' });
+
+  if (content.hideCalmCorner !== undefined && content.hideCalmCorner !== true) {
+    problems.push({ field: 'hideCalmCorner', message: 'This must be true, or left out.' });
+  }
 
   for (const id of Object.keys(places)) {
     if (!PLACES.some((place) => place.id === id)) {

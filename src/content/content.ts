@@ -13,5 +13,8 @@ const draft = isPreview ? readDraft()?.content : undefined;
 
 const content = (draft ?? (saved ? JSON.parse(saved) : firstWords)) as ClassroomContent;
 
+/** True if this classroom has no calm corner, so the rooms and pictures leave it out. */
+export const hideCalmCorner = content.hideCalmCorner === true;
+
 /** Each place's fixed facts and its words together, in the order pupils see them. */
 export const places = PLACES.map((place) => ({ ...place, ...content.places[place.id] }));

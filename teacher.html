@@ -34,6 +34,8 @@
           <p id="last-saved" class="govuk-body"></p>
           <p id="to-versions" class="govuk-body"><a class="govuk-link" href="/teacher.html?versions">Older versions</a></p>
           <div id="cards"></div>
+          <h2 class="govuk-heading-m">In the classroom</h2>
+          <div id="extras"></div>
         </section>
 
         <form id="form" novalidate hidden>
@@ -87,6 +89,33 @@
             <div id="description-info" class="govuk-hint govuk-character-count__message"></div>
           </div>
 
+          <p class="govuk-body">Next, you can see how it looks. Nobody else sees it until you publish it.</p>
+          <div class="govuk-button-group">
+            <button type="submit" class="govuk-button">Preview</button>
+            <a class="govuk-link" href="/teacher.html">Cancel</a>
+          </div>
+        </form>
+
+        <form id="calm-form" novalidate hidden>
+          <span class="govuk-caption-l">Change the classroom</span>
+          <h1 class="govuk-heading-l">Calm corner</h1>
+          <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" aria-describedby="calm-hint">
+              <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Does your classroom have a calm corner?</legend>
+              <div id="calm-hint" class="govuk-hint">It is the soft tent with cushions. The "Quiet" button stays on every page, whatever you choose.</div>
+              <div class="govuk-radios">
+                <div class="govuk-radios__item">
+                  <input class="govuk-radios__input" id="calm-yes" name="calm" type="radio" value="yes" autocomplete="off" />
+                  <label class="govuk-label govuk-radios__label" for="calm-yes">Yes, show it</label>
+                </div>
+                <div class="govuk-radios__item">
+                  <input class="govuk-radios__input" id="calm-no" name="calm" type="radio" value="no" autocomplete="off" aria-describedby="calm-no-hint" />
+                  <label class="govuk-label govuk-radios__label" for="calm-no">No, leave it out</label>
+                  <div id="calm-no-hint" class="govuk-hint govuk-radios__hint">"Quiet" then opens a plain, soft page with the calm symbol.</div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
           <p class="govuk-body">Next, you can see how it looks. Nobody else sees it until you publish it.</p>
           <div class="govuk-button-group">
             <button type="submit" class="govuk-button">Preview</button>

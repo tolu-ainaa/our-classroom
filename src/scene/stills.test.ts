@@ -3,7 +3,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { expect, test } from 'vitest';
 import { HOOP } from '../play/throw.ts';
 import { shotOf } from './framing.ts';
-import { STILL_VIEWS, frameIn, pointIn, stillFor, stillUrl, stillsOf } from './stills.ts';
+import { SHOWS_CALM, STILL_VIEWS, frameIn, pointIn, stillFor, stillUrl, stillsOf } from './stills.ts';
 import type { StillShot } from './stills.ts';
 import shots from './stills.json' with { type: 'json' };
 
@@ -21,6 +21,13 @@ test.each(all)('the picture $still.name was taken from where the 3D camera stand
 test('every picture is there, and small', () => {
   for (const { still } of all) expect(readFileSync(`public${stillUrl(still)}`).length).toBeLessThan(50_000);
   expect(readdirSync('public/pictures/stills')).toHaveLength(all.length);
+});
+
+test('a classroom with no calm corner has pictures of its own, and only where they are different', () => {
+  const others = all.map(({ still }) => stillUrl(still, true)).filter((url) => url.includes('/no-calm/'));
+  expect(others).toHaveLength(SHOWS_CALM.length);
+  for (const url of others) expect(readFileSync(`public${url}`).length).toBeLessThan(50_000);
+  expect(readdirSync('public/pictures/no-calm')).toHaveLength(SHOWS_CALM.length + 2); // and two for the first page
 });
 
 test('a point is in the same place in a picture as three.js says', () => {

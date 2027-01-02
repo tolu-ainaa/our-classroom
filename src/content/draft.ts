@@ -1,8 +1,11 @@
 import type { ClassroomContent } from './check.ts';
-import type { PlaceId } from './places.ts';
+import type { CALM_CORNER, PlaceId } from './places.ts';
+
+/** What a teacher is changing. */
+export type Subject = PlaceId | typeof CALM_CORNER.id;
 
 /** A change nobody has published yet. `basedOn` is the version the teacher started from. */
-export type Draft = { place: PlaceId; basedOn: number; content: ClassroomContent };
+export type Draft = { place: Subject; basedOn: number; content: ClassroomContent };
 
 const DRAFT = 'our-classroom-draft';
 

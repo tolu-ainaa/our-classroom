@@ -2,7 +2,7 @@ import { closeSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, r
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { checkContent, parseContent, picturesIn, type ClassroomContent, type Problem } from '../src/content/check.ts';
-import { PLACES } from '../src/content/places.ts';
+import { CALM_CORNER, PLACES } from '../src/content/places.ts';
 
 /** One saved set of words. Number 0 is the words that came with the project, which have no date. */
 export type Version = { number: number; savedAt: string | null; content: ClassroomContent };
@@ -59,13 +59,15 @@ export function openStore(folder: string, firstWords: string, isThere: (picture:
     return read(0)!;
   }
 
-  /** Every version, newest first, with the names of the places that were different from the version before it. */
+  /** Every version, newest first, with the names of what was different from the version before it. */
   function list(): { number: number; savedAt: string | null; changed: string[] }[] {
     const versions = [...numbers(), 0].flatMap((number) => read(number) ?? []);
     return versions.map(({ number, savedAt, content }, place) => {
-      const before = versions[place + 1]?.content.places;
-      const changed = PLACES.filter(({ id }) => before && !isDeepStrictEqual(content.places[id], before[id]));
-      return { number, savedAt, changed: changed.map(({ id }) => content.places[id].name) };
+      const before = versions[place + 1]?.content;
+      if (!before) return { number, savedAt, changed: [] };
+      const changed = PLACES.filter(({ id }) => !isDeepStrictEqual(content.places[id], before.places[id])).map(({ id }) => content.places[id].name);
+      if (content.hideCalmCorner !== before.hideCalmCorner) changed.push(CALM_CORNER.name);
+      return { number, savedAt, changed };
     });
   }
 
@@ -81,8 +83,8 @@ export function openStore(folder: string, firstWords: string, isThere: (picture:
     }
 
     const now = latest();
-    const { version, places } = content as ClassroomContent; // anything else that was sent is dropped
-    const words: ClassroomContent = { version, places };
+    const { version, places, hideCalmCorner } = content as ClassroomContent; // anything else that was sent is dropped
+    const words: ClassroomContent = { version, places, ...(hideCalmCorner && { hideCalmCorner }) };
     if (isDeepStrictEqual(words, now.content)) return { saved: now }; // such as Publish pressed twice
     if (basedOn !== now.number) return { refused: 'out-of-date' };
 

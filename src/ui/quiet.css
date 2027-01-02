@@ -47,6 +47,16 @@
   background: #e9eeec;
   filter: saturate(0.55) brightness(0.94);
 }
+/* With no calm corner to show, the calm symbol is there once, and not so big that it stares. */
+.no-corner .window > img {
+  inset: 0;
+  width: min(9rem, 50%);
+  height: min(9rem, 50%);
+  margin: auto;
+}
+.no-corner .name img {
+  display: none;
+}
 .calm .words {
   margin-bottom: 1.5rem;
 }

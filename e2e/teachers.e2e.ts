@@ -48,6 +48,34 @@ test('a teacher changes words, previews, publishes and undoes', async ({ page, c
   await pupilSees('Coat and bag here.');
 });
 
+test('a teacher takes the calm corner out of the classroom, and "Quiet" still works', async ({ page, context }) => {
+  await page.goto(`${home}/teacher.html`);
+  await page.getByRole('link', { name: 'Change Calm corner' }).tap();
+  await page.getByLabel('No, leave it out').check();
+  await page.getByRole('button', { name: 'Preview' }).tap();
+  await expect(page.frameLocator('#preview-frame').locator('#stage canvas')).toHaveClass(/shown/, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Publish' }).tap();
+  await expect(page.getByRole('alert')).toContainText('"Calm corner"');
+
+  const pupil = await context.newPage();
+  const pictures: string[] = [];
+  pupil.on('request', (request) => pictures.push(new URL(request.url()).pathname));
+  await pupil.goto(home);
+  await pupil.waitForLoadState('load');
+  expect(pictures).toContain('/pictures/no-calm/classroom.jpg');
+  expect(pictures).not.toContain('/pictures/classroom.jpg'); // not even for a moment
+  await pupil.getByRole('link', { name: 'Quiet' }).tap();
+  await expect(pupil.getByRole('heading', { name: 'Quiet' })).toBeVisible();
+  await expect(pupil.getByText('Calm corner')).toBeHidden();
+  await pupil.getByRole('link', { name: 'Back' }).tap();
+  await expect(pupil.getByRole('heading', { name: 'Our Classroom' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Undo' }).tap();
+  await expect(page.getByRole('alert')).toContainText('Put back');
+  await pupil.goto(`${home}/?again#calm`);
+  await expect(pupil.getByRole('heading', { name: 'Calm corner' })).toBeVisible();
+});
+
 test('a mistake is explained, and leads to the box to fix', async ({ page }) => {
   await page.goto(`${home}/teacher.html?place=table`);
   await page.getByLabel('Name on the button').fill('');

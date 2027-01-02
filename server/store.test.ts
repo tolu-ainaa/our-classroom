@@ -91,3 +91,13 @@ test('a half-written spare file is ignored', () => {
   writeFileSync(join(folder, '0001.json.part'), '{');
   expect(openStore(folder, FIRST).latest().number).toBe(0);
 });
+
+test('taking out the calm corner is kept, listed by name, and can be put back', () => {
+  const store = openStore(folder, FIRST);
+  const first = store.latest().content;
+  store.save({ ...first, hideCalmCorner: true }, 0);
+  expect(store.latest().content.hideCalmCorner).toBe(true);
+  store.save(first, 1);
+  expect(store.latest().content).toEqual(first);
+  expect(store.list().map(({ changed }) => changed)).toEqual([['Calm corner'], ['Calm corner'], []]);
+});

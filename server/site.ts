@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { withoutCalmCorner } from '../src/content/pictures.ts';
 import { SAVED_WORDS_TAG } from './saved-words.ts';
 
 const TYPES: Record<string, string> = {
@@ -93,6 +94,8 @@ export function pieceOf(range: string, size: number): [start: number, end: numbe
 
 export function withWords(page: string, words: string | undefined): string {
   if (!words) return page;
+  // The right picture of the room from the start, so the calm corner never shows for a moment and then goes.
+  if (JSON.parse(words).hideCalmCorner) page = withoutCalmCorner(page);
   const { type, id } = SAVED_WORDS_TAG;
   // A function, because "$&" in a teacher's sentence would mean something special in plain text.
   return page.replace('</head>', () => `<script type="${type}" id="${id}">${words}</script></head>`);

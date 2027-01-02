@@ -14,3 +14,6 @@ export const PLACES = [
 ] as const satisfies readonly { id: string; room: RoomId; position: Position }[];
 
 export type PlaceId = (typeof PLACES)[number]['id'];
+
+/** Not a place with words of its own, but teachers can say whether their classroom has one. */
+export const CALM_CORNER = { id: 'calm-corner', name: 'Calm corner' } as const;

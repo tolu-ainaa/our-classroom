@@ -57,6 +57,8 @@ export type RoomViewOptions = {
   wantsLessMovement: () => boolean;
   /** Called after each drawing that is standing still, or with nothing while the view is moving. */
   onStill: (still?: Still) => void;
+  /** For a classroom that has no calm corner. */
+  hideCalmCorner?: boolean;
   /**
    * Only for taking the still pictures: frames every view for a window this wide for each 1 tall, and
    * leaves out what flat-view.ts draws by itself.
@@ -68,7 +70,7 @@ export type RoomViewOptions = {
  * Draws one room at a time and moves between places. It only draws when something changes, so
  * a still room uses no battery.
  */
-export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill, stills }: RoomViewOptions) {
+export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill, hideCalmCorner = false, stills }: RoomViewOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // the furniture never moves, so each room's shadows are drawn once
@@ -90,6 +92,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   let open: Room | undefined;
   let current: RoomId | undefined;
   let latest = 0; // goes up with every new request, so an older one knows to give up
+  let rested = false; // somebody has been on the "Quiet" page, in a classroom with no calm corner to show
   let asleep = true; // nobody is looking, so the next visit starts from the whole room
 
   // The camera is at `spot`, or part of the way there from `start`.
@@ -176,7 +179,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   const load = (room: RoomId) => {
     let loading = loaded.get(room);
     if (!loading) {
-      loading = loadRoom(room).then((ready) => {
+      loading = loadRoom(room, hideCalmCorner).then((ready) => {
         if (room === 'classroom') {
           hangOnBoard(ready.model, picture.model);
           ball = makeBall(ready.model);
@@ -267,8 +270,9 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const loading = load(room);
       const arriving = asleep; // from the picture board, with no room on screen yet
       const fromCalm = spot === 'calm' && !arriving;
-      const still = wantsLessMovement() || to === 'calm' || fromCalm; // the calm corner only ever fades in and out
-      asleep = false;
+      const afterRest = fromCalm || rested;
+      const still = wantsLessMovement() || to === 'calm' || afterRest; // "Quiet" only ever fades in and out
+      asleep = rested = false;
       if (to !== 'bubble-tube') bubbling?.stop();
       if (to !== 'basketball') thrower.put(0); // the game starts again at each visit
 
@@ -279,7 +283,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const placeWalker = () => {
         if (to !== 'walk' || stillWalking) return;
         // After a rest, carry on from the same spot.
-        if (!(fromCalm && walkerRoom === room)) walker = startAt(room, wasWalking ? 'door' : 'front');
+        if (!(afterRest && walkerRoom === room)) walker = startAt(room, wasWalking ? 'door' : 'front');
         walkerRoom = room;
       };
 
@@ -351,9 +355,10 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       keepWalking();
     },
 
-    /** Stops moving when somebody leaves. The next visit starts with the whole room. */
-    sleep() {
+    /** Stops moving when somebody leaves. The next visit starts with the whole room, unless they only went for a rest. */
+    sleep(resting = false) {
       latest++;
+      rested = resting;
       asleep = true;
       thrower.put(0);
       wanted = STILL;
@@ -419,9 +424,11 @@ function hangOnBoard(classroom: Group, picture: Group) {
   classroom.add(picture);
 }
 
-async function loadRoom(room: RoomId): Promise<Room> {
+async function loadRoom(room: RoomId, hideCalmCorner: boolean): Promise<Room> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.loadAsync(`/models/${room}.glb`);
+  // Before the floor plan, so that people can walk where it was.
+  if (hideCalmCorner) model.remove(...model.children.filter(({ name }) => name.startsWith('calm-')));
   model.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     object.castShadow = !object.material.transparent;

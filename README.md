@@ -41,13 +41,15 @@ Then open http://localhost:5185.
 
 On the computer running Our Classroom, open **Settings** on the first page and press **Teachers: make changes**, or go to http://localhost:5185/teacher.html.
 
-1. Press **Change** beside one of the five places.
+1. Press **Change** beside one of the five places, or the calm corner.
 2. Type the new words, or choose a new symbol or photo. Each box says how many characters are left.
 3. Press **Preview** to see the real page with your changes, in a frame the size of a phone. Nobody else can see it yet. **Keep editing** goes back, with everything still there.
 4. Press **Publish**. Pupils see the change the next time they open or refresh a page.
 5. If it isn't right, press **Undo**. **Older versions** lists every version, and **Put back** publishes one again in one press.
 
 If something needs fixing, the page says what to change before the preview opens. It asks before you leave with changes you haven't published. Until then they are only in that browser tab, so closing it loses them. A name can have up to 16 characters, and no word in it can be longer than 10 letters, so it always fits on a button on a small phone.
+
+**No calm corner in the real room?** Press **Change** beside "Calm corner", under the five places, and choose **No, leave it out**. It goes from the rooms and every picture. The "Quiet" button stays on every page, and opens a plain, soft page with the calm symbol.
 
 **Symbols:** choose one of the 41 here, or a picture of your own. If pupils already know a symbol, use the same one.
 
@@ -101,7 +103,7 @@ If the device is set to reduce motion, or a helper chooses less movement, the vi
 
 ## Tests and accessibility
 
-`npm test` runs 431 quick tests of the code. `npm run test:browser` runs 56 tests in a real Chrome, which must be installed, on the finished pages. They take about two minutes, and use their own port and folders, so they never touch a school's words.
+`npm test` runs 435 quick tests of the code. `npm run test:browser` runs 58 tests in a real Chrome, which must be installed, on the finished pages. They take about two minutes, and use their own port and folders, so they never touch a school's words.
 
 The browser tests check that:
 
@@ -142,7 +144,7 @@ The times are the middle of three tries in Chrome on a laptop, slowed down 6 tim
 - **Without 3D, still pictures of the same views are used** ([flat-view.ts](src/scene/flat-view.ts)). The symbols, bubble tube, basketball, matching game and a pupil's own drawing all work on top of them. Only walking around needs 3D, so its button goes away. The 3D code isn't downloaded at all.
 - **To use the still pictures on purpose,** such as on a very slow tablet, add `?no-3d` to the address: `http://localhost:5185/?no-3d`.
 
-If a model or a view changes, take the still pictures again with [tools/still-pictures.html](tools/still-pictures.html). A test fails if a view has moved since they were taken.
+If a model or a view changes, take the still pictures again with [tools/still-pictures.html](tools/still-pictures.html), and the first page's with [tools/classroom-picture.html](tools/classroom-picture.html). Each says how, and how to take the ones with no calm corner. A test fails if a view has moved since they were taken.
 
 ## Using a keyboard
 
@@ -190,7 +192,7 @@ Settings never lights up for one switch, so a pupil can't change it by mistake.
 
 ## The "Quiet" button
 
-It is in the same top corner of every page for pupils, and it comes first in the page's order for the Tab key. With one switch, holding the switch down for a second and a half goes straight there. It also lights up near the end of each round. It stops any reading aloud and any movement, and fades to the calm corner in softer colours. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
+It is in the same top corner of every page for pupils, and it comes first in the page's order for the Tab key. With one switch, holding the switch down for a second and a half goes straight there. It also lights up near the end of each round. It stops any reading aloud and any movement, and fades to the calm corner in softer colours, or to the calm symbol if the classroom has no calm corner. Nothing there moves, makes a sound or asks for anything, and there is no time limit. Back returns to the same page, and somebody who was walking carries on from the same spot.
 
 ## The written work
 
@@ -207,7 +209,7 @@ It is in the same top corner of every page for pupils, and it comes first in the
 - **It hasn't been tried** on a real iPad, with a real switch or screen reader, or by a pupil or teacher.
 - **Only English.** [Part C](docs/families-and-english.md) says what families who don't read English would need.
 - **No logins.** Only the computer running the server can make changes, so it isn't ready to go online for teachers.
-- **Teachers can't move furniture, add a place, or hide the extras,** such as the calm corner and the games.
+- **Teachers can't move furniture, add a place, or turn off the extras,** such as the games.
 - **The symbols are for non-profit use only.** A company would need permission from ARASAAC.
 
 ## Use of AI

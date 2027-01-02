@@ -1,20 +1,30 @@
-import { clearDraft, PREVIEW, readDraft } from '../content/draft.ts';
-import type { PlaceId } from '../content/places.ts';
+import { clearDraft, PREVIEW, readDraft, saveDraft, type Draft, type Subject } from '../content/draft.ts';
 import { find } from '../ui/dom.ts';
-import { showErrors } from './parts.ts';
-import { saveWords } from './saving.ts';
+import { nameOf, pageOf, showErrors } from './parts.ts';
+import { saveWords, type Refused } from './saving.ts';
+
+/** Keeps the draft in this tab and opens its preview. Gives what went wrong, if it can't. */
+export function goToPreview(draft: Draft): Refused | undefined {
+  try {
+    saveDraft(draft);
+  } catch {
+    return { message: "The preview can't open, because this browser is set to store nothing. Turn on site data for this page, then try again." };
+  }
+  location.assign(`/teacher.html?preview=${draft.place}`);
+  return undefined;
+}
 
 /** Shows the real pupils' page with the draft in it, before anybody else can see it. */
-export function openPreview(id: PlaceId) {
+export function openPreview(id: Subject) {
   const draft = readDraft();
   const form = `/teacher.html?place=${id}`;
   if (draft?.place !== id) return location.replace(form); // it has been published or cancelled
 
-  const { name } = draft.content.places[id];
+  const name = nameOf(draft.content, id);
   let leaving = false;
   document.title = `${name} – Preview – Our Classroom`;
   find('#preview-name').textContent = name;
-  find<HTMLIFrameElement>('#preview-frame').src = `/${PREVIEW}#${id}`;
+  find<HTMLIFrameElement>('#preview-frame').src = `/${PREVIEW}${pageOf(id)}`;
   find('#preview').hidden = false;
 
   window.addEventListener('beforeunload', (event) => {

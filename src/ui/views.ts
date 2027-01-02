@@ -10,7 +10,7 @@ import { LOOKS, roomInAddress, setUpLook } from './look.ts';
 import { MATCH_ADDRESS, setUpMatch } from './match.ts';
 import { mediaInAddress, setUpPlaceMedia } from './place-media.ts';
 import { setUpOneSwitch } from './one-switch.ts';
-import { QUIET_ADDRESS, setUpQuiet } from './quiet.ts';
+import { QUIET_ADDRESS, QUIET_NAME, setUpQuiet } from './quiet.ts';
 import { SETTINGS_ADDRESS, setUpSettings } from './settings.ts';
 import { restStage, showStage } from './stage.ts';
 import { step } from './trail.ts';
@@ -79,7 +79,7 @@ export function startViews() {
     corners.showPopUp(popUp, move !== 'back');
     placeMedia.showPopUp(media?.place);
     settings.showPopUp(setting);
-    const corner = setting ? 'Settings' : calm ? 'Calm corner' : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
+    const corner = setting ? 'Settings' : calm ? QUIET_NAME : onBoard ? 'My picture' : atHoop ? 'Basketball' : matching ? 'Whiteboard' : inCorner?.name;
     const name = corner ?? (place?.name ?? (room ? LOOKS[room].name : walkRoom && `Walk in the ${LOOKS[walkRoom].name.toLowerCase()}`));
     document.title = name ? `${name}${media ? ` ${media.label.toLowerCase()}` : ''} – Our Classroom` : 'Our Classroom';
     if (move !== 'stay') window.scrollTo(0, 0);
