@@ -4,7 +4,14 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 31 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Browser tests and accessibility checks cover every page. The written answers to the brief are in [docs](#the-written-work). See [the plan](PLAN.md) for what comes next.
+![The classroom from the front: two doors, a picture timetable, a calm corner, a whiteboard, pegs and tables, with an art corner and a sports corner](docs/pictures/classroom.jpg)
+
+- **Pupils** see the classroom first, with picture buttons for five places: their peg, their table, the toilet, the sensory room and the bubble tube. Each goes to the real spot in a 3D room, with a symbol, a few words and "Hear it".
+- **It works by touch, with a keyboard, or with a single switch.** "Quiet" on every page leads to a calm corner.
+- **There is more to explore:** walking around, drawing, colouring, and small games with no timer and no score.
+- **Teachers** change the words, symbols and photos on a simple page, see a preview, publish, and can undo it.
+
+**New to the code?** Read [how it works](EXPLAINED.md). The choices behind it are in [the plan](PLAN.md), and the answers to the brief are in [the written work](#the-written-work).
 
 ## Run it
 
@@ -81,8 +88,6 @@ The 41 symbols are at http://localhost:5185/symbols.html. To add one, find its n
 They are for non-profit use only. See [docs/credits.md](docs/credits.md).
 
 ## The room models
-
-![The classroom from the front: two doors, a picture timetable, a calm corner, a whiteboard, pegs and tables, with an art corner and a sports corner](docs/pictures/classroom.jpg)
 
 ![The sensory room from the front: a bubble tube with a big yellow button, soft mats, a beanbag, a moon light and a cloud of fibre-optic lights](docs/pictures/sensory.jpg)
 
@@ -197,6 +202,14 @@ It is in the same top corner of every page for pupils, and it comes first in the
 | [Challenging the brief](docs/challenge-the-brief.md) | What may be wrong for these pupils |
 | [Changes to the school's words](docs/content-changes.md) | Every change, and questions for the school |
 
+## What isn't done
+
+- **It hasn't been tried** on a real iPad, with a real switch or screen reader, or by a pupil or teacher.
+- **Only English.** [Part C](docs/families-and-english.md) says what families who don't read English would need.
+- **No logins.** Only the computer running the server can make changes, so it isn't ready to go online for teachers.
+- **Teachers can't move furniture, add a place, or hide the extras,** such as the calm corner and the games.
+- **The symbols are for non-profit use only.** A company would need permission from ARASAAC.
+
 ## Use of AI
 
-Built with Claude Code.
+Built with Claude Code, which wrote the code, the tests, the Blender scripts and the first drafts of the writing. The work was split into 32 planned commits, each started and looked at by me before the next. I chose the age range, the look, the phone-first approach, the first page, the mini games and the walking. No real pupil's picture, name or words were used.

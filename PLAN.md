@@ -2,6 +2,8 @@
 
 Status: **approved on 31 December 2026.** Three mini games were asked for after commit 4, walking around after commit 9, and a new first page after commit 14, which took it from 27 commits to 32. Each commit is checked, pushed to GitHub, and then waits for "Start commit N".
 
+**All 32 are finished.** One extra was added before the last: holding the switch to reach "Quiet". One idea below wasn't built: letting teachers hide the calm corner.
+
 ## What we are building
 
 A pupil sees the classroom first, with picture buttons for five places under it, and can go to each one in a 3D classroom or sensory room. A teacher changes the words, symbols and photos on a simple page. When two choices conflict, the more predictable one wins.
