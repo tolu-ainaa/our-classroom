@@ -8,7 +8,15 @@
   grid-template: 'close .' auto 'card card' minmax(0, 1fr) / auto minmax(0, 1fr);
   gap: 0.75rem;
   padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
-  background: color-mix(in srgb, var(--dark) 70%, transparent);
+}
+/* The page behind, seen through a dark colour. */
+.pop-up::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--dark);
+  opacity: 0.7;
 }
 .pop-up .close {
   grid-area: close;

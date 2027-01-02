@@ -5,7 +5,7 @@ import { symbolUrl } from '../symbols/symbols.ts';
 import type { OwnSymbol, SymbolId } from '../symbols/symbols.ts';
 import { CORNERS } from './corners.ts';
 import { find } from './dom.ts';
-import { showStage, watchStage } from './stage.ts';
+import { isFlat, showStage, watchStage } from './stage.ts';
 
 type Look = { name: string; symbol: SymbolId; colour: string; describe: string; next: RoomId };
 
@@ -68,6 +68,7 @@ export function setUpLook() {
     pin.dataset.place = id;
     pin.hidden = true;
     const picture = document.createElement('img');
+    picture.loading = 'lazy'; // not needed until somebody looks around
     picture.src = symbolUrl(symbol);
     picture.alt = '';
     const label = document.createElement('span');
@@ -112,7 +113,8 @@ export function setUpLook() {
       door.dataset.place = LOOKS[next].colour;
       find<HTMLImageElement>('#look-door img').src = symbolUrl(LOOKS[next].symbol);
       find('#look-door span').textContent = LOOKS[next].name;
-      void showStage(canvasWindow, room, 'whole', describe);
+      walk.hidden = isFlat(); // walking needs 3D
+      void showStage(canvasWindow, room, 'whole', describe).then(() => (walk.hidden = isFlat()));
     },
   };
 }

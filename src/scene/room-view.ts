@@ -19,8 +19,7 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Wanted } from '../play/bubbles.ts';
-import { SPOTS, placeAt, secondsOf, throwFrom } from '../play/throw.ts';
-import type { Result, Throw } from '../play/throw.ts';
+import type { Throw } from '../play/throw.ts';
 import { ROOMS } from '../rooms.ts';
 import type { Position, RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
@@ -30,6 +29,9 @@ import { readFloorPlan } from './floor-plan.ts';
 import type { IsFree } from './floor-plan.ts';
 import { VIEW_ANGLE, between, shotOf } from './framing.ts';
 import type { Shot, Spot } from './framing.ts';
+import { createBubbling, createThrower } from './games.ts';
+import type { ThrowEvents } from './games.ts';
+import { createSharpness } from './sharpness.ts';
 import { makeTube } from './tube.ts';
 import { STILL, isAtDoor, look, startAt, walk, walkerShot } from './walking.ts';
 import type { Steps } from './walking.ts';
@@ -43,7 +45,7 @@ export type Still = { room: RoomId; spot: View; atDoor: boolean };
 type Room = { model: Group; isFree: IsFree };
 
 const TRAVEL_MS = 2200;
-const SHOW_WAY_MS = 2500; // how long a throw shows as a still picture, for people who want less movement
+const SETTLE_MS = 300; // how long the view must stand still before it is drawn at its sharpest
 const FADE_MS = 400; // matches .stage canvas in stage.css
 
 /** An example day for the picture timetable, read from left to right. */
@@ -55,13 +57,18 @@ export type RoomViewOptions = {
   wantsLessMovement: () => boolean;
   /** Called after each drawing that is standing still, or with nothing while the view is moving. */
   onStill: (still?: Still) => void;
+  /**
+   * Only for taking the still pictures: frames every view for a window this wide for each 1 tall, and
+   * leaves out what flat-view.ts draws by itself.
+   */
+  stills?: { aspect: number };
 };
 
 /**
  * Draws one room at a time and moves between places. It only draws when something changes, so
  * a still room uses no battery.
  */
-export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill }: RoomViewOptions) {
+export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, onStill, stills }: RoomViewOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // the furniture never moves, so each room's shadows are drawn once
@@ -97,17 +104,16 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   let pace = STILL;
   let walking = false; // true while each step is being drawn
 
-  // The basketball: where it waits, and the throw it is in the middle of.
   let ball: ReturnType<typeof makeBall> | undefined;
-  let ballSpot = 0;
-  let thrown = 0; // goes up with every throw, and when one is cut short
-  let flying = false;
 
   let tube: ReturnType<typeof makeTube> | undefined;
-  let bubbling = false; // true while the bubble tube is being drawn
+  let bubbling: ReturnType<typeof createBubbling> | undefined;
+
+  const sharpness = createSharpness(() => window.devicePixelRatio);
+  let settling: number | undefined;
 
   const viewOf = (room: RoomId, view: View): Shot =>
-    view === 'walk' ? walkerShot(walker, camera.aspect) : shotOf(room, view, camera.aspect);
+    view === 'walk' ? walkerShot(walker, camera.aspect) : shotOf(room, view, stills?.aspect ?? camera.aspect);
 
   const shot = (room: RoomId): Shot => {
     const end = viewOf(room, spot);
@@ -122,8 +128,28 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     camera.position.copy(from);
     camera.lookAt(to);
     picture.show(spot !== 'match'); // the matching game needs an empty board
+    if (stills) {
+      ball?.setShown(spot !== 'basketball');
+      tube?.setShown(spot !== 'bubble-tube');
+    }
     renderer.render(scene, camera);
     onStill(start || asleep ? undefined : { room: current, spot, atDoor: spot === 'walk' && isAtDoor(current, walker) });
+  };
+
+  /** Draws one picture of a movement, and a sharp one when the movement ends. */
+  const drawMoving = () => {
+    sharpness.drew(performance.now());
+    setDots(sharpness.moving());
+    draw();
+    clearTimeout(settling);
+    settling = window.setTimeout(() => setDots(sharpness.still()) && !asleep && draw(), SETTLE_MS);
+  };
+
+  /** Gives back true if that changed anything, which also clears the picture. */
+  const setDots = (dots: number): boolean => {
+    if (renderer.getPixelRatio() === dots) return false;
+    renderer.setPixelRatio(dots);
+    return true;
   };
 
   const jump = (to: View) => {
@@ -134,11 +160,17 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
   new ResizeObserver(() => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return; // hidden
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // more looks no better and costs a lot
+    renderer.setPixelRatio(sharpness.still());
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     draw();
   }).observe(canvas);
+
+  // A tablet may drop the picture while another app is open. three.js puts the room back, except for its shadows.
+  canvas.addEventListener('webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true;
+    draw();
+  });
 
   /** Loads a room once. A failed load is forgotten, so the next try starts again. */
   const load = (room: RoomId) => {
@@ -150,6 +182,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
           ball = makeBall(ready.model);
         } else {
           tube = makeTube(ready.model);
+          bubbling = createBubbling({ show: tube.show, draw: drawMoving, isSeen: () => current === 'sensory' && !asleep, wantsLessMovement });
         }
         return ready;
       });
@@ -181,40 +214,19 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
         const part = Math.min((now - began) / time, 1);
         amount = part * part * (3 - 2 * part);
         if (part === 1) start = undefined;
-        draw();
+        drawMoving();
         if (part < 1) requestAnimationFrame(step);
         else done();
       };
       requestAnimationFrame(step);
     });
 
-  /** Puts the ball down at one of its places, cutting short any throw. */
-  const putBall = (at: number) => {
-    thrown++;
-    flying = false;
-    ballSpot = at;
-    ball?.showWay(undefined);
-    ball?.show(SPOTS[at]!);
-  };
-
-  /** Draws the bubble tube until it has nothing more to do, or until nobody can see it. */
-  const keepBubbling = () => {
-    if (bubbling || !tube) return;
-    bubbling = true;
-    const { step, reset } = tube;
-    let last: number | undefined;
-    const next = (now: number) => {
-      if (current !== 'sensory' || asleep) {
-        bubbling = false;
-        return reset();
-      }
-      bubbling = step(Math.min((now - (last ?? now)) / 1000, 0.1), wantsLessMovement());
-      last = now;
-      draw();
-      if (bubbling) requestAnimationFrame(next);
-    };
-    requestAnimationFrame(next);
-  };
+  const thrower = createThrower({
+    show: (at) => ball?.show(at),
+    showWay: (journey) => ball?.showWay(journey),
+    draw: drawMoving,
+    wantsLessMovement,
+  });
 
   const canWalk = () => spot === 'walk' && !start && !asleep;
 
@@ -240,7 +252,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
         turn: towards(pace.turn, wanted.turn),
       };
       walker = walk(walker, pace, seconds, open.isFree);
-      draw();
+      drawMoving();
       walking = [...Object.values(pace), ...Object.values(wanted)].some((part) => part !== 0);
       if (walking) requestAnimationFrame(step);
     };
@@ -257,8 +269,8 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
       const fromCalm = spot === 'calm' && !arriving;
       const still = wantsLessMovement() || to === 'calm' || fromCalm; // the calm corner only ever fades in and out
       asleep = false;
-      if (to !== 'bubble-tube') tube?.ask({ on: false, colour: 0 }); // it slows down and stops by itself
-      if (to !== 'basketball') putBall(0); // the game starts again at each visit
+      if (to !== 'bubble-tube') bubbling?.stop();
+      if (to !== 'basketball') thrower.put(0); // the game starts again at each visit
 
       // After walking, somebody could be facing any way, so the view fades. Swinging round could make people dizzy.
       const wasWalking = spot === 'walk' && !arriving;
@@ -321,51 +333,15 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     /** Starts the bubble tube, changes its colour or stops it. It only works while somebody is at it. */
     runTube(wanted: Wanted) {
       if (spot !== 'bubble-tube' || asleep) return;
-      tube?.ask(wanted);
-      keepBubbling();
+      bubbling?.ask(wanted);
     },
 
     /** Which of its places the basketball is waiting at. */
-    ballSpot: () => ballSpot,
+    ballSpot: thrower.spot,
 
-    /**
-     * Throws the basketball, unless it is still on its way. `arrived` is called at the hoop,
-     * and `stopped` once the ball is still again, with the place it stopped at.
-     */
-    throwBall(size: Throw, on: { arrived: (result: Result) => void; stopped: (result: Result, spot: number) => void }) {
-      if (flying || spot !== 'basketball' || start || asleep || !ball) return;
-      const moving = ball;
-      const journey = throwFrom(ballSpot, size);
-      const mine = ++thrown;
-      flying = true;
-      const finish = () => {
-        putBall(journey.next);
-        draw();
-        on.stopped(journey.result, ballSpot);
-      };
-
-      if (wantsLessMovement()) {
-        moving.showWay(journey);
-        draw();
-        on.arrived(journey.result);
-        void wait(SHOW_WAY_MS).then(() => mine === thrown && finish());
-        return;
-      }
-      let [time, last, arrived]: [number, number | undefined, boolean] = [0, undefined, false];
-      const step = (now: number) => {
-        if (mine !== thrown) return; // somebody left
-        time += Math.min((now - (last ?? now)) / 1000, 0.1); // after a pause, carry on rather than jump ahead
-        last = now;
-        if (time >= secondsOf(journey)) return finish();
-        moving.show(placeAt(journey, time));
-        draw();
-        if (!arrived && time >= journey.legs[0]!.seconds) {
-          arrived = true;
-          on.arrived(journey.result);
-        }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+    /** Throws the basketball, unless it is still on its way. */
+    throwBall(size: Throw, on: ThrowEvents) {
+      if (spot === 'basketball' && !start && !asleep && ball) thrower.throwBall(size, on);
     },
 
     /** Turns the head, by degrees to the right and up. */
@@ -379,7 +355,7 @@ export function createRoomView(canvas: HTMLCanvasElement, { wantsLessMovement, o
     sleep() {
       latest++;
       asleep = true;
-      putBall(0);
+      thrower.put(0);
       wanted = STILL;
       canvas.classList.remove('shown');
       jump('whole');

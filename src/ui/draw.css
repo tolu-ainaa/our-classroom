@@ -78,7 +78,7 @@
   padding: 0.25rem;
   border: 0;
   border-radius: 1.25rem;
-  background: color-mix(in srgb, var(--edge) 22%, #fff);
+  background: linear-gradient(rgb(255 255 255 / 0.78) 0 0), var(--edge);
 }
 .tools label {
   position: relative;

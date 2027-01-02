@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="UTF-8" />
+  <title>Take the still pictures</title>
+  <!--
+    Takes the pictures that stand in for the 3D rooms on a device that can't show them. Do this again if a model
+    or a view changes: run `npm run dev`, open http://localhost:5185/tools/still-pictures.html, save the pictures
+    into public/pictures/stills, and save stills.json into src/scene.
+  -->
+  <style>
+    img { height: 12rem; background: #cfe8f7; }
+  </style>
+  <body></body>
+  <script type="module">
+    import { shotOf } from '/src/scene/framing.ts';
+    import { createRoomView } from '/src/scene/room-view.ts';
+    import { STILL_HEIGHT, STILL_VIEWS, stillsOf } from '/src/scene/stills.ts';
+
+    const add = (name, url, inside) => {
+      const link = Object.assign(document.createElement('a'), { href: url, download: name });
+      link.append(inside);
+      document.body.append(link, ' ');
+    };
+
+    const shots = {};
+    for (const [room, spot] of STILL_VIEWS) {
+      for (const { name, least, most } of stillsOf(room, spot)) {
+        const { from, to, angle } = shotOf(room, spot, least);
+        const tidy = (point) => point.toArray().map((part) => Number(part.toFixed(4)));
+        shots[name] = { from: tidy(from), to: tidy(to), angle };
+
+        const canvas = document.createElement('canvas');
+        canvas.style.cssText = `position: fixed; left: -9999px; width: ${STILL_HEIGHT * most}px; height: ${STILL_HEIGHT}px`;
+        document.body.append(canvas);
+        const url = await new Promise((done) => {
+          const view = createRoomView(canvas, {
+            wantsLessMovement: () => true,
+            onStill: (still) => still?.spot === spot && done(canvas.toDataURL('image/webp', 0.8)),
+            stills: { aspect: least },
+          });
+          view.go(room, spot);
+        });
+        canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); // a browser allows only a few at once
+        canvas.remove();
+        add(`${name}.webp`, url, Object.assign(new Image(), { src: url, alt: name }));
+      }
+    }
+    add('stills.json', `data:application/json,${encodeURIComponent(`${JSON.stringify(shots, null, 2)}\n`)}`, 'stills.json');
+    document.title = 'Ready';
+  </script>
+</html>

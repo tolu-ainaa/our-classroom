@@ -2,7 +2,7 @@ import type { RoomId } from '../rooms.ts';
 import { symbolUrl } from '../symbols/symbols.ts';
 import { find } from './dom.ts';
 import { LOOKS, lookAddress } from './look.ts';
-import { showStage, watchStage, withStage } from './stage.ts';
+import { isFlat, showStage, watchStage, withStage } from './stage.ts';
 
 /** The address for walking in a room: /#walk-classroom or /#walk-sensory. */
 export const walkAddress = (room: RoomId) => `#walk-${room}`;
@@ -164,12 +164,16 @@ export function setUpWalk() {
       door.dataset.place = LOOKS[next].colour;
       find<HTMLImageElement>('#walk-door img').src = symbolUrl(LOOKS[next].symbol);
       find('#walk-door span').textContent = LOOKS[next].name;
-      void showStage(
+      const opening = showStage(
         room3d,
         room,
         'walk',
         `Inside the ${LOOKS[room].name.toLowerCase()}. Use the arrow keys to walk and turn, and Page Up and Page Down to look up and down. Back leads to buttons for each place.`,
       );
+      // Walking needs real 3D. Without it, go to the same room's pictures and buttons instead.
+      void opening.then(() => {
+        if (isFlat() && location.hash === walkAddress(room)) location.replace(lookAddress(room));
+      });
     },
     close: letGo,
   };

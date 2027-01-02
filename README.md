@@ -4,7 +4,7 @@ A 3D preview of a special school classroom and its sensory room, designed for ph
 
 This is a practice project. The school and companies in [the brief](BRIEF.md) are fictional.
 
-**So far:** commit 28 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. Next, making it lighter and faster on older iPads, and a way to use it without 3D. See [the plan](PLAN.md) for what comes next.
+**So far:** commit 29 of 32, a first page that opens on a big picture of the classroom, a page for each of the five places with its words read aloud, and both rooms in 3D. Each picture button goes to its real place in the room, and there is a way to walk around. A "Quiet" button on every page leads to the calm corner. The art corner has a pop-up of crayon drawings to look through, pictures to colour in, and paper to draw on. A drawing can be pinned on the classroom's whiteboard, and is kept on that device only. The sports corner has pictures of play, a ball to bounce, and a basketball game played with the 3D hoop in the classroom. The whiteboard has a matching game, "Find the coat", that leads to each of the five places. In the sensory room, the bubble tube starts, slowly changes colour and stops. The pegs have a photo, and the sensory room has a short video with captions that plays only when pressed. Both are made from our own 3D rooms, so no real pupil is in them. Everything works with only a keyboard, and a clear ring shows where you are. It all works with a single switch too: the choices light up in turn, and one press picks. Helpers can set the speed, the switch key, symbols only and less movement. A small server saves changes to the words and keeps every older version. Teachers change the words, symbols and photos on a simple page, with clear messages if something needs fixing. They see a preview first, then publish, and can undo it or put back any older version. It is lighter on older iPads, and everything except walking around works without 3D. Next, the full set of tests and an accessibility check. See [the plan](PLAN.md) for what comes next.
 
 ## Run it
 
@@ -92,6 +92,27 @@ Made by two scripts, [models/build_classroom.py](models/build_classroom.py) and 
 Each picture button on the board takes the camera to that place. "Look around" shows the whole classroom, with a symbol to press over each place, and one big button for the other room. The camera moves by itself along set paths, so nobody can get lost. **Walk** is for pupils who want to explore. On a phone or tablet, a joystick walks and turns, and sliding a thumb on the room looks around. On a computer there is no joystick: W, A, S and D walk, the arrow keys walk and turn, and holding and sliding the mouse looks around. Nobody can walk through walls or furniture: the app works out where there is room from the shapes in the model. Back always leaves in one press.
 
 If the device is set to reduce motion, or a helper chooses less movement, the view fades instead of moving. The 3D code, about 165 KB, is only downloaded when somebody opens a room or a place.
+
+## Older iPads, and no 3D
+
+It is built for iPadOS 15.6 and later, which is as far as an iPad Air 2 or iPad mini 4 can go. It hasn't been tried on a real one yet.
+
+| | Before | After |
+|---|---|---|
+| First page, everything it downloads | 506 KB | 289 KB |
+| First page, time to load | 0.9 seconds | 0.6 seconds |
+| Bubble tube on a very slow screen | 10 pictures a second | 31 pictures a second |
+| Starts the 3D on iPadOS 15 | No: the code was too new | Should: the code is rewritten for it |
+
+The times are the middle of three tries in Chrome on a laptop, slowed down 6 times, with a 10 Mbps connection. The very slow screen is the same laptop drawing without its graphics chip.
+
+- **Pictures for other pages wait until they are needed,** so the first page opens sooner.
+- **On a slow device, a moving view is drawn with fewer dots.** It is sharp again as soon as it stands still. Fast devices always stay sharp.
+- **If a tablet drops the 3D** while another app is open, the room comes back by itself. If it can't, still pictures take over.
+- **Without 3D, still pictures of the same views are used** ([flat-view.ts](src/scene/flat-view.ts)). The symbols, bubble tube, basketball, matching game and a pupil's own drawing all work on top of them. Only walking around needs 3D, so its button goes away. The 3D code isn't downloaded at all.
+- **To use the still pictures on purpose,** such as on a very slow tablet, add `?no-3d` to the address: `http://localhost:5185/?no-3d`.
+
+If a model or a view changes, take the still pictures again with [tools/still-pictures.html](tools/still-pictures.html). A test fails if a view has moved since they were taken.
 
 ## Using a keyboard
 

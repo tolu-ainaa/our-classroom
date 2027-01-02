@@ -28,6 +28,7 @@
     <main>
       <!-- First on the page, so keyboard and switch users reach it first. -->
       <a id="quiet" class="quiet" data-place="calm" hidden><img class="calm-symbol" alt="" />Quiet</a>
+      <!-- Pictures on other pages are lazy, so the first page doesn't wait for them. -->
       <section id="board" class="board">
         <h1>Our Classroom</h1>
         <div class="welcome">
@@ -83,22 +84,22 @@
       </div>
       <section id="place" class="place" hidden>
         <a class="back" href="#">Back</a>
-        <div class="window"><img class="place-symbol" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="place-symbol" alt="" width="500" height="500" /></div>
         <div class="name">
-          <img class="place-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" class="place-symbol" alt="" width="500" height="500" />
           <h1 id="place-name" tabindex="-1"></h1>
         </div>
         <p id="place-words" class="words"></p>
         <div id="tube" hidden>
-          <button id="tube-press" class="button" type="button"><img alt="" /><span></span></button>
-          <button id="tube-stop" class="button" type="button" hidden><img alt="" /><span>Stop</span></button>
+          <button id="tube-press" class="button" type="button"><img loading="lazy" alt="" /><span></span></button>
+          <button id="tube-stop" class="button" type="button" hidden><img loading="lazy" alt="" /><span>Stop</span></button>
           <div id="tube-yellow"></div>
           <p id="tube-message" class="only-heard" aria-live="polite"></p>
         </div>
         <div class="hear">
           <div class="row">
-            <button id="hear-it" type="button" hidden><img alt="" /><span>Hear it</span></button>
-            <a id="open-media" class="button" hidden><span class="picture"><img alt="" /></span><span class="label"></span></a>
+            <button id="hear-it" type="button" hidden><img loading="lazy" alt="" /><span>Hear it</span></button>
+            <a id="open-media" class="button" hidden><span class="picture"><img loading="lazy" alt="" /></span><span class="label"></span></a>
           </div>
           <p id="hear-it-message" aria-live="polite"></p>
         </div>
@@ -128,15 +129,15 @@
           <div id="look-pins"></div>
         </div>
         <div class="choices">
-          <a id="look-walk" class="button" data-place="walk"><img alt="" /><span>Walk</span></a>
-          <a id="look-door" class="button"><img alt="" /><span></span></a>
+          <a id="look-walk" class="button" data-place="walk"><img loading="lazy" alt="" /><span>Walk</span></a>
+          <a id="look-door" class="button"><img loading="lazy" alt="" /><span></span></a>
         </div>
       </section>
       <section id="walk" class="walk" data-place="walk" hidden>
         <a class="back">Back</a>
         <h1 id="walk-name" tabindex="-1" aria-live="polite"></h1>
         <div class="window">
-          <a id="walk-door" class="button" hidden><img alt="" /><span></span></a>
+          <a id="walk-door" class="button" hidden><img loading="lazy" alt="" /><span></span></a>
         </div>
         <div class="controls">
           <div class="joystick" aria-hidden="true">
@@ -168,15 +169,15 @@
       </section>
       <section id="art" class="place" data-place="art" hidden>
         <a class="back" href="#">Back</a>
-        <div class="window"><img class="corner-symbol" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="corner-symbol" alt="" width="500" height="500" /></div>
         <div class="name">
-          <img class="corner-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" class="corner-symbol" alt="" width="500" height="500" />
           <h1 id="art-name" tabindex="-1">Art corner</h1>
         </div>
         <div class="activities">
-          <a class="button" href="#drawings"><img alt="" /><span>Drawings</span></a>
-          <a class="button" href="#colouring"><img alt="" /><span>Colouring</span></a>
-          <a class="button" href="#draw"><img class="draw-symbol" alt="" /><span>Draw</span></a>
+          <a class="button" href="#drawings"><img loading="lazy" alt="" /><span>Drawings</span></a>
+          <a class="button" href="#colouring"><img loading="lazy" alt="" /><span>Colouring</span></a>
+          <a class="button" href="#draw"><img loading="lazy" class="draw-symbol" alt="" /><span>Draw</span></a>
         </div>
         <details>
           <summary>For grown-ups</summary>
@@ -186,7 +187,7 @@
       <div id="drawings" class="pop-up" data-place="art" role="dialog" aria-labelledby="drawing-name" hidden>
         <a class="back close" href="#art">Close</a>
         <div class="card drawing">
-          <img id="drawing" alt="" width="400" height="300" />
+          <img loading="lazy" id="drawing" alt="" width="400" height="300" />
           <div aria-live="polite">
             <h2 id="drawing-name" tabindex="-1"></h2>
             <p id="drawing-count"></p>
@@ -230,9 +231,9 @@
       </div>
       <section id="my-picture" class="place" data-place="art" hidden>
         <a class="back" href="#draw">Back</a>
-        <div class="window"><img class="draw-symbol" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="draw-symbol" alt="" width="500" height="500" /></div>
         <div class="name">
-          <img class="draw-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" class="draw-symbol" alt="" width="500" height="500" />
           <h1 id="my-picture-name" tabindex="-1">My picture</h1>
         </div>
         <p class="words" aria-live="polite"></p>
@@ -240,15 +241,15 @@
       </section>
       <section id="sports" class="place" data-place="sports" hidden>
         <a class="back" href="#">Back</a>
-        <div class="window"><img class="corner-symbol" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="corner-symbol" alt="" width="500" height="500" /></div>
         <div class="name">
-          <img class="corner-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" class="corner-symbol" alt="" width="500" height="500" />
           <h1 id="sports-name" tabindex="-1">Sports corner</h1>
         </div>
         <div class="activities">
-          <a class="button" href="#playing"><img alt="" /><span>Playing</span></a>
-          <a class="button" href="#bounce"><img alt="" /><span>Bounce</span></a>
-          <a class="button" href="#basketball"><img alt="" /><span>Basketball</span></a>
+          <a class="button" href="#playing"><img loading="lazy" alt="" /><span>Playing</span></a>
+          <a class="button" href="#bounce"><img loading="lazy" alt="" /><span>Bounce</span></a>
+          <a class="button" href="#basketball"><img loading="lazy" alt="" /><span>Basketball</span></a>
         </div>
         <details>
           <summary>For grown-ups</summary>
@@ -258,7 +259,7 @@
       <div id="playing" class="pop-up" data-place="sports" role="dialog" aria-labelledby="play-name" hidden>
         <a class="back close" href="#sports">Close</a>
         <div class="card drawing">
-          <img id="play" alt="" width="400" height="300" />
+          <img loading="lazy" id="play" alt="" width="400" height="300" />
           <div aria-live="polite">
             <h2 id="play-name" tabindex="-1"></h2>
             <p id="play-count"></p>
@@ -279,7 +280,7 @@
       </div>
       <section id="basketball" class="place" data-place="sports" hidden>
         <a class="back" href="#sports">Back</a>
-        <div class="window"><img class="basketball-symbol" src="/symbols/basketball.png" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="basketball-symbol" src="/symbols/basketball.png" alt="" width="500" height="500" /></div>
         <div class="name">
           <h1 id="basketball-name" tabindex="-1">Basketball</h1>
         </div>
@@ -290,21 +291,21 @@
         <a class="back" href="#look-classroom">Back</a>
         <!-- The question comes before the board, so everybody meets it first. -->
         <div class="name">
-          <img id="match-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" id="match-symbol" alt="" width="500" height="500" />
           <h1 id="match-name" tabindex="-1"></h1>
         </div>
         <div class="window"><div id="match-cards" role="group" aria-label="On the whiteboard"></div></div>
         <p id="match-message" class="words" aria-live="polite"></p>
         <div id="match-answer">
-          <a id="match-go" class="button"><img alt="" /><span></span></a>
+          <a id="match-go" class="button"><img loading="lazy" alt="" /><span></span></a>
           <button id="match-next" class="button" type="button">Next</button>
         </div>
       </section>
       <section id="calm" class="place calm" data-place="calm" hidden>
         <a class="back" href="#">Back</a>
-        <div class="window"><img class="calm-symbol" alt="" width="500" height="500" /></div>
+        <div class="window"><img loading="lazy" class="calm-symbol" alt="" width="500" height="500" /></div>
         <div class="name">
-          <img class="calm-symbol" alt="" width="500" height="500" />
+          <img loading="lazy" class="calm-symbol" alt="" width="500" height="500" />
           <h1 id="calm-name" tabindex="-1">Calm corner</h1>
         </div>
         <p class="words">You can rest here.</p>

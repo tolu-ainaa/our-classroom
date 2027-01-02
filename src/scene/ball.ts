@@ -39,6 +39,9 @@ export function makeBall(classroom: Group) {
 
   return {
     show,
+    setShown(shown: boolean) {
+      ball.visible = shadow.visible = shown;
+    },
     /** Shows the way through the air as a row of faded balls, or hides them. */
     showWay(journey: Journey | undefined) {
       ghosts.visible = journey !== undefined;

@@ -105,7 +105,7 @@ defs + .shape {
 .crayon:has(:checked),
 .stamp[aria-pressed='true'] {
   border-color: var(--dark);
-  background: color-mix(in srgb, var(--crayon, #fff) 25%, #fff);
+  background: linear-gradient(rgb(255 255 255 / 0.75) 0 0), var(--crayon, #fff);
 }
 /* A tick too, so the chosen crayon doesn't depend on colour alone. */
 .crayon:has(:checked)::after,

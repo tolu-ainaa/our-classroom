@@ -97,7 +97,7 @@
   grid-area: caption;
   display: grid;
   place-content: center;
-  min-height: 2lh; /* room for two lines, so nothing moves when the words change */
+  min-height: 2.5em; /* room for two lines, so nothing moves when the words change */
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.25;

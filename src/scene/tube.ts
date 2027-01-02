@@ -1,9 +1,9 @@
 import { InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PointLight, SphereGeometry } from 'three';
 import type { Group } from 'three';
-import { BUBBLES, OFF, WATER, bubbleAt, isSettled, run } from '../play/bubbles.ts';
-import type { Wanted } from '../play/bubbles.ts';
+import { BUBBLES, WATER, bubbleAt } from '../play/bubbles.ts';
+import type { Tube } from '../play/bubbles.ts';
 
-/** Makes the sensory room's bubble tube work. It starts switched off. */
+/** Lets the sensory room's bubble tube change. */
 export function makeTube(sensory: Group) {
   const part = (name: string) => {
     const mesh = sensory.getObjectByName(name);
@@ -23,10 +23,8 @@ export function makeTube(sensory: Group) {
   glow.position.set(x, y + WATER.height * 0.5, z); // inside the water, so the tube itself has no bright spot
   sensory.add(bubbles, glow);
 
-  let now = OFF;
-  let wanted: Wanted = { on: false, colour: 0 };
   const place = new Matrix4();
-  const show = () => {
+  const show = (now: Tube) => {
     water.material.color.setRGB(...now.light);
     water.material.emissive.setRGB(...now.light);
     water.material.emissiveIntensity = 0.55 + now.power * 0.45;
@@ -39,25 +37,12 @@ export function makeTube(sensory: Group) {
     }
     bubbles.instanceMatrix.needsUpdate = true;
   };
-  show();
 
   return {
-    ask(next: Wanted) {
-      wanted = next;
-    },
-    /** Moves on by a moment. Gives back true while there is more to come. */
-    step(seconds: number, still: boolean): boolean {
-      const { risen } = now;
-      now = run(now, wanted, seconds);
-      if (still) now = { ...now, risen }; // the colour still changes, but the bubbles stay where they are
-      show();
-      return !isSettled(now, wanted, still);
-    },
-    /** Switches it off at once, when nobody can see it. */
-    reset() {
-      wanted = { on: false, colour: 0 };
-      now = { ...OFF, risen: now.risen };
-      show();
+    show,
+    /** Shows or hides the bubbles. */
+    setShown(shown: boolean) {
+      bubbles.visible = shown;
     },
   };
 }
